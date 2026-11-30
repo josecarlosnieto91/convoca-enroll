@@ -2,14 +2,14 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Convoca Enroll 2.17.9\n"
+"Project-Id-Version: Convoca Enroll 2.17.30\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/convoca-enroll\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-09T06:47:36+00:00\n"
+"POT-Creation-Date: 2026-11-30T06:32:13+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: convoca-enroll\n"
@@ -156,7 +156,7 @@ msgid "%1$d libres · %2$d ocupadas. Se calcula solo: cambia las plazas totales.
 msgstr ""
 
 #: admin/class-admin-actividades.php:318
-#: admin/traits/trait-admin-settings-general.php:85
+#: admin/traits/trait-admin-settings-general.php:93
 msgid "DNI en la inscripción"
 msgstr ""
 
@@ -165,17 +165,17 @@ msgid "Usar el ajuste general"
 msgstr ""
 
 #: admin/class-admin-actividades.php:324
-#: admin/traits/trait-admin-settings-general.php:89
+#: admin/traits/trait-admin-settings-general.php:97
 msgid "Obligatorio"
 msgstr ""
 
 #: admin/class-admin-actividades.php:325
-#: admin/traits/trait-admin-settings-general.php:89
+#: admin/traits/trait-admin-settings-general.php:97
 msgid "Opcional"
 msgstr ""
 
 #: admin/class-admin-actividades.php:326
-#: admin/traits/trait-admin-settings-general.php:89
+#: admin/traits/trait-admin-settings-general.php:97
 msgid "No pedirlo"
 msgstr ""
 
@@ -247,35 +247,35 @@ msgstr ""
 msgid "Cancelar"
 msgstr ""
 
-#: admin/class-admin-actividades.php:406
+#: admin/class-admin-actividades.php:459
 #: admin/class-admin-evaluaciones-editor.php:203
 msgid "No tienes permisos para realizar esta acción."
 msgstr ""
 
-#: admin/class-admin-actividades.php:431
+#: admin/class-admin-actividades.php:469
 msgid "Error al guardar la actividad."
 msgstr ""
 
-#: admin/class-admin-actividades.php:486
-#: admin/class-admin-actividades.php:532
+#: admin/class-admin-actividades.php:513
+#: admin/class-admin-actividades.php:594
 #: admin/class-admin-monitor-crm.php:71
-#: admin/class-admin-page.php:863
-#: admin/class-admin-page.php:912
+#: admin/class-admin-page.php:867
+#: admin/class-admin-page.php:916
 msgid "Nonce inválido."
 msgstr ""
 
-#: admin/class-admin-actividades.php:489
-#: admin/class-admin-actividades.php:535
+#: admin/class-admin-actividades.php:516
+#: admin/class-admin-actividades.php:597
 #: admin/class-admin-monitor-crm.php:126
-#: admin/class-admin-page.php:866
-#: admin/class-admin-page.php:915
-#: admin/class-admin-page.php:938
-#: admin/class-admin-settings.php:265
+#: admin/class-admin-page.php:870
+#: admin/class-admin-page.php:919
+#: admin/class-admin-page.php:942
+#: admin/class-admin-settings.php:266
 msgid "No tienes permisos."
 msgstr ""
 
-#: admin/class-admin-actividades.php:494
-#: admin/class-admin-actividades.php:540
+#: admin/class-admin-actividades.php:521
+#: admin/class-admin-actividades.php:602
 #: admin/class-admin-monitor-crm.php:360
 #: includes/Motor_Inscripcion.php:156
 #: includes/PDF_Compromiso.php:96
@@ -284,11 +284,11 @@ msgstr ""
 msgid "Actividad no encontrada."
 msgstr ""
 
-#: admin/class-admin-actividades.php:555
+#: admin/class-admin-actividades.php:617
 msgid "Error al duplicar la actividad."
 msgstr ""
 
-#: admin/class-admin-actividades.php:729
+#: admin/class-admin-actividades.php:765
 msgid "Crear anuncio"
 msgstr ""
 
@@ -347,7 +347,7 @@ msgstr ""
 #: admin/class-admin-checkin.php:207
 #: admin/class-admin-checkin.php:244
 #: admin/class-admin-monitor-crm.php:527
-#: admin/class-admin-page.php:877
+#: admin/class-admin-page.php:881
 #: admin/class-admin-settings.php:70
 #: admin/class-email-queue-list.php:46
 #: includes/plantillas-defecto.php:49
@@ -363,7 +363,7 @@ msgstr ""
 #: admin/class-admin-monitor-crm.php:532
 #: admin/class-admin-page.php:163
 #: admin/class-admin-page.php:164
-#: includes/Checkin_PWA.php:86
+#: includes/Checkin_PWA.php:91
 msgid "Check-in"
 msgstr ""
 
@@ -380,18 +380,32 @@ msgid "Ficha de socio"
 msgstr ""
 
 #: admin/class-admin-checkin.php:260
-#: admin/class-admin-page.php:824
+#: admin/class-admin-reports.php:50
+#: includes/CPT_Inscripcion.php:82
+msgid "Lista de espera"
+msgstr ""
+
+#: admin/class-admin-checkin.php:261
+msgid "Pago pendiente"
+msgstr ""
+
+#: admin/class-admin-checkin.php:262
+msgid "Sin confirmar"
+msgstr ""
+
+#: admin/class-admin-checkin.php:274
+#: admin/class-admin-page.php:828
 msgid "Registrado"
 msgstr ""
 
-#: admin/class-admin-checkin.php:260
+#: admin/class-admin-checkin.php:274
 #: admin/class-admin-inscripciones.php:134
-#: admin/class-admin-page.php:808
+#: admin/class-admin-page.php:812
 #: includes/CPT_Inscripcion.php:79
 msgid "Pendiente"
 msgstr ""
 
-#: admin/class-admin-checkin.php:269
+#: admin/class-admin-checkin.php:285
 msgid "Selecciona una actividad para comenzar el check-in."
 msgstr ""
 
@@ -478,7 +492,7 @@ msgstr ""
 
 #: admin/class-admin-evaluaciones-list.php:43
 #: admin/class-admin-monitor-crm.php:189
-#: admin/class-admin-page.php:877
+#: admin/class-admin-page.php:881
 #: admin/class-admin-reports.php:1174
 #: includes/CPT_Actividad.php:166
 #: includes/plantillas-defecto.php:33
@@ -563,8 +577,8 @@ msgid "No se ha podido completar la operación. Recarga la página y vuelve a in
 msgstr ""
 
 #: admin/class-admin-inscripcion-form.php:254
-#: admin/class-admin-page.php:795
-#: admin/class-admin-page.php:847
+#: admin/class-admin-page.php:799
+#: admin/class-admin-page.php:851
 msgid "Sin permisos."
 msgstr ""
 
@@ -664,12 +678,12 @@ msgid "No tienes permiso para exportar datos de esta actividad."
 msgstr ""
 
 #: admin/class-admin-monitor-crm.php:191
-#: admin/class-admin-page.php:877
+#: admin/class-admin-page.php:881
 msgid "Nombre"
 msgstr ""
 
 #: admin/class-admin-monitor-crm.php:192
-#: admin/class-admin-page.php:877
+#: admin/class-admin-page.php:881
 msgid "Email"
 msgstr ""
 
@@ -779,7 +793,7 @@ msgid "Confirmar"
 msgstr ""
 
 #: admin/class-admin-monitor-crm.php:495
-#: admin/class-admin-page.php:890
+#: admin/class-admin-page.php:894
 msgid "Listado de Inscripciones"
 msgstr ""
 
@@ -840,7 +854,7 @@ msgstr ""
 #: admin/class-admin-page.php:134
 #: admin/class-admin-page.php:135
 #: admin/class-admin-page.php:346
-#: includes/CPT_Inscripcion.php:150
+#: includes/CPT_Inscripcion.php:168
 msgid "Inscripciones"
 msgstr ""
 
@@ -877,7 +891,7 @@ msgstr ""
 
 #: admin/class-admin-page.php:215
 #: admin/class-admin-page.php:216
-#: admin/class-admin-page.php:899
+#: admin/class-admin-page.php:903
 msgid "Cola de Correos"
 msgstr ""
 
@@ -903,7 +917,7 @@ msgid "Exportar PDF (PRO)"
 msgstr ""
 
 #: admin/class-admin-page.php:363
-#: admin/class-admin-page.php:902
+#: admin/class-admin-page.php:906
 msgid "Buscar"
 msgstr ""
 
@@ -916,7 +930,7 @@ msgid "Aforo"
 msgstr ""
 
 #: admin/class-admin-page.php:377
-#: includes/CPT_Actividad.php:721
+#: includes/CPT_Actividad.php:726
 #: includes/plantillas-defecto.php:45
 #: includes/plantillas-defecto.php:104
 #: includes/plantillas-defecto.php:130
@@ -941,86 +955,82 @@ msgid "Guardar Asignaciones"
 msgstr ""
 
 #. translators: %d: number of confirmed enrollments
-#: admin/class-admin-page.php:548
+#: admin/class-admin-page.php:553
 #, php-format
 msgid "%d inscripciones confirmadas."
 msgstr ""
 
 #. translators: %1$d: skipped due to capacity, %2$d: skipped due to non-confirmable state
-#: admin/class-admin-page.php:555
+#: admin/class-admin-page.php:560
 #, php-format
 msgid "(%1$d saltadas por falta de aforo, %2$d por estado no confirmable)."
 msgstr ""
 
-#: admin/class-admin-page.php:569
+#: admin/class-admin-page.php:574
 #: includes/Checkin.php:161
-#: includes/Motor_Inscripcion.php:484
-#: includes/Motor_Inscripcion.php:1041
-#: includes/Rest_API.php:330
+#: includes/Motor_Inscripcion.php:527
+#: includes/Motor_Inscripcion.php:1136
+#: includes/Rest_API.php:327
 msgid "Inscripción no encontrada."
 msgstr ""
 
-#: admin/class-admin-page.php:699
+#: admin/class-admin-page.php:704
 msgid "Notas internas"
 msgstr ""
 
-#: admin/class-admin-page.php:702
+#: admin/class-admin-page.php:707
 msgid "Guardar nota"
 msgstr ""
 
-#: admin/class-admin-page.php:718
+#: admin/class-admin-page.php:723
 msgid "Guardando..."
 msgstr ""
 
-#: admin/class-admin-page.php:721
+#: admin/class-admin-page.php:726
 msgid "✓ Guardado"
 msgstr ""
 
-#: admin/class-admin-page.php:721
+#: admin/class-admin-page.php:726
 msgid "Error"
 msgstr ""
 
-#: admin/class-admin-page.php:722
+#: admin/class-admin-page.php:727
 msgid "Error de conexión"
 msgstr ""
 
-#: admin/class-admin-page.php:747
+#: admin/class-admin-page.php:752
 msgid "Sin permisos para esta inscripción."
 msgstr ""
 
-#: admin/class-admin-page.php:755
+#: admin/class-admin-page.php:760
+#: includes/Estados.php:77
 msgid "Estado no válido."
 msgstr ""
 
-#: admin/class-admin-page.php:787
-#: admin/class-admin-page.php:839
+#: admin/class-admin-page.php:791
+#: admin/class-admin-page.php:843
 msgid "ID de inscripción no válido."
 msgstr ""
 
-#: admin/class-admin-page.php:855
+#: admin/class-admin-page.php:859
 msgid "Email enviado correctamente."
 msgstr ""
 
-#: admin/class-admin-page.php:857
+#: admin/class-admin-page.php:861
 msgid "Error al enviar el email."
 msgstr ""
 
-#: admin/class-admin-page.php:943
+#: admin/class-admin-page.php:947
 msgid "Nota guardada."
 msgstr ""
 
 #: admin/class-admin-reports.php:48
-#: includes/CPT_Actividad.php:722
+#: includes/CPT_Actividad.php:727
 msgid "Ocupación"
 msgstr ""
 
 #: admin/class-admin-reports.php:49
 msgid "Gráficos"
-msgstr ""
-
-#: admin/class-admin-reports.php:50
-#: includes/CPT_Inscripcion.php:82
-msgid "Lista de espera"
 msgstr ""
 
 #: admin/class-admin-reports.php:51
@@ -1100,7 +1110,7 @@ msgid "Recordatorios de evaluación"
 msgstr ""
 
 #: admin/class-admin-settings.php:68
-#: includes/CPT_Actividad.php:799
+#: includes/CPT_Actividad.php:804
 msgid "Google Photos"
 msgstr ""
 
@@ -1120,88 +1130,88 @@ msgstr ""
 msgid "Guardar ajustes"
 msgstr ""
 
-#: admin/class-admin-settings.php:270
+#: admin/class-admin-settings.php:271
 msgid "Plantilla no válida."
 msgstr ""
 
-#: admin/class-admin-settings.php:310
+#: admin/class-admin-settings.php:311
 msgid "Estado del Sistema"
 msgstr ""
 
 #. translators: %s: plugin name
-#: admin/class-admin-settings.php:400
+#: admin/class-admin-settings.php:401
 #, php-format
 msgid "Plugin: %s"
 msgstr ""
 
-#: admin/class-admin-settings.php:402
+#: admin/class-admin-settings.php:403
 msgid "Activo y funcionando."
 msgstr ""
 
-#: admin/class-admin-settings.php:402
+#: admin/class-admin-settings.php:403
 msgid "Plugin no detectado o inactivo."
 msgstr ""
 
 #. translators: %s: plugin name
-#: admin/class-admin-settings.php:404
+#: admin/class-admin-settings.php:405
 #, php-format
 msgid "Instala y activa el plugin %s."
 msgstr ""
 
-#: admin/class-admin-settings.php:434
+#: admin/class-admin-settings.php:435
 msgid "Ruta: Control de Asistencia (Check-in)"
 msgstr ""
 
 #. translators: %s: URL
-#: admin/class-admin-settings.php:437
+#: admin/class-admin-settings.php:438
 #, php-format
 msgid "Activa en %s"
 msgstr ""
 
 #. translators: %s: URL
-#: admin/class-admin-settings.php:438
+#: admin/class-admin-settings.php:439
 msgid "No se encuentra la regla de reescritura /checkin/."
 msgstr ""
 
-#: admin/class-admin-settings.php:439
+#: admin/class-admin-settings.php:440
 msgid "Guarda Ajustes → Enlaces permanentes para regenerar las reglas (el check-in no funciona con enlaces simples)."
 msgstr ""
 
-#: admin/class-admin-settings.php:463
+#: admin/class-admin-settings.php:464
 msgid "Página: Actividades"
 msgstr ""
 
-#: admin/class-admin-settings.php:465
+#: admin/class-admin-settings.php:466
 msgid "Crea una página con el shortcode [convoca_inscripcion_page] para mostrar el listado de actividades."
 msgstr ""
 
-#: admin/class-admin-settings.php:468
+#: admin/class-admin-settings.php:469
 msgid "No hace falta página: el sitio muestra las actividades con el bloque de inscripción."
 msgstr ""
 
-#: admin/class-admin-settings.php:471
+#: admin/class-admin-settings.php:472
 msgid "Página: Mis Inscripciones"
 msgstr ""
 
-#: admin/class-admin-settings.php:473
+#: admin/class-admin-settings.php:474
 msgid "Crea una página con el shortcode [convoca_panel_reservas] para que los usuarios vean sus reservas."
 msgstr ""
 
-#: admin/class-admin-settings.php:477
+#: admin/class-admin-settings.php:478
 msgid "Página: Formulario de Evaluación"
 msgstr ""
 
-#: admin/class-admin-settings.php:479
+#: admin/class-admin-settings.php:480
 msgid "Si usas evaluaciones, crea una página con el shortcode [convoca_evaluacion]."
 msgstr ""
 
 #. translators: %s: page title
-#: admin/class-admin-settings.php:492
+#: admin/class-admin-settings.php:493
 #, php-format
 msgid "Detectada: %s"
 msgstr ""
 
-#: admin/class-admin-settings.php:495
+#: admin/class-admin-settings.php:496
 msgid "No se ha encontrado ninguna página con este shortcode."
 msgstr ""
 
@@ -1211,7 +1221,7 @@ msgstr ""
 
 #: admin/class-csv-exporter.php:43
 #: admin/class-csv-exporter.php:54
-#: includes/Checkin_Handler.php:190
+#: includes/Checkin_Handler.php:196
 msgid "Acceso Denegado"
 msgstr ""
 
@@ -1339,166 +1349,174 @@ msgstr ""
 msgid "Email del administrador"
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:51
+#: admin/traits/trait-admin-settings-general.php:53
+msgid "Recibir una copia de cada correo a participantes"
+msgstr ""
+
+#: admin/traits/trait-admin-settings-general.php:55
+msgid "Desactivado por defecto: con muchas inscripciones llena la cola de duplicados."
+msgstr ""
+
+#: admin/traits/trait-admin-settings-general.php:59
 msgid "Dominios de correo del equipo"
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:54
+#: admin/traits/trait-admin-settings-general.php:62
 msgid "Separados por «|». Las plantillas que nombran un correo de estos dominios lo sustituyen por el email configurado arriba. Vacío = el dominio de ese email."
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:58
+#: admin/traits/trait-admin-settings-general.php:66
 msgid "Versión RGPD"
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:66
+#: admin/traits/trait-admin-settings-general.php:74
 msgid "Cada persona adulta solo puede hacer una reserva de taller"
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:73
+#: admin/traits/trait-admin-settings-general.php:81
 msgid "Permitir que un adulto inscriba a menores o personas a su cargo"
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:80
+#: admin/traits/trait-admin-settings-general.php:88
 msgid "Evitar que se inscriba el mismo DNI más de una vez en la misma actividad"
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:95
+#: admin/traits/trait-admin-settings-general.php:103
 msgid "Cada actividad puede cambiarlo. Si se pide, al rellenarlo se sigue comprobando que no esté repetido."
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:99
+#: admin/traits/trait-admin-settings-general.php:107
 msgid "Plazas por defecto"
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:102
+#: admin/traits/trait-admin-settings-general.php:110
 msgid "Plazas que se asignarán por defecto al crear una nueva actividad."
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:106
+#: admin/traits/trait-admin-settings-general.php:114
 msgid "Ventana de cancelación (horas)"
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:109
+#: admin/traits/trait-admin-settings-general.php:117
 msgid "Horas mínimas antes del inicio para que un participante pueda cancelar por autoservicio. A menos horas solo podrá cancelar la organización."
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:113
+#: admin/traits/trait-admin-settings-general.php:121
 msgid "Check-in: horas antes del inicio"
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:116
+#: admin/traits/trait-admin-settings-general.php:124
 msgid "Cuánto antes del inicio se puede marcar la asistencia. Fuera de la ventana, el escáner y el enlace responden que todavía no es la hora."
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:120
+#: admin/traits/trait-admin-settings-general.php:128
 msgid "Check-in: horas después del fin"
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:123
+#: admin/traits/trait-admin-settings-general.php:131
 msgid "Margen después de terminar para quien llega tarde o para cerrar el listado. Pasado ese margen, el check-in queda cerrado."
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:127
+#: admin/traits/trait-admin-settings-general.php:135
 msgid "URL Panel de Reservas"
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:130
+#: admin/traits/trait-admin-settings-general.php:138
 msgid "Enlace a la página donde está incrustado el shortcode [convoca_panel_reservas]."
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:133
+#: admin/traits/trait-admin-settings-general.php:141
 msgid "Webhooks"
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:137
+#: admin/traits/trait-admin-settings-general.php:145
 msgid "URL del Webhook"
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:140
+#: admin/traits/trait-admin-settings-general.php:148
 msgid "URL a la que se enviarán peticiones POST (make.com, zapier, etc.) al cambiar el estado de las inscripciones."
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:144
+#: admin/traits/trait-admin-settings-general.php:152
 msgid "Secreto del Webhook"
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:147
+#: admin/traits/trait-admin-settings-general.php:155
 msgid "Firma opcional que se enviará en la cabecera X-Convoca-Signature con el hash SHA-256 del payload crudo."
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:156
+#: admin/traits/trait-admin-settings-general.php:164
 msgid "Google Sheets"
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:159
+#: admin/traits/trait-admin-settings-general.php:167
 msgid "Activar sincronización"
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:161
+#: admin/traits/trait-admin-settings-general.php:169
 msgid "Desactivado"
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:162
+#: admin/traits/trait-admin-settings-general.php:170
 msgid "Activado"
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:167
+#: admin/traits/trait-admin-settings-general.php:175
 msgid "API Key de Google Sheets"
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:175
+#: admin/traits/trait-admin-settings-general.php:183
 msgid "Definida vía constante en wp-config.php."
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:177
+#: admin/traits/trait-admin-settings-general.php:185
 msgid "Los datos personales se enviarán a Google. Asegúrate de cumplir la RGPD."
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:178
+#: admin/traits/trait-admin-settings-general.php:186
 msgid "Recomendación: define CONV_ENROLL_GOOGLE_SHEETS_API_KEY en tu wp-config.php."
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:182
+#: admin/traits/trait-admin-settings-general.php:190
 msgid "Mantenimiento y Logs"
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:185
+#: admin/traits/trait-admin-settings-general.php:193
 msgid "Retención de logs (días)"
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:188
+#: admin/traits/trait-admin-settings-general.php:196
 msgid "Días que se conservarán los logs antes de ser eliminados automáticamente."
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:192
+#: admin/traits/trait-admin-settings-general.php:200
 msgid "Integridad de datos"
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:194
+#: admin/traits/trait-admin-settings-general.php:202
 msgid "Validar integridad"
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:196
+#: admin/traits/trait-admin-settings-general.php:204
 msgid "Esto borrará inscripciones huérfanas y recontará plazas. ¿Continuar?"
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:197
+#: admin/traits/trait-admin-settings-general.php:205
 msgid "Reparar integridad"
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:206
+#: admin/traits/trait-admin-settings-general.php:214
 msgid "Resultados de validación:"
 msgstr ""
 
 #. translators: %s: number of orphan records
-#: admin/traits/trait-admin-settings-general.php:208
+#: admin/traits/trait-admin-settings-general.php:216
 #, php-format
 msgid "Huérfanos: %s"
 msgstr ""
 
 #. translators: %s: number of capacity mismatches
-#: admin/traits/trait-admin-settings-general.php:209
+#: admin/traits/trait-admin-settings-general.php:217
 #, php-format
 msgid "Descuadres de plazas: %s"
 msgstr ""
@@ -1571,113 +1589,113 @@ msgstr ""
 msgid "El check-in lo tiene que registrar una persona del equipo."
 msgstr ""
 
-#: includes/Checkin_Handler.php:189
-#: includes/Checkin_Handler.php:853
+#: includes/Checkin_Handler.php:195
+#: includes/Checkin_Handler.php:859
 msgid "No tienes permisos para realizar check-in."
 msgstr ""
 
-#: includes/Checkin_Handler.php:200
+#: includes/Checkin_Handler.php:206
 msgid "Este enlace de check-in no corresponde a ninguna inscripción. Comprueba que has escaneado el código correcto."
 msgstr ""
 
-#: includes/Checkin_Handler.php:201
+#: includes/Checkin_Handler.php:207
 msgid "Enlace no válido"
 msgstr ""
 
-#: includes/Checkin_Handler.php:216
-#: includes/Checkin_Handler.php:374
-#: includes/Checkin_PWA.php:85
+#: includes/Checkin_Handler.php:222
+#: includes/Checkin_Handler.php:380
+#: includes/Checkin_PWA.php:90
 msgid "Check-in Convoca"
 msgstr ""
 
-#: includes/Checkin_Handler.php:375
+#: includes/Checkin_Handler.php:381
 msgid "Escáner de Asistencia"
 msgstr ""
 
-#: includes/Checkin_Handler.php:382
-#: includes/Checkin_Handler.php:458
-#: includes/Checkin_Handler.php:504
+#: includes/Checkin_Handler.php:388
+#: includes/Checkin_Handler.php:464
+#: includes/Checkin_Handler.php:510
 msgid "Escaneando..."
 msgstr ""
 
-#: includes/Checkin_Handler.php:385
+#: includes/Checkin_Handler.php:391
 msgid "Sin cámara: teclea el código de reserva o pega el enlace"
 msgstr ""
 
-#: includes/Checkin_Handler.php:387
+#: includes/Checkin_Handler.php:393
 msgid "Código o enlace"
 msgstr ""
 
-#: includes/Checkin_Handler.php:388
+#: includes/Checkin_Handler.php:394
 msgid "Marcar"
 msgstr ""
 
-#: includes/Checkin_Handler.php:408
+#: includes/Checkin_Handler.php:414
 msgid "Siguiente Escaneo"
 msgstr ""
 
-#: includes/Checkin_Handler.php:434
+#: includes/Checkin_Handler.php:440
 msgid "Procesando..."
 msgstr ""
 
-#: includes/Checkin_Handler.php:720
-#: includes/Checkin_Handler.php:737
-#: includes/Checkin_Handler.php:832
+#: includes/Checkin_Handler.php:726
+#: includes/Checkin_Handler.php:743
+#: includes/Checkin_Handler.php:838
 msgid "Token de check-in no válido."
 msgstr ""
 
-#: includes/Checkin_Handler.php:753
+#: includes/Checkin_Handler.php:759
 msgid "Error al procesar el check-in."
 msgstr ""
 
-#: includes/Checkin_Handler.php:775
+#: includes/Checkin_Handler.php:781
 msgid "Error de Check-in"
 msgstr ""
 
 #. translators: %1$s: participant name, %2$s: activity title, %3$s: first check-in time
-#: includes/Checkin_Handler.php:789
+#: includes/Checkin_Handler.php:795
 #, php-format
 msgid "La asistencia de %1$s en \"%2$s\" ya estaba registrada a las %3$s."
 msgstr ""
 
-#: includes/Checkin_Handler.php:794
+#: includes/Checkin_Handler.php:800
 msgid "Check-in ya registrado"
 msgstr ""
 
 #. translators: %1$s: participant name, %2$s: activity title
-#: includes/Checkin_Handler.php:805
+#: includes/Checkin_Handler.php:811
 #, php-format
 msgid "Check-in confirmado para %1$s en \"%2$s\"."
 msgstr ""
 
-#: includes/Checkin_Handler.php:809
+#: includes/Checkin_Handler.php:815
 msgid "Check-in Exitoso"
 msgstr ""
 
-#: includes/Checkin_Handler.php:839
+#: includes/Checkin_Handler.php:845
 #: includes/Rest_API.php:294
 msgid "No tienes permiso para gestionar esta actividad."
 msgstr ""
 
 #. translators: %s: hora del primer check-in
-#: includes/Checkin_Handler.php:873
+#: includes/Checkin_Handler.php:879
 #, php-format
 msgid "Esta reserva ya se había escaneado a las %s"
 msgstr ""
 
-#: includes/Checkin_Handler.php:876
+#: includes/Checkin_Handler.php:882
 msgid "Asistencia confirmada"
 msgstr ""
 
-#: includes/Checkin_PWA.php:87
+#: includes/Checkin_PWA.php:92
 msgid "Escáner QR de asistencia para monitores de Convoca"
 msgstr ""
 
-#: includes/Checkin_PWA.php:98
+#: includes/Checkin_PWA.php:103
 msgid "Escáner QR"
 msgstr ""
 
-#: includes/Checkin_PWA.php:99
+#: includes/Checkin_PWA.php:104
 msgid "Escanear"
 msgstr ""
 
@@ -1725,87 +1743,87 @@ msgstr ""
 msgid "Horas de antelación para el recordatorio automático de actividad (0 = 24h por defecto)."
 msgstr ""
 
-#: includes/CPT_Actividad.php:719
+#: includes/CPT_Actividad.php:724
 msgid "Fecha Actividad"
 msgstr ""
 
-#: includes/CPT_Actividad.php:720
+#: includes/CPT_Actividad.php:725
 msgid "Responsables"
 msgstr ""
 
-#: includes/CPT_Actividad.php:810
+#: includes/CPT_Actividad.php:815
 msgid "La integración con Google Photos está desactivada."
 msgstr ""
 
-#: includes/CPT_Actividad.php:816
+#: includes/CPT_Actividad.php:821
 msgid "Google Photos no está configurado."
 msgstr ""
 
-#: includes/CPT_Actividad.php:816
+#: includes/CPT_Actividad.php:821
 msgid "Configurar"
 msgstr ""
 
-#: includes/CPT_Actividad.php:826
+#: includes/CPT_Actividad.php:831
 msgid "Crear álbum"
 msgstr ""
 
-#: includes/CPT_Actividad.php:828
+#: includes/CPT_Actividad.php:833
 msgid "Álbum:"
 msgstr ""
 
-#: includes/CPT_Actividad.php:830
+#: includes/CPT_Actividad.php:835
 msgid "Ver álbum"
 msgstr ""
 
-#: includes/CPT_Actividad.php:833
+#: includes/CPT_Actividad.php:838
 msgid "✓ Compartido con participantes"
 msgstr ""
 
-#: includes/CPT_Actividad.php:859
+#: includes/CPT_Actividad.php:864
 msgid "¿Compartir el álbum con todos los participantes confirmados?"
 msgstr ""
 
-#: includes/CPT_Actividad.php:924
-#: includes/CPT_Actividad.php:949
+#: includes/CPT_Actividad.php:929
+#: includes/CPT_Actividad.php:954
 msgid "Sin permisos"
 msgstr ""
 
-#: includes/CPT_Actividad.php:932
+#: includes/CPT_Actividad.php:937
 msgid "No se pudo compartir el álbum"
 msgstr ""
 
-#: includes/CPT_Actividad.php:957
+#: includes/CPT_Actividad.php:962
 msgid "No se pudo crear el álbum"
-msgstr ""
-
-#: includes/CPT_Actividad.php:978
-#: includes/CPT_Actividad.php:1003
-msgid "Permisos insuficientes."
 msgstr ""
 
 #: includes/CPT_Actividad.php:983
 #: includes/CPT_Actividad.php:1008
+msgid "Permisos insuficientes."
+msgstr ""
+
+#: includes/CPT_Actividad.php:988
+#: includes/CPT_Actividad.php:1013
 msgid "La integración con Google Calendar no está configurada."
 msgstr ""
 
-#: includes/CPT_Actividad.php:991
+#: includes/CPT_Actividad.php:996
 msgid "Error al sincronizar con Google Calendar."
 msgstr ""
 
-#: includes/CPT_Actividad.php:1013
+#: includes/CPT_Actividad.php:1018
 msgid "No hay un evento asociado a esta actividad."
 msgstr ""
 
-#: includes/CPT_Actividad.php:1028
+#: includes/CPT_Actividad.php:1033
 msgid "Error al eliminar el evento: "
 msgstr ""
 
-#: includes/CPT_Actividad.php:1083
+#: includes/CPT_Actividad.php:1088
 msgid "💡 Este shortcode debe usarse en la página de una actividad."
 msgstr ""
 
-#: includes/CPT_Actividad.php:1095
-#: includes/Motor_Inscripcion.php:161
+#: includes/CPT_Actividad.php:1100
+#: includes/Motor_Inscripcion.php:166
 msgid "Esta actividad ya ha finalizado."
 msgstr ""
 
@@ -1847,7 +1865,7 @@ msgid "No se encontraron evaluaciones en la papelera."
 msgstr ""
 
 #: includes/CPT_Inscripcion.php:80
-#: public/class-form-inscripcion.php:450
+#: public/class-form-inscripcion.php:479
 msgid "Pendiente de aportación"
 msgstr ""
 
@@ -1863,43 +1881,52 @@ msgstr ""
 msgid "Caducada sin confirmar"
 msgstr ""
 
-#: includes/CPT_Inscripcion.php:151
+#: includes/CPT_Inscripcion.php:169
 msgid "Inscripción"
 msgstr ""
 
-#: includes/Email_Automation.php:397
-#: includes/Email_Automation.php:506
-#: includes/Email_Automation.php:792
+#: includes/Email_Automation.php:401
+#: includes/Email_Automation.php:510
+#: includes/Email_Automation.php:830
 msgid "Has recibido este email porque estás inscrito en una de nuestras actividades."
 msgstr ""
 
-#: includes/Email_Automation.php:688
+#: includes/Email_Automation.php:702
+msgid "sin plazo fijado"
+msgstr ""
+
+#: includes/Email_Automation.php:726
 #: includes/plantillas-defecto.php:63
 #: includes/plantillas-defecto.php:82
 #: includes/plantillas-defecto.php:146
 msgid "Ver mis reservas"
 msgstr ""
 
-#: includes/Email_Automation.php:690
+#: includes/Email_Automation.php:728
 msgid "Ver mi inscripción"
 msgstr ""
 
-#: includes/Email_Automation.php:691
-msgid "Confirmar mi plaza"
+#: includes/Email_Automation.php:729
+msgid "Pagar mi plaza"
 msgstr ""
 
-#: includes/Email_Automation.php:692
+#: includes/Email_Automation.php:730
 msgid "Ver mi reserva"
 msgstr ""
 
-#: includes/Email_Automation.php:693
+#: includes/Email_Automation.php:731
 #: includes/plantillas-defecto.php:265
 msgid "Subir fotos"
 msgstr ""
 
-#: includes/Email_Automation.php:694
+#: includes/Email_Automation.php:732
 #: includes/plantillas-defecto.php:273
 msgid "Ver fotos"
+msgstr ""
+
+#: includes/Estados.php:93
+#: includes/Motor_Inscripcion.php:792
+msgid "No hay plazas disponibles para confirmar esta inscripción."
 msgstr ""
 
 #: includes/Google_Calendar.php:505
@@ -1947,95 +1974,103 @@ msgstr ""
 msgid "Demasiados intentos. Inténtalo de nuevo más tarde."
 msgstr ""
 
-#: includes/Motor_Inscripcion.php:216
+#: includes/Motor_Inscripcion.php:161
+msgid "Actividad no disponible."
+msgstr ""
+
+#: includes/Motor_Inscripcion.php:222
 msgid "El nombre es obligatorio."
 msgstr ""
 
-#: includes/Motor_Inscripcion.php:219
+#: includes/Motor_Inscripcion.php:225
 msgid "El email no es válido."
 msgstr ""
 
-#: includes/Motor_Inscripcion.php:226
+#: includes/Motor_Inscripcion.php:243
 msgid "El dominio del email no es válido."
 msgstr ""
 
-#: includes/Motor_Inscripcion.php:230
+#: includes/Motor_Inscripcion.php:247
 msgid "El DNI/NIE no es válido."
 msgstr ""
 
-#: includes/Motor_Inscripcion.php:244
+#: includes/Motor_Inscripcion.php:269
 msgid "Debes aceptar la política de privacidad."
 msgstr ""
 
-#: includes/Motor_Inscripcion.php:254
+#: includes/Motor_Inscripcion.php:279
 msgid "La edad del menor debe estar entre 0 y 17 años."
 msgstr ""
 
-#: includes/Motor_Inscripcion.php:302
-#: includes/Motor_Inscripcion.php:360
+#: includes/Motor_Inscripcion.php:327
+#: includes/Motor_Inscripcion.php:385
 msgid "Ya estás inscrito/a en esta actividad."
 msgstr ""
 
-#: includes/Motor_Inscripcion.php:332
-#: includes/Motor_Inscripcion.php:366
+#: includes/Motor_Inscripcion.php:357
+#: includes/Motor_Inscripcion.php:391
 msgid "Ya existe una inscripción activa para este DNI en esta actividad."
 msgstr ""
 
-#: includes/Motor_Inscripcion.php:383
+#: includes/Motor_Inscripcion.php:408
 msgid "No se pudo crear la inscripción."
 msgstr ""
 
-#: includes/Motor_Inscripcion.php:415
+#: includes/Motor_Inscripcion.php:413
+msgid "No se pudo reservar el código de inscripción. Inténtalo de nuevo."
+msgstr ""
+
+#: includes/Motor_Inscripcion.php:445
 msgid "No hay plazas disponibles."
 msgstr ""
 
-#: includes/Motor_Inscripcion.php:467
+#: includes/Motor_Inscripcion.php:510
 msgid "Error al procesar la inscripción."
 msgstr ""
 
-#: includes/Motor_Inscripcion.php:579
+#: includes/Motor_Inscripcion.php:534
+msgid "Ya hay una cancelación en curso para esta inscripción."
+msgstr ""
+
+#: includes/Motor_Inscripcion.php:630
 msgid "Error al cancelar la inscripción."
 msgstr ""
 
 #. translators: %d: horas mínimas de antelación
-#: includes/Motor_Inscripcion.php:622
+#: includes/Motor_Inscripcion.php:676
 #, php-format
 msgid "No se puede cancelar a menos de %d horas del inicio. Contacta con la organización."
 msgstr ""
 
 #. translators: %1$s: nombre, %2$d: número de cancelaciones tardías
-#: includes/Motor_Inscripcion.php:671
+#: includes/Motor_Inscripcion.php:725
 #, php-format
 msgid "Aviso: %1$s acumula %2$d cancelaciones tardías este año"
 msgstr ""
 
 #. translators: %1$s: nombre, %2$s: email, %3$d: número de cancelaciones tardías
-#: includes/Motor_Inscripcion.php:675
+#: includes/Motor_Inscripcion.php:729
 #, php-format
 msgid "La persona %1$s (%2$s) ha acumulado %3$d cancelaciones tardías en el año natural. Revisa su historial de inscripciones."
 msgstr ""
 
-#: includes/Motor_Inscripcion.php:704
+#: includes/Motor_Inscripcion.php:758
 msgid "Solo se pueden confirmar inscripciones pendientes o en lista de espera."
 msgstr ""
 
-#: includes/Motor_Inscripcion.php:710
-msgid "Esta inscripción está pendiente de pago: no se puede confirmar sin cobro."
+#: includes/Motor_Inscripcion.php:768
+msgid "Esta actividad requiere pago: no se puede confirmar sin cobro."
 msgstr ""
 
-#: includes/Motor_Inscripcion.php:736
-msgid "No hay plazas disponibles para confirmar esta inscripción."
-msgstr ""
-
-#: includes/Motor_Inscripcion.php:757
+#: includes/Motor_Inscripcion.php:813
 msgid "Error al confirmar la inscripción."
 msgstr ""
 
-#: includes/Motor_Inscripcion.php:905
+#: includes/Motor_Inscripcion.php:980
 msgid "Ya tienes una reserva activa. Cada persona solo puede realizar una única reserva de taller. Si quieres inscribir a un menor o persona a tu cargo, marca la opción correspondiente."
 msgstr ""
 
-#: includes/Motor_Inscripcion.php:1046
+#: includes/Motor_Inscripcion.php:1141
 msgid "Estado de asistencia no válido. Valores permitidos: si, no, no_registrada."
 msgstr ""
 
@@ -2129,7 +2164,7 @@ msgid "<p>Se ha liberado una plaza para <strong>{actividad}</strong> y se te ha 
 msgstr ""
 
 #: includes/plantillas-defecto.php:88
-msgid "<p>Tu inscripción se encuentra ahora <strong>pendiente de validación</strong>. Te confirmaremos tu plaza definitiva lo antes posible.</p>"
+msgid "<p>Tu inscripción queda <strong>pendiente de pago</strong>. Completa la aportación antes de <strong>{plazo_pago}</strong>; si no, la plaza vuelve a la lista de espera. Si prefieres pagar en mano, contacta con la organización.</p>"
 msgstr ""
 
 #: includes/plantillas-defecto.php:111
@@ -2254,43 +2289,43 @@ msgstr ""
 msgid "Too many requests"
 msgstr ""
 
-#: includes/Rest_API.php:339
+#: includes/Rest_API.php:336
 msgid "No tienes permiso para ver estadísticas de esta actividad."
 msgstr ""
 
-#: includes/Rest_API.php:363
+#: includes/Rest_API.php:360
 msgid "Token required"
 msgstr ""
 
-#: includes/Rest_API.php:382
+#: includes/Rest_API.php:379
 msgid "Invalid token"
 msgstr ""
 
-#: includes/Rest_API.php:392
+#: includes/Rest_API.php:389
 msgid "No tienes permiso para realizar check-in en esta actividad."
 msgstr ""
 
-#: includes/Rest_API.php:430
+#: includes/Rest_API.php:427
 msgid "Esta reserva ya había sido escaneada."
 msgstr ""
 
-#: includes/Rest_API.php:430
+#: includes/Rest_API.php:427
 msgid "Check-in realizado correctamente."
 msgstr ""
 
-#: includes/Rest_API.php:445
+#: includes/Rest_API.php:442
 msgid "No encontrado."
 msgstr ""
 
-#: includes/Rest_API.php:454
+#: includes/Rest_API.php:451
 msgid "Acceso denegado."
 msgstr ""
 
-#: includes/Rest_API.php:462
+#: includes/Rest_API.php:459
 msgid "Token de seguridad inválido."
 msgstr ""
 
-#: includes/Rest_API.php:467
+#: includes/Rest_API.php:464
 msgid "Tipo de post no válido."
 msgstr ""
 
@@ -2501,52 +2536,52 @@ msgstr ""
 msgid "config debe contener un array de layers."
 msgstr ""
 
-#: public/class-form-inscripcion.php:138
+#: public/class-form-inscripcion.php:168
 msgid "Aquí no hay ninguna actividad abierta a inscripción."
 msgstr ""
 
-#: public/class-form-inscripcion.php:141
+#: public/class-form-inscripcion.php:171
 msgid "Ver las actividades disponibles"
 msgstr ""
 
-#: public/class-form-inscripcion.php:144
+#: public/class-form-inscripcion.php:174
 msgid "Si has llegado por un enlace de la asociación, avísanos: ese enlace está mal."
 msgstr ""
 
-#: public/class-form-inscripcion.php:148
+#: public/class-form-inscripcion.php:178
 msgid "Para quien administra: esta página no tiene actividad asignada. Abre la ficha de la actividad que quieras y pega en ella el bloque o el shortcode con su id, por ejemplo [convoca_form_inscripcion id=\"123\"]. Para listar todas las inscripciones abiertas, usa [convoca_inscripcion_page]."
 msgstr ""
 
 #. translators: 1: login URL, 2: daily-rate label.
-#: public/class-form-inscripcion.php:173
+#: public/class-form-inscripcion.php:203
 #, php-format
 msgid "Identifícate <strong><a href=\"%1$s\">como socio/a</a></strong> para autocompletar tus datos y aplicar tu aportación reducida. (De lo contrario, se aplica la aportación %2$s)."
 msgstr ""
 
 #. translators: %s: login URL.
-#: public/class-form-inscripcion.php:179
+#: public/class-form-inscripcion.php:209
 #, php-format
 msgid "Identifícate <strong><a href=\"%s\">como socio/a</a></strong> para autocompletar tus datos."
 msgstr ""
 
 #. translators: 1: member name placeholder, 2: logout URL.
-#: public/class-form-inscripcion.php:185
+#: public/class-form-inscripcion.php:215
 #, php-format
 msgid "<strong>Autenticado como socio/a:</strong> %1$s. Tus datos están puestos en el formulario. Opcionalmente puedes <a href=\"%2$s\">cerrar sesión</a>."
 msgstr ""
 
 #. translators: %s: PDF generation error message
-#: public/class-form-inscripcion.php:459
+#: public/class-form-inscripcion.php:488
 #, php-format
 msgid "La inscripción se ha iniciado, pero hubo un problema al generar el documento de compromiso: %s. Podrás completarlo más tarde."
 msgstr ""
 
-#: public/class-form-inscripcion.php:475
+#: public/class-form-inscripcion.php:504
 msgid "La inscripción está registrada pero el pago no se pudo procesar automáticamente. Por favor, contacta con nosotros para completar la aportación."
 msgstr ""
 
 #. translators: %s: PDF generation error message
-#: public/class-form-inscripcion.php:498
+#: public/class-form-inscripcion.php:525
 #, php-format
 msgid "Inscripción realizada, pero hubo un problema al generar el documento de compromiso: %s. Por favor, contacta con nosotros si lo necesitas."
 msgstr ""
@@ -2716,32 +2751,42 @@ msgstr ""
 msgid "Tu reserva ha sido cancelada correctamente. Recibirás un email de confirmación."
 msgstr ""
 
-#: public/class-panel-reservas.php:185
+#: public/class-panel-reservas.php:187
 msgid "Actividad no disponible"
 msgstr ""
 
-#: social/class-gbp-provider.php:53
+#: public/class-panel-reservas.php:232
+msgid "Reserva cancelada"
+msgstr ""
+
+#. translators: %d: horas de antelación exigidas.
+#: public/class-panel-reservas.php:243
+#, php-format
+msgid "Fuera del plazo de cancelación (%d h antes)"
+msgstr ""
+
+#: social/class-gbp-provider.php:55
 msgid "Usa los endpoints REST /social/auth/google"
 msgstr ""
 
-#: social/class-gbp-provider.php:62
+#: social/class-gbp-provider.php:65
+msgid "GBP: la cuenta no tiene una ubicación válida. Vuelve a conectar Google para elegir la ficha."
+msgstr ""
+
+#: social/class-gbp-provider.php:71
 msgid "Lock activo para este contenido en GBP."
 msgstr ""
 
-#: social/class-gbp-provider.php:76
+#: social/class-gbp-provider.php:86
 msgid "[DRY-RUN] Simulated GBP"
 msgstr ""
 
-#: social/class-gbp-provider.php:80
+#: social/class-gbp-provider.php:91
 #: social/class-meta-provider.php:88
 msgid "Token no disponible. Reconecta la cuenta."
 msgstr ""
 
-#: social/class-gbp-provider.php:91
-msgid "GBP: No hay location_id. Reconecta la cuenta."
-msgstr ""
-
-#: social/class-gbp-provider.php:146
+#: social/class-gbp-provider.php:154
 msgid "Publicado en Google Business Profile"
 msgstr ""
 
@@ -2826,7 +2871,11 @@ msgstr ""
 msgid "Publicado en Instagram"
 msgstr ""
 
-#: social/class-social-publisher.php:228
+#: social/class-social-publisher.php:189
+msgid "GBP: falta la ubicación de la ficha."
+msgstr ""
+
+#: social/class-social-publisher.php:232
 msgid "Publicado en Google"
 msgstr ""
 
