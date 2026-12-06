@@ -112,17 +112,16 @@ final class ReportsEsperaTest extends TestCase {
 		$p->post_title   = 'Ruta';
 		$GLOBALS['_wp_stores']['posts'][40] = $p;
 
-		$GLOBALS['_wp_stores']['col'] = array( '40' );
+		// La consulta es una sola y agrupada (enroll#178): la fila trae la actividad, cuántas hay en
+		// espera y cuántas se promovieron.
 		$GLOBALS['_wp_stores']['results_mapa'] = array(
-			'meta_value = 40' => array(
+			'GROUP BY pm_act.meta_value' => array(
 				(object) array(
-					'estado' => 'lista_espera',
-					'total'  => '4',
+					'act_id'     => '40',
+					'en_espera'  => '4',
+					'promovidos' => '1',
 				),
 			),
-		);
-		$GLOBALS['_wp_stores']['get_var_mapa'] = array(
-			'promovido_espera' => '1',
 		);
 
 		$html = $this->pintar();
@@ -130,6 +129,19 @@ final class ReportsEsperaTest extends TestCase {
 		$this->assertStringContainsString( 'Ruta', $html );
 		$this->assertStringContainsString( '<td>4</td>', $html, 'cuatro en espera' );
 		$this->assertStringContainsString( '20%', $html, '1 de 5 pasaron: 20 %' );
+
+		// Y una sola consulta: sin `SELECT DISTINCT` sobre todo `postmeta` ni una por actividad.
+		$consultas = array_filter(
+			(array) ( $GLOBALS['db_reads'] ?? array() ),
+			static fn( $q ) => false !== strpos( (string) $q, 'GROUP BY pm_act.meta_value' )
+		);
+		$this->assertCount( 1, $consultas, 'una consulta agrupada, no una por actividad' );
+
+		$sueltas = array_filter(
+			(array) ( $GLOBALS['db_reads'] ?? array() ),
+			static fn( $q ) => false !== strpos( (string) $q, 'SELECT DISTINCT meta_value FROM' )
+		);
+		$this->assertCount( 0, $sueltas, 'sin el DISTINCT sobre todo postmeta' );
 		// La vista castea a `(float)`: 'N/A' acaba pintado como «0», que se lee como «0 días». Se fija el
 		// comportamiento actual y se deja anotado como defecto a decidir (no se cambia producto desde una prueba).
 		$this->assertStringContainsString( '<td>0</td>', $html, 'el tiempo medio sale como 0, no como N/A' );

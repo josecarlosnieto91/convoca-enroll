@@ -658,34 +658,48 @@ endif;
 		global $wpdb;
 		$data = array();
 
-		// Get activities with inscriptions that have been in waitlist.
-		$activity_ids = $wpdb->get_col(
-			"SELECT DISTINCT meta_value FROM {$wpdb->postmeta} WHERE meta_key = '_convoca_actividad_id'"
+		// Una sola consulta, agrupada por actividad (enroll#178).
+		//
+		// Antes: un `SELECT DISTINCT meta_value` sobre **todo** `postmeta` —con las actividades de otros
+		// plugins del ecosistema dentro, que también usan `_convoca_actividad_id`— y luego un
+		// `count_by_activity()` más otra consulta por actividad. La pestaña crecía con el histórico y la
+		// tarta se llevaba estados de CPTs que no son inscripciones.
+		$prefijo = CPT_Inscripcion::META_PREFIX;
+
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- prefijo y tablas internos.
+		$filas = $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT pm_act.meta_value AS act_id,
+                        SUM( CASE WHEN pm_est.meta_value = 'lista_espera' THEN 1 ELSE 0 END ) AS en_espera,
+                        SUM( CASE WHEN pm_prom.meta_value = '1' THEN 1 ELSE 0 END ) AS promovidos
+                 FROM {$wpdb->posts} p
+                 INNER JOIN {$wpdb->postmeta} pm_act
+                         ON p.ID = pm_act.post_id AND pm_act.meta_key = %s
+                 LEFT JOIN {$wpdb->postmeta} pm_est
+                        ON p.ID = pm_est.post_id AND pm_est.meta_key = %s
+                 LEFT JOIN {$wpdb->postmeta} pm_prom
+                        ON p.ID = pm_prom.post_id AND pm_prom.meta_key = %s
+                 WHERE p.post_type = 'inscripcion'
+                 GROUP BY pm_act.meta_value
+                 HAVING en_espera > 0 OR promovidos > 0",
+				$prefijo . 'actividad_id',
+				$prefijo . 'estado',
+				$prefijo . 'promovido_espera'
+			)
 		);
 
-		foreach ( $activity_ids as $act_id ) {
-			$counts = CPT_Inscripcion::count_by_activity( $act_id );
-			if ( $counts['lista_espera'] === 0 ) {
-				continue;
-			}
+		foreach ( (array) $filas as $fila ) {
+			$act_id    = (int) $fila->act_id;
+			$en_espera = (int) $fila->en_espera;
+			$promoted  = (int) $fila->promovidos;
 
-			$promoted = $wpdb->get_var(
-				$wpdb->prepare(
-					"SELECT COUNT(*) FROM {$wpdb->postmeta} pm
-                 JOIN {$wpdb->posts} p ON p.ID = pm.post_id
-                 WHERE pm.meta_key = '_convoca_actividad_id' AND pm.meta_value = %d
-                 AND p.ID IN (SELECT post_id FROM {$wpdb->postmeta} WHERE meta_key = '_convoca_promovido_espera' AND meta_value = '1')",
-					$act_id
-				)
-			);
-
-			$total_ever_waitlist = $counts['lista_espera'] + $promoted;
+			$total_ever_waitlist = $en_espera + $promoted;
 			$ratio               = $total_ever_waitlist > 0 ? round( ( $promoted / $total_ever_waitlist ) * 100, 1 ) : 0;
 
 			$data[] = array(
 				'id'              => $act_id,
 				'title'           => get_the_title( $act_id ),
-				'en_espera'       => $counts['lista_espera'],
+				'en_espera'       => $en_espera,
 				'ratio_promocion' => $ratio,
 				'tiempo_medio'    => 'N/A', // Req metrics we don't track fully yet without complex logging.
 			);

@@ -1,3 +1,23 @@
+## [2.17.44] — 2026-12-06
+
+### Rendimiento
+
+- **Promover la lista de espera deja de costar O(n log n) consultas (#179).** La condición de socio se
+  resolvía **dentro del comparador** de `usort`, que se llama O(n log n) veces: con 200 en espera eran más
+  de mil consultas para ordenar, y dentro de una transacción abierta. Ahora se calcula una vez por
+  inscripción, antes de ordenar. Y la consulta carga un lote de 100 en vez de la lista entera de la
+  actividad: el resto sigue en espera y entra en la pasada siguiente.
+- **Los informes de lista de espera, en una sola consulta (#178).** Se hacía un `SELECT DISTINCT
+  meta_value` sobre **todo** `postmeta` —con las actividades de otros plugins del ecosistema dentro, que
+  también usan `_convoca_actividad_id`— y luego un recuento por actividad. La pestaña crecía con el
+  histórico y la tarta se llevaba estados de CPTs que no son inscripciones. Ahora un `GROUP BY` con JOIN a
+  `posts` filtrado por `post_type = 'inscripcion'`.
+
+### Pruebas
+
+1143 pruebas, 3937 aserciones. Los dos casos comprobados al revés: con el comparador consultando o la
+consulta sin tope, fallan.
+
 ## [2.17.43] — 2026-12-06
 
 ### Corregido

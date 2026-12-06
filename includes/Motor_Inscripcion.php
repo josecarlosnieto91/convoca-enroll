@@ -38,6 +38,14 @@ class Motor_Inscripcion {
 	 */
 	public static ?string $last_pdf_error = null;
 
+	/**
+	 * Cuántas inscripciones de la lista de espera se miran en una pasada.
+	 *
+	 * No es un tope de negocio —las plazas mandan—, sino de trabajo: cargar la lista entera de una
+	 * actividad con años de historia dentro de una transacción no aporta nada (enroll#179).
+	 */
+	private const LOTE_PROMOCION = 100;
+
 
 
 	public function __construct() {
@@ -970,10 +978,13 @@ class Motor_Inscripcion {
 	}
 
 	private static function promote_waitlist( int $actividad_id ): int {
+		// `-1` traía la lista de espera **entera** de la actividad, y con ella toda su historia. En una
+		// pasada no tiene sentido promover más que un lote: el resto sigue en espera y entra en la
+		// siguiente (enroll#179).
 		$waitlist = get_posts(
 			array(
 				'post_type'      => 'inscripcion',
-				'posts_per_page' => -1,
+				'posts_per_page' => self::LOTE_PROMOCION,
 				'post_status'    => 'publish',
 				'orderby'        => 'date',
 				'order'          => 'ASC',
@@ -1029,11 +1040,21 @@ class Motor_Inscripcion {
 	 * @return \WP_Post[]
 	 */
 	public static function sort_waitlist( array $waitlist ): array {
+		// La condición de socio se calculaba **dentro del comparador**: `usort` lo llama O(n log n)
+		// veces y cada llamada resolvía la ficha del socio y su cuota. Con 200 en espera eran más de
+		// mil consultas para ordenar una lista, y encima dentro de una transacción abierta
+		// (enroll#179). Se resuelve una vez por inscripción.
+		$prioridad = array();
+
+		foreach ( $waitlist as $inscripcion ) {
+			$prioridad[ (int) $inscripcion->ID ] = self::es_socio_activo( (int) $inscripcion->ID ) ? 1 : 0;
+		}
+
 		usort(
 			$waitlist,
-			static function ( $a, $b ): int {
-				$socio_a = self::es_socio_activo( (int) $a->ID ) ? 1 : 0;
-				$socio_b = self::es_socio_activo( (int) $b->ID ) ? 1 : 0;
+			static function ( $a, $b ) use ( $prioridad ): int {
+				$socio_a = $prioridad[ (int) $a->ID ] ?? 0;
+				$socio_b = $prioridad[ (int) $b->ID ] ?? 0;
 
 				if ( $socio_a === $socio_b ) {
 					return strcmp( (string) $a->post_date, (string) $b->post_date );
