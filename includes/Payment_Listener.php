@@ -102,10 +102,9 @@ class Payment_Listener {
 		// Update payment info before confirming.
 		update_post_meta( $origin_id, '_convoca_metodo_pago', $meta['method'] ?? '' );
 		update_post_meta( $origin_id, '_convoca_pago_id', $pago_id );
-		// E2E-9: marcar el pago como aplicado SOLO aquí (tras procesarlo).
-		update_post_meta( $origin_id, '_convoca_pago_aplicado_id', $pago_id );
 		// Cobrado por pasarela = pagado. Sin esto, «Ingresos» y la columna «Pagado» salían a cero
-		// y vacías para todo lo cobrado online (auditoría 2026-12, enroll#155).
+		// y vacías para todo lo cobrado online (auditoría 2026-12, enroll#155). Va ANTES de
+		// confirmar porque el dinero ya está cobrado aunque no haya plaza.
 		update_post_meta( $origin_id, '_convoca_pagado', '1' );
 
 		// Confirm the inscription (this handles capacity decrement).
@@ -119,7 +118,15 @@ class Payment_Listener {
 			// Mark as needs manual review.
 			update_post_meta( $origin_id, '_convoca_needs_manual_review', '1' );
 			update_post_meta( $origin_id, '_convoca_review_note', 'Error en confirmación automática tras pago: ' . $result->get_error_message() );
+
+			// NO se marca como aplicado: si se marcaba antes de confirmar, el reintento del aviso
+			// veía `aplicado === pago` y no volvía a intentarlo nunca. La inscripción se quedaba
+			// pagada, sin plaza y sin que nadie la mirase (enroll#159).
+			return;
 		}
+
+		// E2E-9: se marca aplicado SOLO cuando la confirmación ha ido bien (enroll#159).
+		update_post_meta( $origin_id, '_convoca_pago_aplicado_id', $pago_id );
 	}
 
 	/**

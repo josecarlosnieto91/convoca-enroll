@@ -1,3 +1,28 @@
+## [2.17.31] — 2026-12-06
+
+### Corregido
+
+- **Un doble clic ya no descuenta dos plazas (#158).** `confirmar()` toma un cerrojo por inscripción
+  (`enroll_confirmar_<id>`, 15 s). Dos lecturas simultáneas de `pendiente` ya no pasan las dos.
+- **Un pago que no se puede confirmar no queda como aplicado (#159).** `_convoca_pago_aplicado_id` se
+  escribía **antes** de confirmar. Si la confirmación fallaba, el reintento veía `aplicado === pago`
+  y no lo volvía a intentar: inscripción pagada, sin plaza y sin revisar. Ahora la marca se escribe
+  solo cuando `confirmar()` devuelve `true`; en el fallo queda `needs_manual_review` y el reintento
+  puede volver a intentarlo. `_convoca_pagado` sí se escribe antes: el dinero está cobrado aunque no
+  haya plaza.
+- **Las transacciones ya no se pisan (#160).** MySQL no anida: un `START TRANSACTION` dentro de otra
+  confirma la de fuera y se pierde el `ROLLBACK`. El libro de horas abría la suya, así que confirmar
+  desde un check-in dejaba la transacción exterior cerrada sin que nadie lo supiera. Ahora hay un
+  contador de niveles (`abrir_transaccion`/`cerrar_transaccion`) y solo el último cierra de verdad.
+- **La ficha de la actividad ya no enseña plazas viejas (#168).** El aforo se mueve con `UPDATE`
+  directo sobre `postmeta` (atómico, condición en el `WHERE`), así que WordPress no invalidaba su
+  caché. Se limpia con `CPT_Actividad::invalidar_aforo()`.
+
+### Pruebas
+
+11 casos nuevos: 5 de transacciones anidadas (incluido que un cierre de más no manda SQL), 3 de la
+caché del aforo y 3 del pago que no se puede aplicar. Total 1105 pruebas, 3851 aserciones.
+
 ## [2.17.30] — 2026-11-27
 
 ### Corregido

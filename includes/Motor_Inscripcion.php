@@ -363,7 +363,7 @@ class Motor_Inscripcion {
 
 		// Start transaction for atomicity.
 		global $wpdb;
-		$wpdb->query( 'START TRANSACTION' );
+		self::abrir_transaccion();
 
 		// Serializar inscripciones concurrentes sobre la misma actividad: se bloquea la fila de la
 		// actividad (FOR UPDATE) para que dos peticiones simultáneas del mismo email/DNI no pasen
@@ -381,13 +381,13 @@ class Motor_Inscripcion {
 		// confirmada. Es el mismo patrón que usa el alta de socio, que sí aguanta la concurrencia.
 		$duplicados = self::buscar_duplicados_con_bloqueo( $actividad_id, 'email', $email, $es_menor ? $nombre_participante : '' );
 		if ( ! empty( $duplicados ) ) {
-			$wpdb->query( 'ROLLBACK' );
+			self::cerrar_transaccion( false );
 			return new \WP_Error( 'duplicate', __( 'Ya estás inscrito/a en esta actividad.', 'convoca-enroll' ) );
 		}
 		if ( $bloquear_dni === '1' && ! empty( $dni ) ) {
 			$duplicados_dni = self::buscar_duplicados_con_bloqueo( $actividad_id, 'dni', $dni );
 			if ( ! empty( $duplicados_dni ) ) {
-				$wpdb->query( 'ROLLBACK' );
+				self::cerrar_transaccion( false );
 				return new \WP_Error( 'duplicate_dni', __( 'Ya existe una inscripción activa para este DNI en esta actividad.', 'convoca-enroll' ) );
 			}
 		}
@@ -404,12 +404,12 @@ class Motor_Inscripcion {
 			);
 
 			if ( ! $post_id ) {
-				$wpdb->query( 'ROLLBACK' );
+				self::cerrar_transaccion( false );
 				return new \WP_Error( 'insert_failed', __( 'No se pudo crear la inscripción.', 'convoca-enroll' ) );
 			}
 
 			if ( ! self::registrar_codigo( $codigo_reserva, (int) $post_id ) ) {
-				$wpdb->query( 'ROLLBACK' );
+				self::cerrar_transaccion( false );
 				return new \WP_Error( 'code_failed', __( 'No se pudo reservar el código de inscripción. Inténtalo de nuevo.', 'convoca-enroll' ) );
 			}
 
@@ -446,7 +446,7 @@ class Motor_Inscripcion {
 					);
 
 					if ( ! $affected ) {
-						$wpdb->query( 'ROLLBACK' );
+						self::cerrar_transaccion( false );
 						return new \WP_Error( 'no_slots', __( 'No hay plazas disponibles.', 'convoca-enroll' ) );
 					}
 
@@ -507,14 +507,14 @@ class Motor_Inscripcion {
 			// Las metas ya existen: ahora sí se puede resolver la ficha por correo (#101).
 			CPT_Inscripcion::vincular_miembro( (int) $post_id, $email );
 
-			$wpdb->query( 'COMMIT' );
+			self::cerrar_transaccion( true );
 
 			// Fire hooks.
 			\Convoca\Core\Utils::do_action( 'convoca_enroll_inscripcion_nueva', 'convoca_inscripcion_nueva', $post_id, $actividad_id, $estado );
 
 			return $post_id;
 		} catch ( \Throwable $e ) {
-			$wpdb->query( 'ROLLBACK' );
+			self::cerrar_transaccion( false );
 			\Convoca\Core\Logger::error( 'Transaction failed in inscribir: ' . $e->getMessage(), 'Enroll/Motor' );
 			return new \WP_Error( 'inscription_failed', __( 'Error al procesar la inscripción.', 'convoca-enroll' ) );
 		}
@@ -570,7 +570,7 @@ class Motor_Inscripcion {
 
 			// Use transaction for atomicity.
 			global $wpdb;
-			$wpdb->query( 'START TRANSACTION' );
+			self::abrir_transaccion();
 
 			try {
 				// E2E-10: liberar la plaza para CUALQUIER estado que la consumió al
@@ -617,7 +617,7 @@ class Motor_Inscripcion {
 					self::registrar_cancelacion_tardia( $inscripcion_id, $now );
 				}
 
-				$wpdb->query( 'COMMIT' );
+				self::cerrar_transaccion( true );
 
 				// El aviso de asistencia va DESPUÉS del commit: el libro de horas abre su propia
 				// transacción y una anidada confirmaría la de fuera antes de tiempo.
@@ -634,7 +634,7 @@ class Motor_Inscripcion {
 
 				return true;
 			} catch ( \Throwable $e ) {
-				$wpdb->query( 'ROLLBACK' );
+				self::cerrar_transaccion( false );
 				\Convoca\Core\Logger::error( 'Transaction failed in cancelar: ' . $e->getMessage(), 'Enroll/Motor', $inscripcion_id );
 				return new \WP_Error( 'cancel_failed', __( 'Error al cancelar la inscripción.', 'convoca-enroll' ) );
 			}
@@ -758,6 +758,32 @@ class Motor_Inscripcion {
 	 * Manually confirm a pending inscription.
 	 */
 	public static function confirmar( int $inscripcion_id, bool $pago_verificado = false ): bool|\WP_Error {
+		// Cerrojo por inscripción, no por actividad: dos clics en el mismo botón (o el aviso del
+		// banco y el clic a la vez) leían los dos `pendiente`, los dos pasaban la comprobación y
+		// los dos descontaban aforo. El `> 0` del UPDATE solo protege la última plaza
+		// (enroll#158).
+		$clave = 'enroll_confirmar_' . $inscripcion_id;
+		$dueno = \Convoca\Core\Utils::acquire_lock( $clave, 15 );
+
+		if ( false === $dueno ) {
+			return new \WP_Error( 'busy', __( 'La inscripción se está confirmando ahora mismo. Inténtalo en unos segundos.', 'convoca-enroll' ) );
+		}
+
+		try {
+			return self::confirmar_con_cerrojo( $inscripcion_id, $pago_verificado );
+		} finally {
+			\Convoca\Core\Utils::release_lock( $clave, (string) $dueno );
+		}
+	}
+
+	/**
+	 * Confirma con el cerrojo ya tomado.
+	 *
+	 * @param int  $inscripcion_id Inscripción.
+	 * @param bool $pago_verificado Si el cobro está comprobado.
+	 * @return bool|\WP_Error
+	 */
+	private static function confirmar_con_cerrojo( int $inscripcion_id, bool $pago_verificado ): bool|\WP_Error {
 		$estado_actual = CPT_Inscripcion::get_meta( $inscripcion_id, 'estado' );
 		if ( $estado_actual === 'confirmada' ) {
 			return true;
@@ -779,7 +805,7 @@ class Motor_Inscripcion {
 
 		// Use transaction for atomicity.
 		global $wpdb;
-		$wpdb->query( 'START TRANSACTION' );
+		self::abrir_transaccion();
 
 		try {
 			// Se descuenta si el estado de origen NO ocupaba plaza (lista de espera, cancelada,
@@ -801,7 +827,7 @@ class Motor_Inscripcion {
 				);
 
 				if ( ! $affected ) {
-					$wpdb->query( 'ROLLBACK' );
+					self::cerrar_transaccion( false );
 					return new \WP_Error( 'no_slots', __( 'No hay plazas disponibles para confirmar esta inscripción.', 'convoca-enroll' ) );
 				}
 			}
@@ -815,13 +841,13 @@ class Motor_Inscripcion {
 
 			CPT_Inscripcion::update_meta( $inscripcion_id, 'estado', 'confirmada' );
 
-			$wpdb->query( 'COMMIT' );
+			self::cerrar_transaccion( true );
 
 			\Convoca\Core\Utils::do_action( 'convoca_enroll_inscripcion_confirmada', 'convoca_inscripcion_confirmada', $inscripcion_id, $actividad_id );
 
 			return true;
 		} catch ( \Throwable $e ) {
-			$wpdb->query( 'ROLLBACK' );
+			self::cerrar_transaccion( false );
 			\Convoca\Core\Logger::error( 'Transaction failed in confirmar: ' . $e->getMessage(), 'Enroll/Motor', $inscripcion_id );
 			return new \WP_Error( 'confirm_failed', __( 'Error al confirmar la inscripción.', 'convoca-enroll' ) );
 		}
@@ -836,6 +862,56 @@ class Motor_Inscripcion {
 	 * @param int $actividad_id Actividad.
 	 * @return int ID de la inscripción promovida, o 0.
 	 */
+	/**
+	 * Transacciones abiertas por este proceso.
+	 *
+	 * MySQL no anida: un `START TRANSACTION` dentro de otra confirma la de fuera y se pierde el
+	 * ROLLBACK. El libro de horas abre la suya, así que confirmar desde un check-in dejaba la
+	 * transacción exterior cerrada sin que nadie lo supiera (enroll#160).
+	 *
+	 * @var int
+	 */
+	private static int $transaccion_abierta = 0;
+
+	/**
+	 * Abre una transacción si no hay otra en curso.
+	 *
+	 * @return void
+	 */
+	private static function abrir_transaccion(): void {
+		global $wpdb;
+
+		if ( 0 === self::$transaccion_abierta ) {
+			$wpdb->query( 'START TRANSACTION' );
+		}
+
+		++self::$transaccion_abierta;
+	}
+
+	/**
+	 * Cierra la transacción de este nivel.
+	 *
+	 * Solo la última decide: si queda una abierta por fuera, no se confirma ni se revierte nada.
+	 *
+	 * @param bool $confirmar True para COMMIT, false para ROLLBACK.
+	 * @return void
+	 */
+	private static function cerrar_transaccion( bool $confirmar ): void {
+		global $wpdb;
+
+		if ( self::$transaccion_abierta <= 0 ) {
+			// Un cierre sin apertura no manda SQL: un COMMIT suelto confirmaría una transacción que
+			// este código no abrió.
+			return;
+		}
+
+		--self::$transaccion_abierta;
+
+		if ( 0 === self::$transaccion_abierta ) {
+			$wpdb->query( $confirmar ? 'COMMIT' : 'ROLLBACK' );
+		}
+	}
+
 	/**
 	 * Promueve de la lista de espera hasta cubrir los huecos indicados.
 	 *

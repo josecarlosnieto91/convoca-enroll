@@ -480,6 +480,11 @@ if (!function_exists('wp_cache_get')) {
         return true;
     }
 }
+    /** Anota la invalidación de la caché de un post (aforo, estado). */
+    function clean_post_cache($id) {
+        $GLOBALS['_convoca_post_cache_limpias'][] = (int) $id;
+        return true;
+    }
 
 if (!function_exists('bloginfo')) {
     /** Imprime un dato del sitio (`charset`, `name`…). */

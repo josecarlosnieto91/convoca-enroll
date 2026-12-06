@@ -60,6 +60,25 @@ class CPT_Actividad {
 	);
 
 	/**
+	 * Invalida la caché del aforo de una actividad.
+	 *
+	 * Los cambios de plazas se hacen con `UPDATE` directo sobre `postmeta` (atómico, condición en
+	 * el `WHERE`), así que WordPress no se entera y sigue sirviendo el valor anterior desde la
+	 * caché de meta (enroll#168).
+	 *
+	 * @param int $actividad_id Actividad.
+	 * @return void
+	 */
+	public static function invalidar_aforo( int $actividad_id ): void {
+		if ( $actividad_id <= 0 ) {
+			return;
+		}
+
+		wp_cache_delete( $actividad_id, 'post_meta' );
+		clean_post_cache( $actividad_id );
+	}
+
+	/**
 	 * Documentación del método.
 	 *
 	 * @return array<string, mixed>

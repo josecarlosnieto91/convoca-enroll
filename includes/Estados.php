@@ -173,6 +173,10 @@ final class Estados {
 				CPT_Actividad::META_PREFIX . 'plazas_disponibles'
 			)
 		);
+
+		// El UPDATE va directo a la tabla: la caché de meta del post sigue con el valor viejo y la
+		// ficha seguía enseñando plazas de antes (enroll#168).
+		CPT_Actividad::invalidar_aforo( $actividad_id );
 	}
 
 	/**
@@ -194,6 +198,10 @@ final class Estados {
 				CPT_Actividad::META_PREFIX . 'plazas_disponibles'
 			)
 		);
+
+		if ( $affected ) {
+			CPT_Actividad::invalidar_aforo( $actividad_id );
+		}
 
 		return (int) $affected > 0;
 	}
