@@ -59,6 +59,58 @@ class Form_Inscripcion {
 		return $amount_eur > 0 ? 'pendiente_pago' : 'confirmada';
 	}
 
+	/**
+	 * Decide en el servidor el tipo de inscripción y el importe.
+	 *
+	 * El formulario público no manda `tipo_inscripcion`; cuando lo mandaba, un socio que se
+	 * inscribía a sí mismo con `general` caía en el `default` del precio (0 €) y el estado salía
+	 * «confirmada»: plaza gratis en una actividad de pago. El tipo lo fija esta función, y un tipo
+	 * enviado fuera de la lista blanca es un error, no un importe de cero.
+	 *
+	 * @param bool                 $es_socio_real   Hay sesión de socio.
+	 * @param bool                 $es_menor        La inscripción es de un menor o persona a cargo.
+	 * @param bool                 $es_acompanante  El socio inscribe a otra persona adulta.
+	 * @param bool                 $requiere_pago   La actividad se cobra.
+	 * @param bool                 $tipo_enviado    La petición traía `tipo_inscripcion`.
+	 * @param string               $tipo_solicitado Valor recibido.
+	 * @param array<string, mixed> $meta            Meta de la actividad.
+	 * @return array{tipo: string, importe: float}|\WP_Error
+	 */
+	public static function resolver_tarifa(
+		bool $es_socio_real,
+		bool $es_menor,
+		bool $es_acompanante,
+		bool $requiere_pago,
+		bool $tipo_enviado,
+		string $tipo_solicitado,
+		array $meta
+	) {
+		if ( ! $es_socio_real || $es_menor || $es_acompanante ) {
+			// Misma regla que el motor: «socio de día» si hay tarifa, «invitado» si es gratuita.
+			$tipo = $requiere_pago ? 'socio_dia' : 'invitado';
+		} else {
+			if ( $tipo_enviado && ! in_array( $tipo_solicitado, array( 'socio', 'socio_dia' ), true ) ) {
+				return new \WP_Error( 'invalid_tipo_inscripcion', __( 'Tipo de inscripción no válido.', 'convoca-enroll' ) );
+			}
+
+			// El socio que se inscribe a sí mismo va por la tarifa de socio, la diga el
+			// formulario o no.
+			$tipo = 'socio';
+		}
+
+		$importe = 0.0;
+		if ( $requiere_pago ) {
+			$importe = 'socio' === $tipo
+				? (float) ( $meta['precio_socio'] ?? 0 )
+				: (float) ( $meta['precio_socio_dia'] ?? 0 );
+		}
+
+		return array(
+			'tipo'    => $tipo,
+			'importe' => $importe,
+		);
+	}
+
 
 	public function __construct() {
 		add_shortcode( 'convoca_form_inscripcion', array( $this, 'shortcode' ) );
@@ -351,23 +403,32 @@ class Form_Inscripcion {
 				|| ( '' !== $nombre && '' !== $nombre_socio && 0 !== strcasecmp( $nombre, $nombre_socio ) );
 		}
 
-		if ( ! $es_socio_real || $es_menor || $es_acompanante ) {
-			// Misma regla que el motor: «socio de día» si hay tarifa, «invitado» si la actividad es
-			// gratuita. Antes toda visita anónima quedaba como socio de día y ensuciaba las estadísticas.
-			$tipo_inscripcion = $requiere_pago ? 'socio_dia' : 'invitado';
-			$es_socio         = false;
+		$tarifa = self::resolver_tarifa(
+			$es_socio_real,
+			$es_menor,
+			$es_acompanante,
+			$requiere_pago,
+			isset( $post_data['tipo_inscripcion'] ),
+			$tipo_inscripcion,
+			$act_meta
+		);
+
+		if ( is_wp_error( $tarifa ) ) {
+			\Convoca\Core\Intentos::registrar(
+				'inscripcion',
+				'validacion',
+				array(
+					'email'      => $email_traza,
+					'referencia' => $act_traza,
+					'motivo'     => 'tipo_inscripcion no válido',
+				)
+			);
+			wp_send_json_error( array( 'errors' => array( $tarifa->get_error_message() ) ), 400 );
 		}
 
-		// Determine price based on tipo_inscripcion.
-		$amount_eur = 0;
-
-		if ( $requiere_pago ) {
-			$amount_eur = match ( $tipo_inscripcion ) {
-				'socio' => (float) ( $act_meta['precio_socio'] ?? 0 ),
-				'socio_dia' => (float) ( $act_meta['precio_socio_dia'] ?? 0 ),
-				default => 0,
-			};
-		}
+		$tipo_inscripcion = $tarifa['tipo'];
+		$es_socio         = 'socio' === $tipo_inscripcion;
+		$amount_eur       = $tarifa['importe'];
 
 		$amount_cents   = (int) round( $amount_eur * 100 );
 		$estado_forzado = self::estado_inicial( $requiere_pago, $amount_eur );
