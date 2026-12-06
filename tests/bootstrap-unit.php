@@ -1034,7 +1034,9 @@ if (!function_exists('esc_textarea')) { function esc_textarea($t) { return htmls
 if (!function_exists('wp_nonce_field')) {
     /** Campo oculto del nonce, con el nombre que se le pida (el de por defecto es `_wpnonce`). */
     function wp_nonce_field($a = -1, $n = '_wpnonce', $ref = true, $echo = true) {
-        $s = '<input type="hidden" name="' . $n . '" value="nonce">';
+        // El valor lleva la acción, como el WordPress real: así una prueba puede comprobar que el
+        // nonce se ligó a lo que toca y no a cualquier cosa.
+        $s = '<input type="hidden" name="' . $n . '" value="nonce-' . $a . '">';
         if ($echo) { echo $s; }
         return $s;
     }

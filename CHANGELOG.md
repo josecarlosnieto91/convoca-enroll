@@ -1,3 +1,19 @@
+## [2.17.33] — 2026-12-06
+
+### Corregido
+
+- **El check-in directo ya no escribe con un GET (#162).** El enlace del QR es una URL
+  (`/checkin/<token>/`) y marcaba la asistencia con solo visitarla: quien conocía su propio token
+  podía poner un `<img src="…/checkin/<token>/">` en un correo, y si un monitor abría ese correo con
+  la sesión del sitio abierta, la asistencia quedaba registrada sin que nadie hubiera ido.
+  Ahora el GET enseña una confirmación con el nombre del participante y el POST con nonce —ligado a
+  esa inscripción— es el que marca. El escáner (AJAX) no cambia.
+
+### Pruebas
+
+5 casos nuevos: GET sin marcar, POST sin nonce, POST con nonce caducado, POST válido, y que la
+confirmación lleva el formulario con el nonce de esa inscripción. 1112 pruebas, 3868 aserciones.
+
 ## [2.17.32] — 2026-12-06
 
 ### Corregido

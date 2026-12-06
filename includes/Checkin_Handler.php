@@ -101,6 +101,15 @@ class Checkin_Handler {
 
 		switch ( $this->respuesta_checkin_directo( $inscripcion_id ) ) {
 			case 200:
+				// Un GET no escribe: el enlace del QR se puede cargar desde un `<img>` en un correo,
+				// así que marcar la asistencia con solo visitarlo permitía a cualquiera con su propio
+				// token hacer que un monitor con sesión abierta se la marcara (enroll#162). El GET
+				// enseña una confirmación; el POST con nonce es el que marca.
+				if ( ! $this->es_post_con_nonce( $inscripcion_id ) ) {
+					$this->render_confirmacion_checkin( $checkin_token, $inscripcion_id );
+					exit;
+				}
+
 				$this->process_direct_checkin( $checkin_token );
 				exit;
 			case 404:
@@ -758,6 +767,81 @@ class Checkin_Handler {
 			$wpdb->query( 'ROLLBACK' );
 			return new \WP_Error( 'checkin_error', __( 'Error al procesar el check-in.', 'convoca-enroll' ) );
 		}
+	}
+
+	/**
+	 * ¿Esta petición puede marcar la asistencia?
+	 *
+	 * Solo si es POST y trae un nonce válido para esta inscripción. Se comprueba aparte de la
+	 * petición para poder fijarlo en una prueba sin arrancar WordPress (enroll#162).
+	 *
+	 * @param int $inscripcion_id Inscripción del token.
+	 * @return bool
+	 */
+	public function es_post_con_nonce( int $inscripcion_id ): bool {
+		$metodo = strtoupper( (string) ( $_SERVER['REQUEST_METHOD'] ?? 'GET' ) );
+
+		if ( 'POST' !== $metodo ) {
+			return false;
+		}
+
+		$nonce = isset( $_POST['convoca_checkin_nonce'] ) ? (string) $_POST['convoca_checkin_nonce'] : '';
+
+		if ( '' === $nonce ) {
+			return false;
+		}
+
+		return (bool) wp_verify_nonce( $nonce, 'convoca_checkin_directo_' . $inscripcion_id );
+	}
+
+	/**
+	 * Confirmación antes de marcar: el GET no escribe.
+	 *
+	 * @param string $token          Token del QR.
+	 * @param int    $inscripcion_id Inscripción del token.
+	 * @return void
+	 */
+	private function render_confirmacion_checkin( string $token, int $inscripcion_id ): void {
+		unset( $token );
+
+		$nombre = (string) get_post_meta( $inscripcion_id, '_convoca_nombre', true );
+		$act_id = (int) get_post_meta( $inscripcion_id, '_convoca_actividad_id', true );
+		?>
+		<!DOCTYPE html>
+		<html <?php language_attributes(); ?>>
+		<head>
+			<meta charset="<?php bloginfo( 'charset' ); ?>">
+			<meta name="viewport" content="width=device-width,initial-scale=1">
+			<meta name="robots" content="noindex,nofollow">
+			<title><?php esc_html_e( 'Confirmar check-in', 'convoca-enroll' ); ?></title>
+			<style>
+				body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f6f7f9;color:#1d2327;margin:0;padding:24px;display:flex;align-items:center;justify-content:center;min-height:100vh;box-sizing:border-box}
+				.tarjeta{background:#fff;border-radius:12px;box-shadow:0 2px 12px rgba(0,0,0,.08);max-width:420px;width:100%;padding:24px;text-align:center}
+				h1{font-size:1.25rem;margin:0 0 .5rem}
+				p{line-height:1.5;margin:.5rem 0}
+				.persona{font-weight:700}
+				button{margin-top:1rem;width:100%;padding:14px;border:0;border-radius:8px;background:#2271b1;color:#fff;font-size:1rem;font-weight:600;cursor:pointer}
+				button:hover{background:#135e96}
+				.nota{font-size:.82rem;color:#646970;margin-top:1rem}
+			</style>
+		</head>
+		<body>
+			<div class="tarjeta">
+				<h1><?php esc_html_e( 'Confirmar check-in', 'convoca-enroll' ); ?></h1>
+				<p><?php esc_html_e( 'Vas a registrar la asistencia de:', 'convoca-enroll' ); ?></p>
+				<p class="persona"><?php echo esc_html( '' !== $nombre ? $nombre : __( 'Participante', 'convoca-enroll' ) ); ?></p>
+				<?php if ( $act_id > 0 ) : ?>
+					<p><?php echo esc_html( get_the_title( $act_id ) ); ?></p>
+				<?php endif; ?>
+				<form method="post">
+					<?php wp_nonce_field( 'convoca_checkin_directo_' . $inscripcion_id, 'convoca_checkin_nonce' ); ?>
+					<button type="submit"><?php esc_html_e( 'Registrar asistencia', 'convoca-enroll' ); ?></button>
+				</form>
+				<p class="nota"><?php esc_html_e( 'Si no eres tú, cierra esta página sin pulsar el botón.', 'convoca-enroll' ); ?></p>
+			</div>
+		</body>
+		</html>
+		<?php
 	}
 
 	/**
