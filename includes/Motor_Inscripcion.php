@@ -874,6 +874,16 @@ class Motor_Inscripcion {
 	private static int $transaccion_abierta = 0;
 
 	/**
+	 * Pagos de promoción que esperan a que la transacción cierre.
+	 *
+	 * Crear el pago dentro de la transacción dejaba un cobro en la pasarela si luego se revertía
+	 * (enroll#163). Se apuntan aquí y se crean cuando el COMMIT ya ha pasado.
+	 *
+	 * @var array<int, array{0:int, 1:int, 2:string}>
+	 */
+	private static array $pagos_pendientes = array();
+
+	/**
 	 * Abre una transacción si no hay otra en curso.
 	 *
 	 * @return void
@@ -909,6 +919,31 @@ class Motor_Inscripcion {
 
 		if ( 0 === self::$transaccion_abierta ) {
 			$wpdb->query( $confirmar ? 'COMMIT' : 'ROLLBACK' );
+
+			if ( $confirmar ) {
+				self::cobrar_promociones_pendientes();
+			} else {
+				// Revertido: no se crea ningún cobro en la pasarela.
+				self::$pagos_pendientes = array();
+			}
+		}
+	}
+
+	/**
+	 * Crea los pagos de promoción que esperaban al COMMIT.
+	 *
+	 * @return void
+	 */
+	public static function cobrar_promociones_pendientes(): void {
+		if ( empty( self::$pagos_pendientes ) ) {
+			return;
+		}
+
+		$pendientes             = self::$pagos_pendientes;
+		self::$pagos_pendientes = array();
+
+		foreach ( $pendientes as $pago ) {
+			Promocion_Pago::crear( $pago[0], $pago[1], $pago[2] );
 		}
 	}
 
@@ -927,13 +962,16 @@ class Motor_Inscripcion {
 			++$promovidos;
 		}
 
+		// Fuera de una transacción no hay COMMIT que esperar: se cobra aquí mismo.
+		if ( 0 === self::$transaccion_abierta ) {
+			self::cobrar_promociones_pendientes();
+		}
+
 		return $promovidos;
 	}
 
 	private static function promote_waitlist( int $actividad_id ): int {
-		$meta_actividad = CPT_Actividad::get_meta( $actividad_id );
-		$nuevo_estado   = ! empty( $meta_actividad['requiere_pago'] ) ? 'pendiente_pago' : 'confirmada';
-		$waitlist       = get_posts(
+		$waitlist = get_posts(
 			array(
 				'post_type'      => 'inscripcion',
 				'posts_per_page' => -1,
@@ -962,10 +1000,15 @@ class Motor_Inscripcion {
 			global $wpdb;
 			foreach ( $waitlist as $promoted ) {
 				// Atómico: solo promueve si sigue en espera, así dos procesos no suben a la misma persona.
+				$nuevo_estado = Promocion_Pago::estado_de_promocion( (int) $promoted->ID, $actividad_id );
+
 				$affected = $wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->postmeta} SET meta_value = %s WHERE post_id = %d AND meta_key = %s AND meta_value = 'lista_espera'", $nuevo_estado, $promoted->ID, CPT_Inscripcion::META_PREFIX . 'estado' ) );
 				if ( $affected > 0 ) {
 					CPT_Inscripcion::update_meta( $promoted->ID, 'pagado', 0 ); // Reset payment just in case.
-					Promocion_Pago::crear( (int) $promoted->ID, $actividad_id, $nuevo_estado );
+
+					// El pago se crea al cerrar la transacción, no aquí: si se revertía, quedaba un
+					// cobro en la pasarela sin promoción (enroll#163).
+					self::$pagos_pendientes[] = array( (int) $promoted->ID, $actividad_id, $nuevo_estado );
 
 					// Aviso de promoción: sin esto, quien sube de la lista no se enteraba de que
 					// tenía plaza (auditoría 2026-12, enroll#153).

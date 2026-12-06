@@ -1,3 +1,25 @@
+## [2.17.37] — 2026-12-06
+
+### Corregido
+
+- **El pago de una promoción se crea después del COMMIT (#163).** Se llamaba a la pasarela **dentro**
+  de la transacción de cancelar: si luego se revertía, quedaba un cobro sin promoción. Ahora los
+  pagos se apuntan en una cola y se crean al cerrar la transacción; un ROLLBACK la vacía sin cobrar
+  nada.
+- **Y con importe cero se promueve a `confirmada`.** Antes siempre se ponía `pendiente_pago` cuando
+  la actividad requería pago, y `Promocion_Pago::crear()` no crea nada con importe 0: la persona
+  subía con plaza y caducaba sin poder pagar lo que no había que pagar.
+- **La causa de fondo: `precio_general` ya no existe.** Una migración lo eliminó de la base
+  (`WP_CLI_Migration`), pero `Promocion_Pago` seguía leyéndolo para el tipo por defecto, así que el
+  importe salía **siempre 0** y ninguna promoción de tipo general generaba pago. Ahora usa
+  `precio_socio`, que es el que queda.
+
+### Pruebas
+
+6 casos nuevos: actividad gratuita, pago con importe cero, pago con importe, importe cero que no
+crea pago, un ROLLBACK que no deja nada encolado y la promoción con precio 0 desde `cancelar()`.
+1130 pruebas, 3904 aserciones.
+
 ## [2.17.36] — 2026-12-06
 
 ### Corregido

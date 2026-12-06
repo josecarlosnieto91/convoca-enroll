@@ -188,6 +188,8 @@ final class MotorCancelarTest extends TestCase {
 	public function test_promocion_en_actividad_de_pago_queda_pendiente_pago(): void {
 		$this->escenario();
 		$GLOBALS['_wp_stores']['post_meta'][61]['_convoca_requiere_pago'] = 1;
+		// Con precio: hay algo que cobrar, así que la plaza no se confirma sola.
+		$GLOBALS['_wp_stores']['post_meta'][61]['_convoca_precio_socio'] = '15';
 
 		$espera                        = new \WP_Post();
 		$espera->ID                    = 71;
@@ -204,6 +206,35 @@ final class MotorCancelarTest extends TestCase {
 
 		$consultas = implode( "\n", (array) $GLOBALS['_wp_stores']['queries'] );
 		$this->assertStringContainsString( "meta_value = 'pendiente_pago'", $consultas, 'sin cobro no se confirma una plaza de pago' );
+	}
+
+	/**
+	 * Actividad de pago con importe cero: se promueve confirmada.
+	 *
+	 * Antes quedaba en `pendiente_pago` sin ningún pago que hacer —`precio_general` se había
+	 * eliminado de la base y siempre daba 0— así que subía con plaza y caducaba (enroll#163).
+	 */
+	public function test_promocion_en_actividad_de_pago_sin_importe_confirma(): void {
+		$this->escenario();
+		$GLOBALS['_wp_stores']['post_meta'][61]['_convoca_requiere_pago'] = 1;
+		$GLOBALS['_wp_stores']['post_meta'][61]['_convoca_precio_socio'] = '0';
+
+		$espera                        = new \WP_Post();
+		$espera->ID                    = 71;
+		$espera->post_type             = 'inscripcion';
+		$espera->post_date             = '2026-10-02 10:00:00';
+		$GLOBALS['convoca_test_posts'] = array( $espera );
+		$GLOBALS['_wp_stores']['post_meta'][71] = array(
+			'_convoca_actividad_id' => 61,
+			'_convoca_estado'       => 'lista_espera',
+			'_convoca_es_socio'     => '0',
+		);
+
+		$this->assertTrue( Motor_Inscripcion::cancelar( 70 ) );
+
+		$consultas = implode( "\n", (array) $GLOBALS['_wp_stores']['queries'] );
+		$this->assertStringContainsString( "meta_value = 'confirmada'", $consultas, 'sin importe no hay nada que cobrar' );
+		$this->assertStringNotContainsString( "meta_value = 'pendiente_pago'", $consultas );
 	}
 
 	/**
