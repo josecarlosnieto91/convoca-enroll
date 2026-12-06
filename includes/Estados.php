@@ -55,6 +55,26 @@ final class Estados {
 	}
 
 	/**
+	 * ¿Confirmar una inscripción tiene que descontar una plaza del aforo?
+	 *
+	 * Depende de si el alta consumió plaza (bandera `plaza_consumida`), no solo del estado: una
+	 * `pendiente` del formulario público sí ocupa y una `pendiente` forzada desde el panel no.
+	 * Sin bandera (inscripciones antiguas) se mantiene la regla de siempre: solo la lista de espera
+	 * y la cancelada descuentan al confirmarse.
+	 *
+	 * @param string $bandera        '1' si el alta ya descontó, '0' si no, '' si no hay dato.
+	 * @param string $estado_actual  Estado antes de confirmar.
+	 * @return bool
+	 */
+	public static function descuenta_al_confirmar( string $bandera, string $estado_actual ): bool {
+		if ( '' !== $bandera ) {
+			return '1' !== $bandera;
+		}
+
+		return in_array( $estado_actual, array( 'lista_espera', 'cancelada' ), true );
+	}
+
+	/**
 	 * ¿Este estado da derecho a plaza?
 	 *
 	 * @param string $estado Estado de la inscripción.

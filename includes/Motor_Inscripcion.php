@@ -754,27 +754,6 @@ class Motor_Inscripcion {
 	}
 
 	/**
-	 * ¿Confirmar esta inscripción tiene que descontar una plaza del aforo?
-	 *
-	 * Sí cuando el estado de origen no ocupaba plaza (lista de espera, pendiente de validar,
-	 * cancelada). No cuando ya la ocupaba (pendiente_pago, confirmada): descontar sería doble.
-	 *
-	 * @param string $estado_actual Estado antes de confirmar.
-	 * @return bool
-	 */
-	public static function descuenta_al_confirmar( int $inscripcion_id, string $estado_actual ): bool {
-		$bandera = (string) CPT_Inscripcion::get_meta( $inscripcion_id, 'plaza_consumida' );
-
-		if ( '' !== $bandera ) {
-			return '1' !== $bandera;
-		}
-
-		// Inscripciones anteriores a la bandera: se mantiene la regla antigua (solo la lista de
-		// espera), para no doble-descontar las `pendiente` vivas del formulario público.
-		return in_array( $estado_actual, array( 'lista_espera', 'cancelada' ), true );
-	}
-
-	/**
 	 * Manually confirm a pending inscription.
 	 */
 	public static function confirmar( int $inscripcion_id, bool $pago_verificado = false ): bool|\WP_Error {
@@ -807,7 +786,9 @@ class Motor_Inscripcion {
 			// se miraba 'lista_espera', así que una `pendiente` dada de alta desde el panel se
 			// confirmaba sin descontar aforo y el curso se sobrevendía (auditoría 2026-12,
 			// enroll#154).
-			if ( self::descuenta_al_confirmar( $inscripcion_id, $estado_actual ) ) {
+			$plaza_consumida = (string) CPT_Inscripcion::get_meta( $inscripcion_id, 'plaza_consumida' );
+
+			if ( Estados::descuenta_al_confirmar( $plaza_consumida, $estado_actual ) ) {
 				$affected = $wpdb->query(
 					$wpdb->prepare(
 						"UPDATE {$wpdb->postmeta}

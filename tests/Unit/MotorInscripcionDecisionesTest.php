@@ -8,6 +8,7 @@
 namespace Convoca\Enroll\Tests;
 
 use Convoca\Enroll\Activity_Reminder_Cron;
+use Convoca\Enroll\Estados;
 use Convoca\Enroll\Motor_Inscripcion;
 use Convoca\Enroll\Payment_Listener;
 use PHPUnit\Framework\TestCase;
@@ -209,9 +210,9 @@ class MotorInscripcionDecisionesTest extends TestCase
 
     public function test_descuenta_plaza_si_el_alta_no_la_consumio(): void
     {
-        $GLOBALS['_wp_stores']['post_meta'][410]['_convoca_plaza_consumida'] = '0';
-        $this->assertTrue(Motor_Inscripcion::descuenta_al_confirmar(410, 'pendiente'), 'alta del panel');
-        $this->assertTrue(Motor_Inscripcion::descuenta_al_confirmar(410, 'lista_espera'));
+        $this->assertTrue(Estados::descuenta_al_confirmar('0', 'pendiente'), 'alta del panel');
+        $this->assertTrue(Estados::descuenta_al_confirmar('0', 'lista_espera'));
+        $this->assertTrue(Estados::descuenta_al_confirmar('', 'lista_espera'), 'sin bandera: regla antigua');
     }
 
     public function test_la_confirmacion_usa_la_regla(): void
@@ -219,14 +220,14 @@ class MotorInscripcionDecisionesTest extends TestCase
         // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- fichero local.
         $fuente = (string) file_get_contents(dirname(__DIR__, 2) . '/includes/Motor_Inscripcion.php');
 
-        $this->assertStringContainsString('self::descuenta_al_confirmar(', $fuente, 'confirmar() aplica la regla');
+        $this->assertStringContainsString('Estados::descuenta_al_confirmar(', $fuente, 'confirmar() aplica la regla');
     }
 
     public function test_no_descuenta_si_ya_ocupaba_plaza(): void
     {
-        $GLOBALS['_wp_stores']['post_meta'][410]['_convoca_plaza_consumida'] = '1';
-        $this->assertFalse(Motor_Inscripcion::descuenta_al_confirmar(410, 'pendiente'), 'formulario público');
-        $this->assertFalse(Motor_Inscripcion::descuenta_al_confirmar(410, 'pendiente_pago'), 'descontar sería doble');
+        $this->assertFalse(Estados::descuenta_al_confirmar('1', 'pendiente'), 'formulario público');
+        $this->assertFalse(Estados::descuenta_al_confirmar('1', 'pendiente_pago'), 'descontar sería doble');
+        $this->assertFalse(Estados::descuenta_al_confirmar('', 'pendiente'), 'sin bandera: no se toca lo antiguo');
     }
 
     /* ── D10: pago fallido libera plaza ────────────────────────── */
