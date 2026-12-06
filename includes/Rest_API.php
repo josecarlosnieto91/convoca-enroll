@@ -213,9 +213,17 @@ class Rest_API {
 		}
 		$id   = (int) $req['id'];
 		$post = get_post( $id );
+
+		// Un borrador no existe para quien no puede leerlo: responder «no encontrada» en vez de
+		// «sin permiso» evita confirmar que ese ID está ocupado (enroll#165).
 		if ( ! $post || $post->post_type !== 'actividad' ) {
 			return new \WP_Error( 'not_found', __( 'Actividad no encontrada.', 'convoca-enroll' ), array( 'status' => 404 ) );
 		}
+
+		if ( 'publish' !== $post->post_status && ! current_user_can( 'read_post', $post->ID ) ) {
+			return new \WP_Error( 'not_found', __( 'Actividad no encontrada.', 'convoca-enroll' ), array( 'status' => 404 ) );
+		}
+
 		return new \WP_REST_Response( $this->fmt_activity( $post ) );
 	}
 
@@ -466,6 +474,26 @@ class Rest_API {
 	}
 
 
+	/**
+	 * Campos de la actividad que puede ver cualquiera.
+	 *
+	 * Lo que no está aquí no sale por la API pública: ni responsables, ni `dni_modo`, ni los ajustes
+	 * de recordatorios o de Google. Es una lista blanca a propósito, para que una clave nueva no se
+	 * publique por olvido.
+	 */
+	private const CAMPOS_PUBLICOS = array(
+		'fecha_inicio',
+		'fecha_fin',
+		'horas_actividad',
+		'plazas_totales',
+		'plazas_disponibles',
+		'precio_socio',
+		'precio_socio_dia',
+		'requiere_pago',
+		'ubicacion',
+		'actividad_externa',
+	);
+
 	/* ── Formatters ────────────────────────────── */
 
 	/**
@@ -474,13 +502,22 @@ class Rest_API {
 	 * @return array<string, mixed>
 	 */
 	private function fmt_activity( \WP_Post $p ): array {
-		$meta = CPT_Actividad::get_meta( $p->ID );
-		return array(
+		$salida = array(
 			'id'        => $p->ID,
 			'titulo'    => $p->post_title,
 			'extracto'  => $p->post_excerpt,
 			'permalink' => get_permalink( $p ),
-		) + $meta;
+		);
+
+		// Lista blanca, no `+ $meta`: la meta de una actividad incluye los IDs de sus responsables y
+		// los ajustes internos de recordatorios. Devolverla entera exponía quién gestiona cada
+		// actividad a cualquiera, y cualquier clave nueva que se añada mañana saldría sola
+		// (enroll#165).
+		foreach ( self::CAMPOS_PUBLICOS as $clave ) {
+			$salida[ $clave ] = CPT_Actividad::get_meta_value( $p->ID, $clave );
+		}
+
+		return $salida;
 	}
 
 	/**

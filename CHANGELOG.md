@@ -1,3 +1,23 @@
+## [2.17.35] — 2026-12-06
+
+### Corregido
+
+- **La API pública deja de enseñar la trastienda de la actividad (#165).** `fmt_activity()` devolvía
+  `array( … ) + $meta`, y la meta de una actividad incluye los **IDs de sus responsables**, el modo
+  de DNI y los ajustes de recordatorios y de Google. Ahora hay una lista blanca
+  (`CAMPOS_PUBLICOS`): fechas, horas, plazas, precios, ubicación y si requiere pago. Una clave nueva
+  ya no se publica por olvido.
+- **Un borrador no se sirve por ID.** `get_activity()` no miraba el estado: cualquier ID devolvía
+  título y extracto. Ahora exige `publish` o permiso de lectura, y responde `404` —no `403`— para no
+  confirmar que ese ID está ocupado.
+
+El listado (`/actividades`) ya filtraba por `publish`; el agujero estaba en el acceso por ID.
+
+### Pruebas
+
+3 casos nuevos: la respuesta no lleva responsables ni ajustes internos, no aparece ningún ID de
+usuario en el JSON, y un borrador responde `not_found`. 1122 pruebas, 3888 aserciones.
+
 ## [2.17.34] — 2026-12-06
 
 ### Corregido
