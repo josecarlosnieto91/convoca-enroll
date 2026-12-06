@@ -263,4 +263,47 @@ final class AdminPageAjaxTest extends TestCase {
 		$this->assertFalse( $respuesta['ok'] );
 		$this->assertSame( '', $this->meta( 410, 'asistencia' ) );
 	}
+
+	/**
+	 * Marcar «pagado» y confirmar en una actividad de pago: el panel lo acepta.
+	 *
+	 * Antes la casilla se guardaba y `confirmar()` se llamaba sin ella, así que la actividad de pago
+	 * rechazaba confirmar algo ya cobrado mientras la REST sí lo permitía (enroll#164).
+	 */
+	public function test_confirmar_cobrado_en_mano_desde_el_panel(): void {
+		$GLOBALS['_wp_stores']['post_meta'][61]['_convoca_requiere_pago'] = '1';
+		$GLOBALS['_wp_stores']['post_meta'][61]['_convoca_plazas_disponibles'] = '5';
+
+		$_POST = array(
+			'inscripcion_id' => '410',
+			'estado'         => 'confirmada',
+			'pagado'         => '1',
+		);
+
+		$respuesta = $this->llamar( 'ajax_change_state' );
+
+		$this->assertTrue( $respuesta['ok'], 'el mostrador cobró: puede confirmar' );
+		$this->assertSame( 'confirmada', $this->meta( 410, 'estado' ) );
+		$this->assertSame( '1', $this->meta( 410, 'pagado' ) );
+	}
+
+	/**
+	 * Confirmar sin marcar «pagado» en una actividad de pago: se rechaza y no queda como cobrado.
+	 */
+	public function test_confirmar_sin_cobro_en_actividad_de_pago_se_rechaza(): void {
+		$GLOBALS['_wp_stores']['post_meta'][61]['_convoca_requiere_pago'] = '1';
+		$GLOBALS['_wp_stores']['post_meta'][61]['_convoca_plazas_disponibles'] = '5';
+
+		$_POST = array(
+			'inscripcion_id' => '410',
+			'estado'         => 'confirmada',
+			'pagado'         => '0',
+		);
+
+		$respuesta = $this->llamar( 'ajax_change_state' );
+
+		$this->assertFalse( $respuesta['ok'], 'sin cobro no se confirma' );
+		$this->assertSame( 'pendiente', $this->meta( 410, 'estado' ) );
+		$this->assertSame( '', $this->meta( 410, 'pagado' ), 'un rechazo no puede dejar la inscripción como cobrada' );
+	}
 }

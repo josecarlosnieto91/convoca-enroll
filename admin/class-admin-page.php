@@ -755,36 +755,55 @@ class Admin_Page {
 		}
 
 		$estado = sanitize_text_field( wp_unslash( $_POST['estado'] ?? '' ) );
-		// Solo se toca «pagado» si el formulario lo trae: antes, cambiar de estado sin marcar la
-		// casilla ponía pagado=0 y los informes de ingresos se vaciaban (auditoría 2026-12,
-		// enroll#155). El formulario manda siempre el campo (oculto a 0 + casilla a 1).
-		$toca_pagado = array_key_exists( 'pagado', $_POST );
 
 		if ( ! in_array( $estado, CPT_Inscripcion::STATES, true ) ) {
 			wp_send_json_error( __( 'Estado no válido.', 'convoca-enroll' ) );
 		}
 
-		if ( $toca_pagado ) {
-			$pagado = '1' === sanitize_text_field( wp_unslash( $_POST['pagado'] ) ) ? '1' : '0';
-			CPT_Inscripcion::update_meta( $id, 'pagado', $pagado );
-		}
+		$pagado = $this->pagado_del_formulario();
 
 		$current_estado = CPT_Inscripcion::get_meta( $id, 'estado' );
 		if ( $estado !== $current_estado ) {
 			if ( $estado === 'cancelada' ) {
 				$result = Motor_Inscripcion::cancelar( $id );
 			} elseif ( $estado === 'confirmada' ) {
-				$result = Motor_Inscripcion::confirmar( $id );
+				// La casilla «pagado» es la prueba del cobro en mano. Antes se guardaba y aun así
+				// `confirmar()` se llamaba sin ella: en una actividad de pago el panel rechazaba
+				// confirmar algo ya cobrado, mientras la REST sí lo permitía (enroll#164).
+				$result = Motor_Inscripcion::confirmar( $id, '1' === $pagado );
 			} else {
 				$result = \Convoca\Enroll\Estados::cambiar( $id, $estado, 'cambio manual' );
 			}
 
 			if ( is_wp_error( $result ) ) {
+				// No se toca «pagado»: si la confirmación falló, marcarlo cobrado dejaría la
+				// inscripción como pagada y sin plaza (el mismo caso que enroll#159).
 				wp_send_json_error( $result->get_error_message() );
 			}
 		}
 
+		if ( null !== $pagado ) {
+			CPT_Inscripcion::update_meta( $id, 'pagado', $pagado );
+		}
+
 		wp_send_json_success();
+	}
+
+	/**
+	 * Valor de «pagado» que trae el formulario, o `null` si no lo trae.
+	 *
+	 * Solo se toca «pagado» si el formulario lo manda: antes, cambiar de estado sin marcar la
+	 * casilla ponía pagado=0 y los informes de ingresos se vaciaban (auditoría 2026-12, enroll#155).
+	 * El formulario manda siempre el campo (oculto a 0 + casilla a 1).
+	 *
+	 * @return string|null
+	 */
+	private function pagado_del_formulario(): ?string {
+		if ( ! array_key_exists( 'pagado', $_POST ) ) {
+			return null;
+		}
+
+		return '1' === sanitize_text_field( wp_unslash( $_POST['pagado'] ) ) ? '1' : '0';
 	}
 
 	/**

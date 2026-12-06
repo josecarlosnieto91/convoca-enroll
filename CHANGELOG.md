@@ -1,3 +1,20 @@
+## [2.17.36] — 2026-12-06
+
+### Corregido
+
+- **El panel puede confirmar un cobro en mano (#164).** La casilla «pagado» se guardaba y después se
+  llamaba a `confirmar()` **sin** ella, así que en una actividad de pago el mostrador se veía
+  rechazado por algo que acababa de cobrar, mientras la REST sí lo permitía. Ahora se pasa
+  `$pago_verificado = ( '1' === $pagado )`: con la casilla marcada se confirma, sin ella se rechaza.
+- **Y un rechazo ya no deja la inscripción marcada como cobrada.** `pagado` se escribía antes de
+  confirmar; si la confirmación fallaba, quedaba pagada y sin plaza —el mismo caso de #159, pero
+  desde el panel—. Ahora se escribe al final, solo si la operación salió bien.
+
+### Pruebas
+
+2 casos nuevos: confirmar con cobro marcado en actividad de pago, y confirmar sin cobro (se rechaza y
+no toca `pagado`). 1124 pruebas, 3894 aserciones.
+
 ## [2.17.35] — 2026-12-06
 
 ### Corregido
