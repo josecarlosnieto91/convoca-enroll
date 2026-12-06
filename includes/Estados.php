@@ -116,12 +116,7 @@ final class Estados {
 
 		CPT_Inscripcion::update_meta( $inscripcion_id, 'estado', $nuevo );
 
-		// Sello de espera: la caducidad cuenta desde aquí, no desde el alta (enroll#152). Se sella
-		// al entrar en un estado que espera y no alarga la espera si ya estaba en uno.
-		if ( in_array( $nuevo, array( 'pendiente', 'pendiente_pago' ), true )
-			&& ! in_array( $actual, array( 'pendiente', 'pendiente_pago' ), true ) ) {
-			CPT_Inscripcion::update_meta( $inscripcion_id, 'pendiente_desde', (string) time() );
-		}
+		self::sellar_espera( $inscripcion_id, $actual, $nuevo );
 		if ( 'cancelada' === $nuevo ) {
 			CPT_Inscripcion::update_meta( $inscripcion_id, 'asistencia', 'no_registrada' );
 			CPT_Inscripcion::update_meta( $inscripcion_id, 'checkin_token', '' );
@@ -134,6 +129,25 @@ final class Estados {
 		);
 
 		return true;
+	}
+
+	/**
+	 * Sella cuándo empieza a esperar la inscripción.
+	 *
+	 * La caducidad cuenta desde aquí, no desde el alta (enroll#152). Solo se sella al entrar en un
+	 * estado que espera; si ya estaba en uno, no se alarga la espera.
+	 *
+	 * @param int    $inscripcion_id Inscripción.
+	 * @param string $actual         Estado anterior.
+	 * @param string $nuevo          Estado nuevo.
+	 * @return void
+	 */
+	private static function sellar_espera( int $inscripcion_id, string $actual, string $nuevo ): void {
+		$espera = array( 'pendiente', 'pendiente_pago' );
+
+		if ( in_array( $nuevo, $espera, true ) && ! in_array( $actual, $espera, true ) ) {
+			CPT_Inscripcion::update_meta( $inscripcion_id, 'pendiente_desde', (string) time() );
+		}
 	}
 
 	/**
