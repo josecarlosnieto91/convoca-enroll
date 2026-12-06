@@ -233,6 +233,15 @@ class QR_Generator {
 
 			return file_exists( $filepath );
 		} catch ( \Throwable $e ) {
+			// Antes esto era un `return false` a secas: si faltaba la librería (estaba en
+			// `require-dev` y el paquete se construye `--no-dev`), los correos salían sin QR y no
+			// quedaba ni una línea en el registro (enroll#170).
+			\Convoca\Core\Logger::error(
+				'No se pudo generar el QR: ' . $e->getMessage(),
+				'Enroll/QR',
+				0
+			);
+
 			return false;
 		}
 	}

@@ -4,8 +4,9 @@
     "description": "Plugin de inscripcion para Convoca",
     "type": "wordpress-plugin",
     "require": {
-        "php": ">=8.4",
-        "eluceo/ical": "^2.9"
+        "chillerlan/php-qrcode": "^6.0",
+        "eluceo/ical": "^2.9",
+        "php": ">=8.4"
     },
     "autoload": {
         "psr-4": {
@@ -25,7 +26,6 @@
         }
     },
     "require-dev": {
-        "chillerlan/php-qrcode": "^6.0",
         "dealerdirect/phpcodesniffer-composer-installer": "^1.0",
         "php-stubs/wordpress-stubs": "^7.0",
         "phpstan/extension-installer": "^1.4",

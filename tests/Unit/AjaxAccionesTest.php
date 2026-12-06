@@ -58,6 +58,33 @@ class AjaxAccionesTest extends TestCase
 	}
 
 	/**
+	 * JavaScript escrito en línea dentro de un PHP.
+	 *
+	 * El metabox de la actividad publica sus acciones desde un `<script>` dentro de
+	 * `CPT_Actividad.php`, así que mirar solo ficheros `.js` dejaba fuera justo el caso que se rompió:
+	 * el JS pedía `convoca_enroll_google_photos_create` y el PHP registraba
+	 * `convoca_google_photos_create`. Los botones de «Crear álbum» y «Compartir» respondían `0` y no
+	 * hacían nada (enroll#169).
+	 *
+	 * @return array<string, string> Origen => contenido del bloque.
+	 */
+	private function js_en_linea(): array {
+		$bloques = array();
+
+		foreach ( $this->ficheros_php() as $php ) {
+			$contenido = (string) file_get_contents( $php );
+
+			if ( preg_match_all( '#<script[^>]*>(.*?)</script>#is', $contenido, $m ) ) {
+				foreach ( $m[1] as $i => $bloque ) {
+					$bloques[ basename( $php ) . '#' . ( $i + 1 ) ] = $bloque;
+				}
+			}
+		}
+
+		return $bloques;
+	}
+
+	/**
 	 * Todos los ficheros JS del plugin, no solo los de `assets/js/`.
 	 *
 	 * `blocks/` y `public/assets/pwa/` también hablan con WordPress: mirar solo un directorio deja
@@ -89,9 +116,18 @@ class AjaxAccionesTest extends TestCase
 		//   1. el ayudante del plugin:  ajaxPost('convoca_accion', …)
 		//   2. jQuery/fetch a pelo:      $.post(url, { action: 'convoca_accion', … })
 		$publicadas = array();
+
+		// Fuentes: los `.js` del plugin **y** el JS escrito en línea dentro de un PHP. Mirar solo los
+		// ficheros `.js` dejaba fuera el metabox de la actividad, que es donde se rompió (enroll#169).
+		$fuentes = array();
 		foreach ( $this->ficheros_js() as $js ) {
-			$contenido = (string) file_get_contents( $js );
-			$origen    = basename( $js );
+			$fuentes[ basename( $js ) ] = (string) file_get_contents( $js );
+		}
+		foreach ( $this->js_en_linea() as $origen => $bloque ) {
+			$fuentes[ $origen ] = $bloque;
+		}
+
+		foreach ( $fuentes as $origen => $contenido ) {
 
 			// TODAS las formas de publicar una acción, no dos. La versión anterior reconocía
 			// `action: 'convoca_…'` y descartaba cualquier otro nombre **a propósito**, así que

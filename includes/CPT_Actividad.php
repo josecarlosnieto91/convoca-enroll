@@ -788,7 +788,7 @@ class CPT_Actividad {
 		<script>
 		function bdeCreateAlbum(activityId) {
 			const fd = new FormData();
-			fd.append('action', 'convoca_enroll_google_photos_create');
+			fd.append('action', 'convoca_google_photos_create');
 			fd.append('activity_id', activityId);
 			fd.append('nonce', '<?php echo esc_attr( wp_create_nonce( 'convoca_enroll_google_photos_nonce' ) ); ?>');
 
@@ -808,7 +808,7 @@ class CPT_Actividad {
 			if (!confirm('<?php echo esc_js( __( '¿Compartir el álbum con todos los participantes confirmados?', 'convoca-enroll' ) ); ?>')) return;
 
 			const fd = new FormData();
-			fd.append('action', 'convoca_enroll_google_photos_share');
+			fd.append('action', 'convoca_google_photos_share');
 			fd.append('activity_id', activityId);
 			fd.append('nonce', '<?php echo esc_attr( wp_create_nonce( 'convoca_enroll_google_photos_nonce' ) ); ?>');
 

@@ -1,3 +1,28 @@
+## [2.17.32] — 2026-12-06
+
+### Corregido
+
+- **El QR deja de fallar en silencio (#170).** `chillerlan/php-qrcode` estaba en `require-dev`, así
+  que un paquete construido con `--no-dev` se quedaba sin librería: los correos salían sin código y
+  el `catch` devolvía `false` sin una línea en el registro. Ahora la librería es de producción y el
+  fallo se registra con `Logger::error` (`Enroll/QR`).
+- **Los botones de Google Photos vuelven a funcionar (#169).** El JS pedía
+  `convoca_enroll_google_photos_create` / `_share` y el PHP registraba `convoca_google_photos_*`.
+  Respondían `0` y no hacían nada. Unificados en el nombre registrado.
+- **El formulario de inscripción del panel tampoco funcionaba.** Mismo desajuste, encontrado al
+  ampliar la prueba: publicaba `convoca_enroll_admin_inscribir` y el handler estaba en
+  `convoca_admin_inscribir`. Es la vía por la que el mostrador da de alta a alguien.
+
+### Pruebas
+
+- `AjaxAccionesTest` ahora mira **también el JS escrito en línea dentro de un PHP** (bloques
+  `<script>`), no solo los ficheros `.js`. Es lo que dejaba pasar los dos desajustes: el metabox y el
+  formulario del panel publican desde un `<script>` dentro de un PHP.
+- `QrRegistroTest`: un fallo al pintar el QR queda en el registro, y la librería no puede volver a
+  `require-dev`.
+
+1107 pruebas, 3859 aserciones.
+
 ## [2.17.31] — 2026-12-06
 
 ### Corregido

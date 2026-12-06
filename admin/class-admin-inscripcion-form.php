@@ -201,7 +201,7 @@ class Admin_Inscripcion_Form {
 				form.addEventListener('submit', function (e) {
 					e.preventDefault();
 					const fd = new FormData(form);
-					fd.append('action', 'convoca_enroll_admin_inscribir');
+					fd.append('action', 'convoca_admin_inscribir');
 					fd.append('nonce', window.bdeAdmin?.nonce || '');
 
 					const btn = form.querySelector('[type="submit"]');
@@ -220,7 +220,7 @@ class Admin_Inscripcion_Form {
 						return;
 					}
 
-					convocaAdmin.ajaxPost('convoca_enroll_admin_inscribir', fd, window.bdeAdmin?.nonce || '', function (res) {
+					convocaAdmin.ajaxPost('convoca_admin_inscribir', fd, window.bdeAdmin?.nonce || '', function (res) {
 						alert.className = 'convoca-alert convoca-alert--success';
 						alert.innerHTML = '<p>✅ Inscripción creada correctamente (ID: ' + res.data.inscripcion_id + '). <a href="' + res.data.detail_url + '">Ver detalle →</a></p>';
 						alert.style.display = 'block';
