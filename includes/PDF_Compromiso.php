@@ -222,6 +222,11 @@ class PDF_Compromiso {
 			update_post_meta( $temp_post_id, '_convoca_documento_path', $generated_path );
 
 			$wpdb->query( 'COMMIT' );
+
+			// El vínculo inverso lo pone **quien crea el documento**, no el listado al pintarse
+			// (enroll#177). Se busca la inscripción de esa persona en esa actividad.
+			self::vincular_inscripcion( $temp_post_id, $user_id, $actividad_id );
+
 			return $temp_post_id;
 
 		} catch ( \Throwable $e ) {
@@ -231,6 +236,49 @@ class PDF_Compromiso {
 			}
 			self::$last_error = $e->getMessage();
 			return null;
+		}
+	}
+
+	/**
+	 * Guarda en la inscripción el ID del documento recién creado.
+	 *
+	 * Se hace aquí, una vez por documento generado, y no en el listado: pintar una fila no puede escribir
+	 * en la base (enroll#177).
+	 *
+	 * @param int $doc_id       Documento creado.
+	 * @param int $user_id      Usuario de WordPress.
+	 * @param int $actividad_id Actividad.
+	 * @return void
+	 */
+	private static function vincular_inscripcion( int $doc_id, int $user_id, int $actividad_id ): void {
+		$user = get_userdata( $user_id );
+
+		if ( ! $user ) {
+			return;
+		}
+
+		$inscripciones = get_posts(
+			array(
+				'post_type'      => 'inscripcion',
+				'post_status'    => 'any',
+				'posts_per_page' => 1,
+				'fields'         => 'ids',
+				'meta_query'     => array(
+					'relation' => 'AND',
+					array(
+						'key'   => CPT_Inscripcion::META_PREFIX . 'email',
+						'value' => $user->user_email,
+					),
+					array(
+						'key'   => CPT_Inscripcion::META_PREFIX . 'actividad_id',
+						'value' => $actividad_id,
+					),
+				),
+			)
+		);
+
+		if ( ! empty( $inscripciones ) ) {
+			update_post_meta( (int) $inscripciones[0], CPT_Inscripcion::META_PREFIX . 'documento_compromiso_id', $doc_id );
 		}
 	}
 }

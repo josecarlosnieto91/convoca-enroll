@@ -1,3 +1,21 @@
+## [2.17.43] — 2026-12-06
+
+### Corregido
+
+- **Pintar el listado de inscripciones ya no escribe en la base (#177).** Por cada fila que no tenía el
+  documento vinculado se hacía un `get_user_by`, un `get_posts` **y un `update_post_meta`**. Es decir: un
+  GET con efectos secundarios —dos consultas y una escritura por fila— y el vínculo dependía de que
+  alguien abriera la pantalla. Ahora el listado solo lee y el vínculo lo pone `PDF_Compromiso` al crear el
+  documento, que es el único momento en que se sabe.
+  La búsqueda, además, se guarda por «usuario:actividad» dentro de la petición: varias filas de la misma
+  persona en la misma actividad ya no la repiten.
+
+### Pruebas
+
+1140 pruebas, 3926 aserciones. Aquí borré una prueba mía: era funcional y salió **vacua** —inyectando de
+nuevo el `update_post_meta` seguía en verde, porque el arnés no recorre el camino—. Queda la comprobación
+del fuente, que sí falla con el defecto puesto.
+
 ## [2.17.42] — 2026-12-06
 
 ### Corregido

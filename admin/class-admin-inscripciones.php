@@ -45,6 +45,16 @@ class Inscriptions_List extends \WP_List_Table {
 	 */
 	private $member_cache = array();
 
+	/**
+	 * Documentos ya buscados en esta petición, por «usuario:actividad».
+	 *
+	 * El listado pinta una fila por inscripción y podía haber varias de la misma persona en la misma
+	 * actividad: sin esta caché, cada fila repetía la búsqueda (enroll#177).
+	 *
+	 * @var array<string, int>
+	 */
+	private static array $documentos = array();
+
 	/** Default WhatsApp message template for inscriptions. */
 	private const WA_MSG = 'Hola {nombre}, te escribimos desde Convoca sobre tu inscripción. ';
 
@@ -372,31 +382,36 @@ class Inscriptions_List extends \WP_List_Table {
 		$act_id = CPT_Inscripcion::get_meta( $item->ID, 'actividad_id' );
 		$user   = get_user_by( 'email', $email );
 
-		// Si no hay meta vinculada, buscamos si existe el documento por usuario y actividad (Task 40).
+		// Si no hay meta vinculada, se busca el documento por usuario y actividad. **Sin escribir**: pintar
+		// una fila no puede guardar nada — un GET que hace `update_post_meta` por cada fila deja el
+		// listado con efectos secundarios y el vínculo lo pone quien crea el documento (enroll#177).
 		if ( ! $doc_id && $user && $act_id ) {
-			$existing = get_posts(
-				array(
-					'post_type'      => 'convoca_documento',
-					'meta_query'     => array(
-						'relation' => 'AND',
-						array(
-							'key'   => '_convoca_usuario_id',
-							'value' => $user->ID,
-						),
-						array(
-							'key'   => '_convoca_actividad_id',
-							'value' => $act_id,
-						),
-					),
-					'posts_per_page' => 1,
-					'fields'         => 'ids',
-				)
-			);
+			$pareja = $user->ID . ':' . $act_id;
 
-			if ( ! empty( $existing ) ) {
-				$doc_id = $existing[0];
-				update_post_meta( $item->ID, CPT_Inscripcion::META_PREFIX . 'documento_compromiso_id', $doc_id );
+			if ( ! isset( self::$documentos[ $pareja ] ) ) {
+				$existing = get_posts(
+					array(
+						'post_type'      => 'convoca_documento',
+						'meta_query'     => array(
+							'relation' => 'AND',
+							array(
+								'key'   => '_convoca_usuario_id',
+								'value' => $user->ID,
+							),
+							array(
+								'key'   => '_convoca_actividad_id',
+								'value' => $act_id,
+							),
+						),
+						'posts_per_page' => 1,
+						'fields'         => 'ids',
+					)
+				);
+
+				self::$documentos[ $pareja ] = empty( $existing ) ? 0 : (int) $existing[0];
 			}
+
+			$doc_id = self::$documentos[ $pareja ];
 		}
 
 		if ( $doc_id ) {
