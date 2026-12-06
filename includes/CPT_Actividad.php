@@ -473,50 +473,11 @@ class CPT_Actividad {
 			}
 		}
 
-		// Check if user is an approved volunteer and has a confirmed inscription for this activity.
-		$user = get_userdata( $user_id );
-		if ( $user && in_array( 'voluntario_aprobado', (array) $user->roles, true ) ) {
-			$inscriptions = get_posts(
-				array(
-					'post_type'      => 'inscripcion',
-					'posts_per_page' => 1,
-					'meta_query'     => array(
-						'relation' => 'AND',
-						array(
-							'key'   => '_convoca_actividad_id',
-							'value' => $actividad_id,
-						),
-						array(
-							'key'   => '_convoca_email',
-							'value' => $user->user_email,
-						),
-						array(
-							'key'     => '_convoca_estado',
-							'value'   => Estados::vigentes(),
-							'compare' => 'IN',
-						),
-					),
-					'fields'         => 'ids',
-				)
-			);
-			if ( ! empty( $inscriptions ) ) {
-				return true;
-			}
-		}
 		return false;
 	}
 
 	/* ── Helpers ───────────────────────────────── */
 
-	/**
-	 * Id de un post venga como objeto o como número.
-	 *
-	 * @param \WP_Post|int $valor Post o id.
-	 * @return int
-	 */
-	private static function post_id_de( $valor ): int {
-		return $valor instanceof \WP_Post ? $valor->ID : (int) $valor;
-	}
 
 	/**
 	 * Metadatos de la actividad.
@@ -615,42 +576,6 @@ class CPT_Actividad {
 		$query = new \WP_Query( $args );
 		if ( ! empty( $query->posts ) ) {
 			$ids = array_unique( array_merge( $ids, $query->posts ) );
-		}
-
-		// Also check if user is a voluntario_aprobado with confirmed inscription.
-		$user = get_userdata( (int) $user_id );
-		if ( $user && in_array( 'voluntario_aprobado', (array) $user->roles, true ) ) {
-			$v_args  = array(
-				'post_type'      => 'inscripcion',
-				'posts_per_page' => -1,
-				'fields'         => 'ids',
-				'meta_query'     => array(
-					'relation' => 'AND',
-					array(
-						'key'   => '_convoca_email',
-						'value' => $user->user_email,
-					),
-					array(
-						'key'     => '_convoca_estado',
-						'value'   => Estados::vigentes(),
-						'compare' => 'IN',
-					),
-				),
-			);
-			$v_query = new \WP_Query( $v_args );
-			if ( ! empty( $v_query->posts ) ) {
-				$act_ids = array();
-				foreach ( (array) $v_query->posts as $ins_id ) {
-					$ins_post = self::post_id_de( $ins_id );
-					$act_id   = (int) get_post_meta( $ins_post, '_convoca_actividad_id', true );
-					if ( $act_id ) {
-						$act_ids[] = $act_id;
-					}
-				}
-				if ( ! empty( $act_ids ) ) {
-					$ids = array_unique( array_merge( $ids, $act_ids ) );
-				}
-			}
 		}
 
 		return ! empty( $ids ) ? array_map( 'intval', $ids ) : array( 0 );

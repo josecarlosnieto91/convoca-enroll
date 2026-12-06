@@ -104,12 +104,13 @@ final class ActividadPermitidasTest extends TestCase {
 	}
 
 	/**
-	 * Un voluntario aprobado suma la actividad de su inscripción confirmada.
+	 * Un voluntario aprobado no suma la actividad de su inscripción: participa, no gestiona.
+	 *
+	 * @return void
 	 */
-	public function test_el_voluntario_suma_su_actividad(): void {
+	public function test_el_voluntario_no_suma_su_actividad(): void {
 		$GLOBALS['convoca_test_roles'][1] = array( 'voluntario_aprobado' );
 
-		// Un usuario de verdad, con su correo.
 		$usuario                         = new \WP_User();
 		$usuario->ID                     = 1;
 		$usuario->user_email             = 'user1@test.com';
@@ -120,13 +121,12 @@ final class ActividadPermitidasTest extends TestCase {
 		$inscripcion->ID                    = 70;
 		$inscripcion->post_type             = 'inscripcion';
 		$GLOBALS['convoca_test_posts']      = array( $inscripcion );
-		// También el correo y el estado: la consulta de la inscripción confirmada los filtra (enroll#44).
 		$GLOBALS['_wp_stores']['post_meta'][70] = array(
 			'_convoca_actividad_id' => 64,
 			'_convoca_email'        => 'user1@test.com',
 			'_convoca_estado'       => 'confirmada',
 		);
 
-		$this->assertContains( 64, CPT_Actividad::get_allowed_activities_ids(), 'la actividad de su inscripción' );
+		$this->assertNotContains( 64, CPT_Actividad::get_allowed_activities_ids(), 'estar apuntado no da gestión (enroll#157)' );
 	}
 }

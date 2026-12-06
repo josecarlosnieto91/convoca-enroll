@@ -7,7 +7,8 @@
  *
  * 1. quien administra el sitio,
  * 2. quien está en la lista de responsables de esa actividad (`_convoca_responsables`, separada por comas),
- * 3. un voluntario aprobado con inscripción **confirmada** en esa actividad.
+ * 3. y no hay tercero: un voluntario aprobado con inscripción **participa**, no gestiona, así que
+ *    no es responsable por el hecho de estar apuntado (enroll#157).
  *
  * El caso que más importa: la lista se guarda como texto libre —«5, 7,12»— así que los espacios sobran y
  * hay que limpiarlos, y un número no puede confundirse con otro (`7` no es responsable de `70`).
@@ -141,16 +142,19 @@ final class ActividadResponsablesTest extends TestCase {
 	// ── voluntario aprobado con inscripción confirmada ────────────────────────────────
 
 	/**
-	 * Un voluntario aprobado con inscripción confirmada es responsable.
+	 * Un voluntario aprobado con inscripción confirmada **no** es responsable: participa, no gestiona.
+	 *
+	 * Antes bastaba la inscripción, así que podía abrir el escáner de la actividad y acreditarse a sí
+	 * mismo (auditoría 2026-12, enroll#157). La responsabilidad sale de la lista de responsables.
 	 *
 	 * @return void
 	 */
-	public function test_un_voluntario_aprobado_con_inscripcion_confirmada(): void {
+	public function test_un_voluntario_aprobado_con_inscripcion_no_es_responsable(): void {
 		$GLOBALS['convoca_test_user_can']['manage_options'] = false;
 		$GLOBALS['convoca_test_roles'][ 33 ]                = array( 'voluntario_aprobado' );
 		$GLOBALS['convoca_test_posts']                      = array( 501 );
 
-		$this->assertTrue( CPT_Actividad::is_user_responsible( 33, 200 ) );
+		$this->assertFalse( CPT_Actividad::is_user_responsible( 33, 200 ), 'apuntado no es responsable' );
 	}
 
 	/**

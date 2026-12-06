@@ -149,6 +149,27 @@ final class Checkin {
 	}
 
 	/**
+	 * ¿La inscripción es de esta persona?
+	 *
+	 * Compara por el usuario guardado y, si no lo hay, por correo (las altas de mostrador no
+	 * siempre tienen usuario).
+	 *
+	 * @param int $inscripcion_id Inscripción.
+	 * @param int $user_id        Usuario.
+	 * @return bool
+	 */
+	private static function es_propia( int $inscripcion_id, int $user_id ): bool {
+		if ( (int) get_post_meta( $inscripcion_id, '_convoca_user_id', true ) === $user_id ) {
+			return true;
+		}
+
+		$user  = get_userdata( $user_id );
+		$email = strtolower( (string) get_post_meta( $inscripcion_id, '_convoca_email', true ) );
+
+		return $user && '' !== $email && strtolower( (string) $user->user_email ) === $email;
+	}
+
+	/**
 	 * Comprobaciones previas: inscripción, estado, usuario y ventana.
 	 *
 	 * @param int $inscripcion_id Inscripción.
@@ -169,6 +190,12 @@ final class Checkin {
 		$user_id = $user_id > 0 ? $user_id : get_current_user_id();
 		if ( $user_id <= 0 ) {
 			return new WP_Error( 'no_user', __( 'El check-in lo tiene que registrar una persona del equipo.', 'convoca-enroll' ) );
+		}
+
+		// Nadie se acredita a sí mismo: el equipo puede marcar a cualquiera, pero su propia
+		// asistencia la sella otra persona (auditoría 2026-12, enroll#157).
+		if ( ! user_can( $user_id, 'manage_options' ) && self::es_propia( $inscripcion_id, $user_id ) ) {
+			return new WP_Error( 'self_checkin', __( 'No puedes registrar tu propia asistencia.', 'convoca-enroll' ) );
 		}
 
 		$actividad_id = (int) get_post_meta( $inscripcion_id, '_convoca_actividad_id', true );
