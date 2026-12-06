@@ -75,6 +75,23 @@ class Payment_Listener {
 		$applied_pago_id = (int) get_post_meta( $origin_id, '_convoca_pago_aplicado_id', true );
 
 		if ( $current_estado !== 'pendiente_pago' || $applied_pago_id === (int) $pago_id ) {
+			// El pago llegó cuando la inscripción ya no esperaba cobro: la caducidad la expiró o la
+			// persona la canceló mientras pagaba. El dinero sí está cobrado, así que no puede
+			// quedarse en un `info`: se marca para revisión y se avisa a quien gestiona
+			// (auditoría 2026-12, enroll#151).
+			if ( $applied_pago_id !== (int) $pago_id && in_array( $current_estado, array( 'expirada', 'cancelada' ), true ) ) {
+				update_post_meta( $origin_id, '_convoca_needs_manual_review', '1' );
+				update_post_meta(
+					$origin_id,
+					'_convoca_review_note',
+					sprintf( 'Cobro %d sobre una inscripción %s: reembolsar o reactivar la plaza.', (int) $pago_id, $current_estado )
+				);
+
+				\Convoca\Core\Logger::error( "Pago $pago_id cobrado sobre inscripción #$origin_id en estado $current_estado: revisar y reembolsar o reactivar.", 'Enroll/Payment', $origin_id );
+
+				$this->avisar_cobro_sin_plaza( $origin_id, (int) $pago_id, $current_estado );
+			}
+
 			\Convoca\Core\Logger::info( "Payment $pago_id skipped - already processed or state is $current_estado", 'Enroll/Payment', $origin_id );
 			return;
 		}
@@ -103,6 +120,45 @@ class Payment_Listener {
 			update_post_meta( $origin_id, '_convoca_needs_manual_review', '1' );
 			update_post_meta( $origin_id, '_convoca_review_note', 'Error en confirmación automática tras pago: ' . $result->get_error_message() );
 		}
+	}
+
+	/**
+	 * Avisa a quien gestiona de un cobro que se quedó sin plaza.
+	 *
+	 * @param int    $inscripcion_id Inscripción.
+	 * @param int    $pago_id        Pago cobrado.
+	 * @param string $estado         Estado en que estaba la inscripción.
+	 * @return void
+	 */
+	private function avisar_cobro_sin_plaza( int $inscripcion_id, int $pago_id, string $estado ): void {
+		$settings    = (array) get_option( 'convoca_enroll_settings', array() );
+		$admin_email = ! empty( $settings['admin_email'] ) ? (string) $settings['admin_email'] : (string) get_option( 'admin_email' );
+
+		if ( '' === $admin_email || ! is_email( $admin_email ) ) {
+			return;
+		}
+
+		$nombre = (string) get_post_meta( $inscripcion_id, '_convoca_nombre', true );
+		$email  = (string) get_post_meta( $inscripcion_id, '_convoca_email', true );
+
+		\Convoca\Core\Mailer::send(
+			$admin_email,
+			sprintf( __( 'Cobro sin plaza: inscripción %1$d (%2$s)', 'convoca-enroll' ), $inscripcion_id, $estado ),
+			sprintf(
+				/* translators: 1: inscripción, 2: nombre, 3: correo, 4: pago, 5: estado */
+				__( "Se ha cobrado el pago %4\$d de la inscripción %1\$d (%2\$s · %3\$s), que estaba %5\$s.\n\nHay que reembolsar el cobro o reactivar su plaza desde el panel.", 'convoca-enroll' ),
+				$inscripcion_id,
+				$nombre,
+				$email,
+				$pago_id,
+				$estado
+			),
+			array(
+				'plugin'   => 'convoca-enroll',
+				'template' => 'cobro_sin_plaza',
+				'copy'     => false,
+			)
+		);
 	}
 
 	/**
