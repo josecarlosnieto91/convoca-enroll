@@ -1,3 +1,21 @@
+## [2.17.39] — 2026-12-06
+
+### Corregido
+
+- **El alta manual ya no está limitada por IP (#167).** El motor aplicaba 5 altas por hora y por
+  dirección, y ese contador no distingue a la persona del mostrador de un visitante anónimo: tras
+  cinco altas en una hora, la recepción se quedaba bloqueada. El controlador público ya tiene su
+  propio límite (`Form_Inscripcion`, 5 por hora e IP), así que el del motor solo frenaba al
+  mostrador. Se retira.
+
+La protección del formulario público no cambia: sigue limitando ahí, que es donde llega el tráfico
+anónimo.
+
+### Pruebas
+
+1 caso nuevo: con el cubo del motor agotado, el alta sigue adelante y no vuelve `rate_limit`.
+1134 pruebas, 3912 aserciones.
+
 ## [2.17.38] — 2026-12-06
 
 ### Corregido

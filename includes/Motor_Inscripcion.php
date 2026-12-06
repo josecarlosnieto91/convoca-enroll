@@ -146,11 +146,10 @@ class Motor_Inscripcion {
 	 * @param array<string, mixed> $datos
 	 */
 	public static function inscribir( int $actividad_id, array $datos ): int|\WP_Error {
-		// Rate limiting: max 5 enrollment attempts per IP per hour.
-		if ( ! \Convoca\Core\Utils::check_rate_limit( 'enroll_inscribir', 5, 3600 ) ) {
-			return new \WP_Error( 'rate_limit', __( 'Demasiados intentos. Inténtalo de nuevo más tarde.', 'convoca-enroll' ) );
-		}
-
+		// Sin límite de peticiones aquí a propósito. Lo pone el controlador público
+		// (`Form_Inscripcion`, 5 por hora y por IP); en el motor frenaba también el alta manual del
+		// mostrador, y tras cinco altas en una hora la recepción se quedaba bloqueada (enroll#167).
+		// Un límite por IP no distingue a la persona del mostrador de un visitante anónimo.
 		$actividad = get_post( $actividad_id );
 		if ( ! $actividad || $actividad->post_type !== 'actividad' ) {
 			return new \WP_Error( 'invalid_activity', __( 'Actividad no encontrada.', 'convoca-enroll' ) );
