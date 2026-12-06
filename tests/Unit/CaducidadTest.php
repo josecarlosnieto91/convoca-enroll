@@ -89,6 +89,37 @@ class CaducidadTest extends TestCase {
 	}
 
 	/**
+	 * El plazo cuenta desde que la inscripción espera, no desde que se creó.
+	 *
+	 * Un promovido desde la lista de espera lleva semanas apuntado: si se contara desde el alta,
+	 * caducaría en la siguiente pasada horaria y arrastraría a toda la lista (enroll#152).
+	 */
+	public function test_el_plazo_cuenta_desde_la_espera(): void {
+		$ahora = 1700000000;
+
+		$GLOBALS['_wp_stores']['posts'][4] = (object) array(
+			'ID'        => 4,
+			'post_type' => 'inscripcion',
+			'post_date' => gmdate( 'Y-m-d H:i:s', $ahora - ( 500 * HOUR_IN_SECONDS ) ),
+		);
+		$GLOBALS['_wp_stores']['post_meta'][4] = array(
+			'_convoca_estado'          => 'pendiente_pago',
+			'_convoca_actividad_id'    => 50,
+			'_convoca_pendiente_desde' => (string) ( $ahora - HOUR_IN_SECONDS ),
+		);
+		$GLOBALS['convoca_test_posts']          = array( $GLOBALS['_wp_stores']['posts'][4] );
+		$GLOBALS['_wp_stores']['post_meta'][50] = array( '_convoca_plazas_disponibles' => '4' );
+
+		$this->assertSame( 0, Caducidad::expirar( $ahora ), 'recién promovido: no caduca' );
+		$this->assertSame( 'pendiente_pago', (string) get_post_meta( 4, '_convoca_estado', true ) );
+
+		$GLOBALS['_wp_stores']['post_meta'][4]['_convoca_pendiente_desde'] = (string) ( $ahora - ( 72 * HOUR_IN_SECONDS ) );
+
+		$this->assertSame( 1, Caducidad::expirar( $ahora ), 'pasado el plazo desde la espera: caduca' );
+		$this->assertSame( 'expirada', (string) get_post_meta( 4, '_convoca_estado', true ) );
+	}
+
+	/**
 	 * Con el plazo a 0 no se cierra nada.
 	 */
 	public function test_con_plazo_cero_no_caduca(): void {

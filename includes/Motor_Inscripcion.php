@@ -497,6 +497,7 @@ class Motor_Inscripcion {
 				'nombre_responsable'       => $es_menor ? $nombre : '',
 				'checkin_token'            => self::generar_token_unico(),
 				'plaza_consumida'          => $plaza_consumida,
+				'pendiente_desde'          => (string) time(),
 			);
 
 			foreach ( $meta as $key => $val ) {

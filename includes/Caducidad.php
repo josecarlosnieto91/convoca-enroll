@@ -131,8 +131,12 @@ final class Caducidad {
 			return false;
 		}
 
+		// El plazo corre desde que la inscripción empezó a esperar, no desde que se creó: un
+		// promovido desde la lista de espera puede llevar semanas apuntado y caducaría en la
+		// siguiente pasada, en cascada (auditoría 2026-12, enroll#152).
 		$inscripcion = get_post( $id );
-		$creada      = $inscripcion ? (int) strtotime( (string) $inscripcion->post_date ) : 0;
+		$desde       = (int) get_post_meta( $id, '_convoca_pendiente_desde', true );
+		$creada      = $desde > 0 ? $desde : ( $inscripcion ? (int) strtotime( (string) $inscripcion->post_date ) : 0 );
 
 		if ( 0 === $creada || ( $ahora - $creada ) < ( $horas * HOUR_IN_SECONDS ) ) {
 			return false;
