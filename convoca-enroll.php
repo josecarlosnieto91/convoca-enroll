@@ -189,7 +189,7 @@ add_action(
 		new CPT_Actividad();
 		new CPT_Inscripcion();
 		new Email_Automation();
-		new Google_Photos();
+		// Google_Photos no registra ganchos: se crea cuando hace falta (enroll#156).
 		new Google_Calendar();
 		new Rest_API();
 		new Block_Inscripcion();

@@ -19,6 +19,8 @@ class Client
     public function setClientSecret( string $client_secret ): self { return $this; }
     public function refreshToken( string $refresh_token ): void {}
     public function getAccessToken(): mixed { return null; }
+    /** @param mixed $token */
+    public function setAccessToken( $token ): void {}
     public function setRedirectUri( string $redirect_uri ): self { return $this; }
     public function addScope( array $scopes ): self { return $this; }
     public function setAccessType( string $access_type ): self { return $this; }

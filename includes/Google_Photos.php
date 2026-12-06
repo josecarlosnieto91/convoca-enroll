@@ -34,7 +34,7 @@ class Google_Photos {
 	/**
 	 * Cliente de Google.
 	 *
-	 * @var object|null
+	 * @var \Google\Client|null
 	 */
 	private $client = null;
 
@@ -45,7 +45,29 @@ class Google_Photos {
 	 */
 	private $service = null;
 
+	/**
+	 * ¿Se ha intentado ya crear el cliente?
+	 *
+	 * @var bool
+	 */
+	private $intentado = false;
+
 	public function __construct() {
+		// Sin cliente en el constructor: esto se instancia en cada petición y, con credenciales,
+		// cada carga del sitio hacía un refresco OAuth por HTTP (auditoría 2026-12, enroll#156).
+	}
+
+	/**
+	 * Cliente creado una sola vez, y solo cuando hace falta.
+	 *
+	 * @return void
+	 */
+	private function servicio(): void {
+		if ( $this->intentado ) {
+			return;
+		}
+
+		$this->intentado = true;
 		$this->init_client();
 	}
 
@@ -59,17 +81,62 @@ class Google_Photos {
 			return;
 		}
 
-		$this->client = new \Google\Client();
-		$this->client->setClientId( $client_id );
-		$this->client->setClientSecret( $client_secret );
-		$this->client->refreshToken( $refresh_token );
+		if ( ! class_exists( '\Google\Client' ) ) {
+			return;
+		}
 
-		if ( $this->client->getAccessToken() ) {
-			$this->service = new \Google\Service\PhotosLibrary( $this->client );
+		$clave   = 'convoca_enroll_gtoken_photos_' . md5( $client_id . $refresh_token );
+		$cache   = get_transient( $clave );
+		$cliente = new \Google\Client();
+
+		if ( is_array( $cache ) && ! empty( $cache['token'] ) ) {
+			$cliente->setAccessToken( $cache['token'] );
+		}
+
+		$cliente->setClientId( $client_id );
+		$cliente->setClientSecret( $client_secret );
+
+		if ( empty( $cache['token'] ) ) {
+			self::obtener_token( $cliente, $clave, $refresh_token );
+		}
+
+		$this->client = $cliente;
+
+		if ( $cliente->getAccessToken() ) {
+			$this->service = new \Google\Service\PhotosLibrary( $cliente );
 		}
 	}
 
+	/**
+	 * Pide el token a Google y lo guarda hasta que caduque.
+	 *
+	 * @param \Google\Client $cliente       Cliente ya configurado.
+	 * @param string          $clave         Clave de caché.
+	 * @param string          $refresh_token Refresh token.
+	 * @return void
+	 */
+	private static function obtener_token( $cliente, string $clave, string $refresh_token ): void {
+		$cliente->refreshToken( $refresh_token );
+
+		$token = $cliente->getAccessToken();
+		if ( ! is_array( $token ) || empty( $token['access_token'] ) ) {
+			return;
+		}
+
+		$vida = max( 60, (int) ( $token['expires_in'] ?? 3600 ) - 60 );
+		set_transient(
+			$clave,
+			array(
+				'token'  => $token,
+				'expira' => time() + $vida,
+			),
+			$vida
+		);
+	}
+
 	public function is_configured(): bool {
+		$this->servicio();
+
 		return $this->service !== null;
 	}
 

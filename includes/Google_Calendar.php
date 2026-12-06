@@ -44,18 +44,18 @@ class Google_Calendar {
 	private const OPTION = 'convoca_enroll_settings';
 
 	/**
-	 * Cliente de Google.
-	 *
-	 * @var object|null
-	 */
-	private $client = null;
-
-	/**
 	 * Servicio de Calendar.
 	 *
 	 * @var \Google\Service\Calendar|null
 	 */
 	private $service = null;
+
+	/**
+	 * ¿Se ha intentado ya crear el cliente?
+	 *
+	 * @var bool
+	 */
+	private $intentado = false;
 
 	/**
 	 * Calendario por defecto.
@@ -65,11 +65,53 @@ class Google_Calendar {
 	private $calendar_id = 'primary';
 
 	public function __construct() {
-		$this->init_client();
+		// Sin cliente en el constructor: esto se instancia en cada petición y, con credenciales,
+		// cada carga del sitio hacía un refresco OAuth por HTTP (auditoría 2026-12, enroll#156).
 
 		// Hooks for sync.
 		add_action( 'save_post_actividad', array( $this, 'sync_on_save' ), 20, 3 );
 		add_action( 'before_delete_post', array( $this, 'sync_on_delete' ), 10, 2 );
+	}
+
+	/**
+	 * Cliente creado una sola vez, y solo cuando hace falta.
+	 *
+	 * @return void
+	 */
+	private function servicio(): void {
+		if ( $this->intentado ) {
+			return;
+		}
+
+		$this->intentado = true;
+		$this->init_client();
+	}
+
+	/**
+	 * Pide el token a Google y lo guarda hasta que caduque.
+	 *
+	 * @param Client $cliente       Cliente ya configurado.
+	 * @param string $clave         Clave de caché.
+	 * @param string $refresh_token Refresh token.
+	 * @return void
+	 */
+	private static function obtener_token( $cliente, string $clave, string $refresh_token ): void {
+		$cliente->refreshToken( $refresh_token );
+
+		$token = $cliente->getAccessToken();
+		if ( ! is_array( $token ) || empty( $token['access_token'] ) ) {
+			return;
+		}
+
+		$vida = max( 60, (int) ( $token['expires_in'] ?? 3600 ) - 60 );
+		set_transient(
+			$clave,
+			array(
+				'token'  => $token,
+				'expira' => time() + $vida,
+			),
+			$vida
+		);
 	}
 
 	private function init_client(): void {
@@ -83,21 +125,36 @@ class Google_Calendar {
 			return;
 		}
 
-		try {
-			$this->client = new Client();
-			$this->client->setClientId( $client_id );
-			$this->client->setClientSecret( $client_secret );
-			$this->client->refreshToken( $refresh_token );
+		if ( ! class_exists( Client::class ) ) {
+			return;
+		}
 
-			if ( $this->client->getAccessToken() ) {
-				$this->service = new GoogleCalendarService( $this->client );
+		try {
+			$clave   = 'convoca_enroll_gtoken_calendar_' . md5( $client_id . $refresh_token );
+			$cache   = get_transient( $clave );
+			$cliente = new Client();
+			$cliente->setClientId( $client_id );
+			$cliente->setClientSecret( $client_secret );
+
+			if ( is_array( $cache ) && ! empty( $cache['token'] ) ) {
+				$cliente->setAccessToken( $cache['token'] );
+			} else {
+				self::obtener_token( $cliente, $clave, $refresh_token );
 			}
-		} catch ( \Exception $e ) {
+
+			if ( $cliente->getAccessToken() ) {
+				$this->service = new GoogleCalendarService( $cliente );
+			}
+		} catch ( \Throwable $e ) {
+			// \Throwable, no \Exception: si la librería no está, PHP lanza \Error y se escapaba
+			// del catch, tumbando el sitio entero (enroll#156).
 			\Convoca\Core\Logger::error( '[Google Calendar] Client Init Error: ' . $e->getMessage(), 'Google Calendar' );
 		}
 	}
 
 	public function is_configured(): bool {
+		$this->servicio();
+
 		return $this->service !== null;
 	}
 

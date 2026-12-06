@@ -21,6 +21,47 @@ if ( class_exists( 'Google\Client', false ) ) {
 class Client {
 
 	/**
+	 * Token puesto a mano.
+	 *
+	 * @var array|string
+	 */
+	private $token = array( 'access_token' => 'token-de-prueba', 'expires_in' => 3600 );
+
+	/**
+	 * Cuántas veces se ha creado un cliente (auditoría 2026-12, enroll#156).
+	 *
+	 * @var int
+	 */
+	public static $instancias = 0;
+
+	/**
+	 * Cuántos refrescos OAuth se han pedido.
+	 *
+	 * @var int
+	 */
+	public static $refrescos = 0;
+
+	/**
+	 * Cada instancia cuenta.
+	 */
+	public function __construct() {
+		++self::$instancias;
+	}
+
+	/**
+	 * Refresco OAuth: se cuenta y se devuelve un token como el de verdad.
+	 *
+	 * @param string $token Refresh token.
+	 * @return array
+	 */
+	public function refreshToken( $token = '' ) {
+		unset( $token );
+		++self::$refrescos;
+
+		return array( 'access_token' => 'token-de-prueba', 'expires_in' => 3600 );
+	}
+
+	/**
 	 * Métodos encadenados del SDK (`setAuthConfig`, `addScope`, …): se aceptan y se devuelve el propio cliente.
 	 *
 	 * @param string $nombre Método.
@@ -34,12 +75,22 @@ class Client {
 	}
 
 	/**
+	 * Fija un token de acceso ya obtenido (el que viene de la caché).
+	 *
+	 * @param array|string $token Token.
+	 * @return void
+	 */
+	public function setAccessToken( $token = '' ) {
+		$this->token = $token;
+	}
+
+	/**
 	 * Token de acceso: el producto solo pregunta si hay (truthy) para montar el servicio.
 	 *
 	 * @return array
 	 */
 	public function getAccessToken() {
-		return array( 'access_token' => 'token-de-prueba', 'expires_in' => 3600 );
+		return $this->token;
 	}
 
 	/**
