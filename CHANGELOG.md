@@ -1,3 +1,12 @@
+## [2.17.42] — 2026-12-06
+
+### Corregido
+
+- **La migración de `created_at` no deja la columna a cero (#180).** Al añadirla sobre una tabla que ya
+  tenía códigos, todas las filas quedaban en `0000-00-00` — y la limpieza las excluye a propósito, así que
+  los huérfanos viejos no se habrían borrado nunca. Ahora se rellenan con `NOW()`: no se borra nada de
+  golpe al desplegar y entran en la limpieza dentro de una hora, como cualquier otro código.
+
 ## [2.17.41] — 2026-12-06
 
 ### Corregido

@@ -1399,6 +1399,13 @@ class Motor_Inscripcion {
 		if ( empty( $existe ) ) {
 			$wpdb->query( "ALTER TABLE {$table_name} ADD COLUMN created_at datetime NOT NULL DEFAULT '0000-00-00 00:00:00'" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 			$wpdb->query( "ALTER TABLE {$table_name} ADD KEY created_at (created_at)" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+
+			// Las filas que ya estaban no tienen fecha. Se les pone la de ahora en vez de dejarlas en
+			// cero: así no se borran de golpe al desplegar —que sería justo el susto que este cambio
+			// viene a evitar— y entran en la limpieza dentro de una hora, como cualquier otra.
+			$wpdb->query(
+				"UPDATE {$table_name} SET created_at = NOW() WHERE created_at = '0000-00-00 00:00:00'" // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			);
 		}
 	}
 }
