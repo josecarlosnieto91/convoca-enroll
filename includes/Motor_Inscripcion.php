@@ -890,6 +890,11 @@ class Motor_Inscripcion {
 				if ( $affected > 0 ) {
 					CPT_Inscripcion::update_meta( $promoted->ID, 'pagado', 0 ); // Reset payment just in case.
 					Promocion_Pago::crear( (int) $promoted->ID, $actividad_id, $nuevo_estado );
+
+					// Aviso de promoción: sin esto, quien sube de la lista no se enteraba de que
+					// tenía plaza (auditoría 2026-12, enroll#153).
+					\Convoca\Core\Utils::do_action( 'convoca_enroll_inscripcion_promovida', 'convoca_inscripcion_promovida', (int) $promoted->ID, $actividad_id );
+
 					return (int) $promoted->ID;
 				}
 			}

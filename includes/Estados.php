@@ -160,8 +160,19 @@ final class Estados {
 		if ( Motor_Inscripcion::promover_hasta_cubrir( $actividad_id, 1 ) > 0 ) {
 			return;
 		}
-		$disponibles = (int) CPT_Actividad::get_meta_value( $actividad_id, 'plazas_disponibles' );
-		CPT_Actividad::update_meta( $actividad_id, 'plazas_disponibles', $disponibles + 1 );
+
+		global $wpdb;
+
+		// Atómico: se suma al valor que haya en la fila, sin leerlo antes. Con lectura y escritura
+		// separadas, dos procesos concurrentes perdían una actualización del aforo (enroll#153).
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- meta propia, operación atómica.
+		$wpdb->query(
+			$wpdb->prepare(
+				"UPDATE {$wpdb->postmeta} SET meta_value = CAST(meta_value AS SIGNED) + 1 WHERE post_id = %d AND meta_key = %s",
+				$actividad_id,
+				CPT_Actividad::META_PREFIX . 'plazas_disponibles'
+			)
+		);
 	}
 
 	/**
@@ -171,13 +182,19 @@ final class Estados {
 	 * @return bool
 	 */
 	private static function descontar_plaza( int $actividad_id ): bool {
-		$disponibles = (int) CPT_Actividad::get_meta_value( $actividad_id, 'plazas_disponibles' );
-		if ( $disponibles <= 0 ) {
-			return false;
-		}
+		global $wpdb;
 
-		CPT_Actividad::update_meta( $actividad_id, 'plazas_disponibles', $disponibles - 1 );
+		// Atómico y condicional: la condición va en el WHERE, así dos peticiones no pueden pasar a
+		// la vez con la última plaza (enroll#153).
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- meta propia, operación atómica.
+		$affected = $wpdb->query(
+			$wpdb->prepare(
+				"UPDATE {$wpdb->postmeta} SET meta_value = CAST(meta_value AS SIGNED) - 1 WHERE post_id = %d AND meta_key = %s AND CAST(meta_value AS SIGNED) > 0",
+				$actividad_id,
+				CPT_Actividad::META_PREFIX . 'plazas_disponibles'
+			)
+		);
 
-		return true;
+		return (int) $affected > 0;
 	}
 }

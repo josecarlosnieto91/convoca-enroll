@@ -161,7 +161,9 @@ namespace Convoca\Core {
                 return $letras[ ((int) $numero) % 23 ] === substr($dni, -1);
             }
             public static function validar_dni(string $dni): bool { return self::validate_dni($dni); }
-            public static function do_action(string $new_hook, string $old_hook = '', ...$args): void {}
+            public static function do_action(string $new_hook, string $old_hook = '', ...$args): void {
+                $GLOBALS['convoca_test_actions'][] = array( $new_hook, $old_hook, $args );
+            }
 
             /**
              * Cerrojo cooperativo: por defecto se adquiere; una prueba puede negarlo.
@@ -1899,6 +1901,23 @@ if (!isset($GLOBALS['wpdb'])) {
             // Retorno por patrón: el UPDATE de plazas tiene que poder devolver 0 («no había plazas»).
             foreach ((array) ($GLOBALS['convoca_test_query_retorno'] ?? []) as $aguja => $valor) {
                 if (false !== strpos((string) $q, (string) $aguja)) { return $valor; }
+            }
+
+            // El aforo se mueve con un UPDATE atómico (`CAST(meta_value AS SIGNED) ± 1`). El doble
+            // lo aplica sobre la meta para que las pruebas puedan leer el valor resultante.
+            if (preg_match('/UPDATE\s+\S*postmeta\s+SET\s+meta_value\s*=\s*CAST\(meta_value AS SIGNED\)\s*([+-])\s*1\s+WHERE\s+post_id\s*=\s*(\d+)\s+AND\s+meta_key\s*=\s*\'([^\']+)\'(.*)$/is', (string) $q, $m)) {
+                $post_id = (int) $m[2];
+                $clave   = $m[3];
+                if (!isset($GLOBALS['_wp_stores']['post_meta'][ $post_id ][ $clave ])) {
+                    // Sin fila de aforo el doble no puede decidir: se comporta como antes (1).
+                    return 1;
+                }
+                $actual  = (int) $GLOBALS['_wp_stores']['post_meta'][ $post_id ][ $clave ];
+                if ('-' === $m[1] && false !== strpos($m[4], '> 0') && $actual <= 0) {
+                    return 0;
+                }
+                $GLOBALS['_wp_stores']['post_meta'][ $post_id ][ $clave ] = (string) ('+' === $m[1] ? $actual + 1 : max(0, $actual - 1));
+                return 1;
             }
 
             return 1;
