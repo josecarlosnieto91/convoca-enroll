@@ -1143,10 +1143,11 @@ class Motor_Inscripcion {
 		$insertado = $wpdb->insert(
 			$tabla,
 			array(
-				'code'    => $code,
-				'post_id' => 0,
+				'code'       => $code,
+				'post_id'    => 0,
+				'created_at' => current_time( 'mysql' ),
 			),
-			array( '%s', '%d' )
+			array( '%s', '%d', '%s' )
 		);
 
 		return $insertado ? $code : self::generar_codigo( $attempt + 1 );
@@ -1165,9 +1166,12 @@ class Motor_Inscripcion {
 
 		$afectadas = $wpdb->update(
 			$tabla,
-			array( 'post_id' => $post_id ),
+			array(
+				'post_id'    => $post_id,
+				'created_at' => current_time( 'mysql' ),
+			),
 			array( 'code' => $codigo ),
-			array( '%d' ),
+			array( '%d', '%s' ),
 			array( '%s' )
 		);
 
@@ -1323,11 +1327,16 @@ class Motor_Inscripcion {
 		$table_name      = $wpdb->prefix . 'convoca_reservation_codes';
 		$charset_collate = $wpdb->get_charset_collate();
 
+		// `created_at` existe para que la limpieza pueda distinguir un código huérfano de uno que acaba
+		// de reservarse y cuyo post aún no se ha creado (enroll#180). Sin esa columna, la única forma de
+		// saberlo era que el post existiera, y ahí el cron podía borrar una reserva en curso.
 		$sql = "CREATE TABLE IF NOT EXISTS $table_name (
             code varchar(12) NOT NULL,
             post_id bigint(20) NOT NULL,
+            created_at datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
             PRIMARY KEY (code),
-            KEY post_id (post_id)
+            KEY post_id (post_id),
+            KEY created_at (created_at)
         ) $charset_collate;";
 
 		require_once ABSPATH . 'wp-admin/includes/upgrade.php';
@@ -1352,12 +1361,44 @@ class Motor_Inscripcion {
 		global $wpdb;
 		$table_name = $wpdb->prefix . 'convoca_reservation_codes';
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- table name is prefixed internally.
+		self::asegurar_columna_fecha( $table_name );
+
+		// Solo se borran códigos que llevan más de una hora apuntando a un post que no existe. Un
+		// `post_id` que todavía no está puede ser una inscripción **en curso**: el código se reserva
+		// antes de crear el post, y con el `DELETE` a secas el cron se llevaba la reserva y el alta
+		// fallaba con «código no válido» (enroll#180).
+		$limite = wp_date( 'Y-m-d H:i:s', time() - HOUR_IN_SECONDS );
+
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- nombre de tabla interno.
 		$wpdb->query(
-			"DELETE FROM {$table_name}
+			$wpdb->prepare(
+				"DELETE FROM {$table_name}
              WHERE post_id NOT IN (
                  SELECT ID FROM {$wpdb->posts}
-             )"
+             )
+             AND created_at < %s
+             AND created_at <> '0000-00-00 00:00:00'",
+				$limite
+			)
 		);
+	}
+
+	/**
+	 * Añade `created_at` a una tabla creada antes de que existiera.
+	 *
+	 * `dbDelta` no la pone en instalaciones que ya tienen la tabla con el esquema viejo.
+	 *
+	 * @param string $table_name Nombre completo de la tabla.
+	 * @return void
+	 */
+	private static function asegurar_columna_fecha( string $table_name ): void {
+		global $wpdb;
+
+		$existe = $wpdb->get_var( "SHOW COLUMNS FROM {$table_name} LIKE 'created_at'" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+
+		if ( empty( $existe ) ) {
+			$wpdb->query( "ALTER TABLE {$table_name} ADD COLUMN created_at datetime NOT NULL DEFAULT '0000-00-00 00:00:00'" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			$wpdb->query( "ALTER TABLE {$table_name} ADD KEY created_at (created_at)" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		}
 	}
 }

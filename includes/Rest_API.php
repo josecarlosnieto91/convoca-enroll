@@ -258,6 +258,31 @@ class Rest_API {
 		);
 
 		$meta_query = array();
+
+		// Lo que un monitor puede ver va **en la consulta**, no filtrando el resultado: al filtrar
+		// después de paginar, una página podía quedarse vacía aunque hubiera inscripciones y el `total`
+		// contaba solo lo que sobrevivía al filtro (enroll#174).
+		if ( ! current_user_can( 'manage_options' ) ) {
+			$permitidas = array_map( 'intval', (array) CPT_Actividad::get_allowed_activities_ids() );
+
+			if ( empty( $permitidas ) ) {
+				return new \WP_REST_Response(
+					array(
+						'items' => array(),
+						'total' => 0,
+					),
+					200
+				);
+			}
+
+			$meta_query[] = array(
+				'key'     => CPT_Inscripcion::META_PREFIX . 'actividad_id',
+				'value'   => $permitidas,
+				'compare' => 'IN',
+				'type'    => 'NUMERIC',
+			);
+		}
+
 		if ( $req->get_param( 'actividad_id' ) ) {
 			$meta_query[] = array(
 				'key'   => CPT_Inscripcion::META_PREFIX . 'actividad_id',
@@ -280,16 +305,12 @@ class Rest_API {
 			array_filter( (array) $query->posts, static fn( $p ) => $p instanceof \WP_Post )
 		);
 
-		// Filter items if user is monitor and no activity_id was provided (extra safety).
-		if ( ! current_user_can( 'manage_options' ) ) {
-			$allowed_ids = CPT_Actividad::get_allowed_activities_ids();
-			$items       = array_filter( $items, fn( $item ) => in_array( $item['actividad_id'], $allowed_ids ?? array(), true ) );
-		}
-
 		return new \WP_REST_Response(
 			array(
 				'items' => array_values( $items ),
-				'total' => count( $items ),
+				// El total de la consulta, no el de la página: con `count( $items )` un monitor veía
+				// «3» cuando tenía 40 y la paginación no cuadraba (enroll#174).
+				'total' => (int) $query->found_posts,
 			)
 		);
 	}
@@ -559,11 +580,20 @@ class Rest_API {
 			return new \WP_REST_Response( array(), 200 );
 		}
 
+		// El correo y la búsqueda por correo son de administración. La ruta pide
+		// `manage_inscripciones`, que un monitor de actividades tiene: devolverle la lista de correos del
+		// equipo le permite enumerarlos probando términos, y no los necesita para nada (enroll#173).
+		$es_admin = current_user_can( 'manage_options' );
+
+		$columnas = $es_admin
+			? array( 'display_name', 'user_email', 'user_login' )
+			: array( 'display_name', 'user_login' );
+
 		$users   = get_users(
 			array(
 				'role__in'       => array( 'administrator', 'editor', 'monitor_actividad', 'monitor' ),
 				'search'         => '*' . $term . '*',
-				'search_columns' => array( 'display_name', 'user_email', 'user_login' ),
+				'search_columns' => $columnas,
 				'number'         => 20,
 				'orderby'        => 'display_name',
 				'order'          => 'ASC',
@@ -571,11 +601,16 @@ class Rest_API {
 		);
 		$results = array();
 		foreach ( $users as $u ) {
-			$results[] = array(
-				'id'    => $u->ID,
-				'name'  => $u->display_name,
-				'email' => $u->user_email,
+			$fila = array(
+				'id'   => $u->ID,
+				'name' => $u->display_name,
 			);
+
+			if ( $es_admin ) {
+				$fila['email'] = $u->user_email;
+			}
+
+			$results[] = $fila;
 		}
 		return new \WP_REST_Response( $results, 200 );
 	}

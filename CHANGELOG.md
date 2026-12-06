@@ -1,3 +1,29 @@
+## [2.17.41] — 2026-12-06
+
+### Corregido
+
+- **El listado de inscripciones deja de mentir a los monitores (#174).** La restricción por actividad se
+  aplicaba **después** de paginar: una página podía salir vacía aunque hubiera inscripciones, y `total`
+  contaba solo lo que sobrevivía al filtro, así que la paginación no cuadraba. Ahora va en el `meta_query`,
+  antes de paginar, y `total` sale de `found_posts`. Si un monitor no tiene ninguna actividad permitida se
+  devuelve vacío explícito, no la lista entera.
+- **La limpieza de códigos no se lleva una reserva en curso (#180).** El código se reserva antes de crear el
+  post; con un `DELETE` que solo miraba si el post existía, el cron podía borrar el código de un alta que
+  estaba en curso y la inscripción fallaba. La tabla gana `created_at` y solo se borra lo que lleva más de
+  una hora huérfano.
+- **Los monitores ya no listan los correos del equipo (#173).** La ruta pide `manage_inscripciones`, que un
+  monitor tiene; con la búsqueda por `user_email` y el correo en la respuesta podía enumerar los de
+  administradores y editores. El nombre se sigue devolviendo (hace falta para asignar); el correo solo a
+  quien administra.
+- **Un estado no previsto ya no se imprime sin escapar (#183).** El badge de la cola de correo escribía el
+  valor tal cual; ahora siempre por `esc_html` y con una clase por defecto.
+
+### Pruebas
+
+1139 pruebas, 3924 aserciones. El caso de la limpieza se comprobó **al revés** quitando la condición de
+edad: falla. (La primera versión buscaba `created_at <` y pasaba igual, porque la condición de «fila sin
+fecha» es `created_at <>` y contiene esa subcadena.)
+
 ## [2.17.40] — 2026-12-06
 
 ### Seguridad

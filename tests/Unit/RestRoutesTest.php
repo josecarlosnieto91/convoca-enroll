@@ -193,18 +193,38 @@ final class RestRoutesTest extends TestCase {
 	}
 
 	/**
-	 * La búsqueda de personas devuelve id, nombre y correo.
+	 * La búsqueda de personas devuelve id, nombre y correo **a quien administra**.
 	 */
 	public function test_la_busqueda_de_personas(): void {
 		$GLOBALS['convoca_test_users_lista'] = array(
 			(object) array( 'ID' => 3, 'display_name' => 'Ana', 'user_email' => 'ana@example.test' ),
 		);
+		$GLOBALS['convoca_test_caps']['manage_options'] = true;
 
 		$respuesta = ( new Rest_API() )->admin_search_users( new \WP_REST_Request( array( 'term' => 'ana' ) ) );
 
 		$this->assertSame( 200, $respuesta->get_status() );
 		$this->assertSame( 3, $respuesta->get_data()[0]['id'] );
 		$this->assertSame( 'ana@example.test', $respuesta->get_data()[0]['email'] );
+	}
+
+	/**
+	 * Y a un monitor **no** le devuelve los correos del equipo (enroll#173).
+	 *
+	 * La ruta pide `manage_inscripciones`, que un monitor tiene: con el correo en la respuesta podía
+	 * enumerar el de administradores y editores probando términos.
+	 */
+	public function test_un_monitor_no_ve_los_correos_del_equipo(): void {
+		$GLOBALS['convoca_test_users_lista'] = array(
+			(object) array( 'ID' => 3, 'display_name' => 'Ana', 'user_email' => 'ana@example.test' ),
+		);
+		$GLOBALS['convoca_test_caps']['manage_options'] = false;
+
+		$respuesta = ( new Rest_API() )->admin_search_users( new \WP_REST_Request( array( 'term' => 'ana' ) ) );
+
+		$this->assertSame( 200, $respuesta->get_status() );
+		$this->assertSame( 'Ana', $respuesta->get_data()[0]['name'], 'el nombre sí, para elegir a quien asignar' );
+		$this->assertArrayNotHasKey( 'email', $respuesta->get_data()[0], 'el correo no' );
 	}
 
 	/**

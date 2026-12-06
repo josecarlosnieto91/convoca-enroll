@@ -80,11 +80,18 @@ class Email_Queue_List extends \WP_List_Table {
 			'failed'  => '❌ Fallido',
 			'sending' => '📤 Enviando',
 		);
-		return '<span class="convoca-badge ' . ( $badges[ $item->status ] ?? '' ) . '">' . ( $labels[ $item->status ] ?? $item->status ) . '</span>';
+		// Un estado que no está en el mapa se imprimía **tal cual**, y ese texto viene de la fila de la
+		// cola: cualquier valor inesperado acababa en el HTML del panel sin pasar por `esc_html`
+		// (enroll#183).
+		$estado = (string) ( $item->status ?? '' );
+		$clase  = $badges[ $estado ] ?? 'convoca-badge--info';
+		$texto  = $labels[ $estado ] ?? $estado;
+
+		return '<span class="convoca-badge ' . esc_attr( $clase ) . '">' . esc_html( $texto ) . '</span>';
 	}
 
 	protected function column_retries( mixed $item ): string {
-		return (string) $item->retries;
+		return (string) (int) ( $item->retries ?? 0 );
 	}
 
 	protected function column_created_at( mixed $item ): string {
