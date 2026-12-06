@@ -225,7 +225,7 @@ class Admin_Monitor_CRM {
 		}
 
 		$id           = (int) $_POST['id'];
-		$status       = sanitize_text_field( $_POST['status'] );
+		$status       = sanitize_text_field( wp_unslash( $_POST['status'] ?? '' ) );
 		$actividad_id = (int) CPT_Inscripcion::get_meta( $id, 'actividad_id' );
 
 		// Security check.
@@ -233,16 +233,54 @@ class Admin_Monitor_CRM {
 			wp_send_json_error( __( 'No responsable', 'convoca-enroll' ) );
 		}
 
-		CPT_Inscripcion::update_meta( $id, 'asistencia', $status );
+		$valor = $this->normalizar_asistencia( $status );
+
+		if ( '' === $valor ) {
+			wp_send_json_error( __( 'Estado de asistencia no válido.', 'convoca-enroll' ) );
+		}
+
+		// Marcar pasa por el check-in (ventana horaria, estado de la inscripción, hora y autor) y
+		// desmarcar por el motor. Antes era un `update_meta` a pelo: se podía marcar una cancelada,
+		// fuera de horario y sin disparar `asistencia_cambiada`, que es lo que acredita las horas de
+		// voluntariado (enroll#161).
+		$resultado = 'si' === $valor
+			? \Convoca\Enroll\Checkin::registrar( $id )
+			: Motor_Inscripcion::cambiar_asistencia( $id, 'no' );
+
+		if ( is_wp_error( $resultado ) ) {
+			wp_send_json_error( $resultado->get_error_message() );
+		}
 
 		\Convoca\Core\Logger::log(
-			sprintf( 'Asistencia marcada como "%s" para inscripción #%d por usuario #%d.', $status, $id, get_current_user_id() ),
+			sprintf( 'Asistencia marcada como "%s" para inscripción #%d por usuario #%d.', $valor, $id, get_current_user_id() ),
 			'info',
 			'Enroll/Monitor',
 			$actividad_id
 		);
 
-		wp_send_json_success( array( 'status' => $status ) );
+		wp_send_json_success( array( 'status' => $valor ) );
+	}
+
+	/**
+	 * Valor canónico de asistencia.
+	 *
+	 * El botón rápido del modo compacto manda «1»; el valor canónico es «si», que es el que cuenta el
+	 * informe de ocupación. Antes se guardaba el literal que llegara y la asistencia quedaba puesta
+	 * sin salir en ningún informe (enroll#161).
+	 *
+	 * @param string $status Valor recibido.
+	 * @return string «si», «no» o cadena vacía si no es un valor válido.
+	 */
+	private function normalizar_asistencia( string $status ): string {
+		if ( in_array( $status, array( '1', 'si' ), true ) ) {
+			return 'si';
+		}
+
+		if ( in_array( $status, array( '', '0', 'no' ), true ) ) {
+			return 'no';
+		}
+
+		return '';
 	}
 
 	/**

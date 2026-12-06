@@ -56,9 +56,24 @@ final class MonitorCrmAsistenciaTest extends TestCase {
 		$GLOBALS['convoca_test_user_can'] = array();
 		$_POST                            = array();
 
-		// La inscripción 410 pertenece a la actividad 61; la 411 a la 62.
-		$GLOBALS['_wp_stores']['post_meta'][410] = array( '_convoca_actividad_id' => 61 );
-		$GLOBALS['_wp_stores']['post_meta'][411] = array( '_convoca_actividad_id' => 62 );
+		// La inscripción 410 pertenece a la actividad 61; la 411 a la 62. Se siembran como
+		// inscripciones confirmadas y con un usuario de sesión: marcar pasa ahora por el check-in,
+		// que exige que la inscripción esté vigente y que haya alguien del equipo detrás
+		// (enroll#161).
+		foreach ( array( 410 => 61, 411 => 62 ) as $inscripcion => $actividad ) {
+			$post              = new \WP_Post();
+			$post->ID          = $inscripcion;
+			$post->post_type   = 'inscripcion';
+			$post->post_status = 'publish';
+
+			$GLOBALS['_wp_stores']['posts'][ $inscripcion ] = $post;
+			$GLOBALS['_wp_stores']['post_meta'][ $inscripcion ] = array(
+				'_convoca_actividad_id' => $actividad,
+				'_convoca_estado'       => 'confirmada',
+			);
+		}
+
+		$GLOBALS['convoca_test_current_user_id'] = 7;
 
 		$this->panel = new Admin_Monitor_CRM();
 	}
@@ -189,5 +204,56 @@ final class MonitorCrmAsistenciaTest extends TestCase {
 		$this->marcar();
 
 		$this->assertSame( 'no', $this->asistencia( 410 ) );
+	}
+
+	/**
+	 * El botón rápido manda «1»: se guarda el valor canónico «si».
+	 *
+	 * Antes se guardaba el literal, y el informe de ocupación —que cuenta «si»— no lo veía: la
+	 * asistencia estaba puesta y no salía en ningún sitio (enroll#161).
+	 */
+	public function test_el_boton_rapido_guarda_el_valor_canonico(): void {
+		$_POST = array(
+			'id'     => '410',
+			'status' => '1',
+		);
+
+		$respuesta = $this->marcar();
+
+		$this->assertTrue( $respuesta['ok'] );
+		$this->assertSame( 'si', $this->asistencia( 410 ) );
+		$this->assertSame( 'si', $respuesta['data']['status'] );
+	}
+
+	/**
+	 * Un estado inventado no se guarda.
+	 */
+	public function test_un_estado_inventado_se_rechaza(): void {
+		$_POST = array(
+			'id'     => '410',
+			'status' => 'presente',
+		);
+
+		$respuesta = $this->marcar();
+
+		$this->assertFalse( $respuesta['ok'] );
+		$this->assertSame( '', $this->asistencia( 410 ) );
+	}
+
+	/**
+	 * No se marca la asistencia de una inscripción cancelada.
+	 */
+	public function test_una_cancelada_no_se_marca(): void {
+		$GLOBALS['_wp_stores']['post_meta'][410]['_convoca_estado'] = 'cancelada';
+
+		$_POST = array(
+			'id'     => '410',
+			'status' => 'si',
+		);
+
+		$respuesta = $this->marcar();
+
+		$this->assertFalse( $respuesta['ok'], 'el check-in exige una inscripción vigente' );
+		$this->assertSame( '', $this->asistencia( 410 ) );
 	}
 }

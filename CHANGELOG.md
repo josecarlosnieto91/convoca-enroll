@@ -1,3 +1,21 @@
+## [2.17.38] — 2026-12-06
+
+### Corregido
+
+- **El CRM del monitor deja de escribir la asistencia a pelo (#161).** Era un `update_meta` con el
+  valor que llegara: se podía marcar una inscripción **cancelada**, fuera de horario y sin disparar
+  `asistencia_cambiada`, que es lo que acredita las horas de voluntariado. Ahora marcar pasa por
+  `Checkin::registrar()` —ventana, estado vigente, hora y autor— y desmarcar por
+  `Motor_Inscripcion::cambiar_asistencia()`.
+- **El botón rápido del modo compacto manda «1».** Se guardaba el literal, y el informe de ocupación
+  cuenta `'si'`: la asistencia estaba puesta y no salía en ningún sitio. Ahora se normaliza a `'si'`,
+  y cualquier valor que no sea `si/no/1/0` se rechaza en vez de guardarse.
+
+### Pruebas
+
+3 casos nuevos: el botón rápido guarda el valor canónico, un estado inventado se rechaza y una
+inscripción cancelada no se marca. 1133 pruebas, 3911 aserciones.
+
 ## [2.17.37] — 2026-12-06
 
 ### Corregido
