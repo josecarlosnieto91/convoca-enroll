@@ -22,9 +22,8 @@ final class TransaccionesTest extends TestCase {
 	 * Reinicia el contador de niveles y la lista de consultas.
 	 */
 	protected function setUp(): void {
-		$prop = new ReflectionProperty( Motor_Inscripcion::class, 'transaccion_abierta' );
-		$prop->setAccessible( true );
-		$prop->setValue( null, 0 );
+		// Sin `setAccessible()`: es un no-op desde PHP 8.1 y deprecado en 8.5.
+		( new ReflectionProperty( Motor_Inscripcion::class, 'transaccion_abierta' ) )->setValue( null, 0 );
 
 		$GLOBALS['_wp_stores']['queries'] = array();
 	}
@@ -37,9 +36,7 @@ final class TransaccionesTest extends TestCase {
 	 * @return void
 	 */
 	private function motor( string $metodo, ...$args ): void {
-		$m = new ReflectionMethod( Motor_Inscripcion::class, $metodo );
-		$m->setAccessible( true );
-		$m->invoke( null, ...$args );
+		( new ReflectionMethod( Motor_Inscripcion::class, $metodo ) )->invoke( null, ...$args );
 	}
 
 	/**
