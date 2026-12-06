@@ -60,3 +60,5 @@ cliff.toml
 .pre-commit-config.yaml
 .specify/
 phpstan-bootstrap.php
+.quality/
+build/
