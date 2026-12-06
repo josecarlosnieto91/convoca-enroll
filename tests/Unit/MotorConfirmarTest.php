@@ -106,6 +106,8 @@ final class MotorConfirmarTest extends TestCase {
 	 */
 	public function test_pendiente_no_descuenta(): void {
 		$this->inscripcion( 'pendiente' );
+		// Alta del formulario público: la plaza ya se descontó al inscribirse.
+		$GLOBALS['_wp_stores']['post_meta'][70]['_convoca_plaza_consumida'] = '1';
 
 		$this->assertTrue( Motor_Inscripcion::confirmar( 70 ) );
 

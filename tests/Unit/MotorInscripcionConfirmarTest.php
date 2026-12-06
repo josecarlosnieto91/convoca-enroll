@@ -183,12 +183,31 @@ class MotorInscripcionConfirmarTest extends TestCase
     public function test_confirmar_desde_pendiente_no_decrementa_plaza(): void
     {
         $this->setEstado( 'pendiente' );
+        // Alta del formulario público: la plaza ya se descontó en inscribir().
+        $GLOBALS['_wp_stores']['post_meta'][ self::INSCRIPCION_ID ]['_convoca_plaza_consumida'] = '1';
 
         $result = Motor_Inscripcion::confirmar( self::INSCRIPCION_ID );
 
         $this->assertTrue( $result );
         $this->assertSame( 'confirmada', $this->getEstado() );
         $this->assertFalse( $this->plazaDecrementIssued(), 'No debe emitirse el UPDATE de decremento para pendiente' );
+    }
+
+    /**
+     * Confirmar una `pendiente` que no consumió plaza (alta del panel) SÍ descuenta el aforo.
+     *
+     * @covers \Convoca\Enroll\Motor_Inscripcion::confirmar
+     */
+    public function test_confirmar_pendiente_del_panel_descuenta_plaza(): void
+    {
+        $this->setEstado( 'pendiente' );
+        $GLOBALS['_wp_stores']['post_meta'][ self::INSCRIPCION_ID ]['_convoca_plaza_consumida'] = '0';
+
+        $result = Motor_Inscripcion::confirmar( self::INSCRIPCION_ID );
+
+        $this->assertTrue( $result );
+        $this->assertSame( 'confirmada', $this->getEstado() );
+        $this->assertTrue( $this->plazaDecrementIssued(), 'la plaza se ocupa al confirmar (enroll#154)' );
     }
 
     /**

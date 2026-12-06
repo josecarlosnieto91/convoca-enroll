@@ -205,6 +205,30 @@ class MotorInscripcionDecisionesTest extends TestCase
         $this->assertTrue(Activity_Reminder_Cron::reminder_due('2026-01-11 12:00:00', 24, $now));
     }
 
+    /* ── #154: confirmar descuenta si el origen no ocupaba plaza ── */
+
+    public function test_descuenta_plaza_si_el_alta_no_la_consumio(): void
+    {
+        $GLOBALS['_wp_stores']['post_meta'][410]['_convoca_plaza_consumida'] = '0';
+        $this->assertTrue(Motor_Inscripcion::descuenta_al_confirmar(410, 'pendiente'), 'alta del panel');
+        $this->assertTrue(Motor_Inscripcion::descuenta_al_confirmar(410, 'lista_espera'));
+    }
+
+    public function test_la_confirmacion_usa_la_regla(): void
+    {
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- fichero local.
+        $fuente = (string) file_get_contents(dirname(__DIR__, 2) . '/includes/Motor_Inscripcion.php');
+
+        $this->assertStringContainsString('self::descuenta_al_confirmar(', $fuente, 'confirmar() aplica la regla');
+    }
+
+    public function test_no_descuenta_si_ya_ocupaba_plaza(): void
+    {
+        $GLOBALS['_wp_stores']['post_meta'][410]['_convoca_plaza_consumida'] = '1';
+        $this->assertFalse(Motor_Inscripcion::descuenta_al_confirmar(410, 'pendiente'), 'formulario público');
+        $this->assertFalse(Motor_Inscripcion::descuenta_al_confirmar(410, 'pendiente_pago'), 'descontar sería doble');
+    }
+
     /* ── D10: pago fallido libera plaza ────────────────────────── */
 
     public function test_payment_listener_registra_hook_de_pago_fallido(): void

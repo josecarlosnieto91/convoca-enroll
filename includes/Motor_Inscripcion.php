@@ -422,6 +422,11 @@ class Motor_Inscripcion {
 			// Check capacity atomically - only for states that consume a spot.
 			$estados_que_consumen_plaza = self::estados_que_ocupan_plaza();
 
+			// Bandera de plaza: al confirmar solo se descuenta si el alta NO la consumió. El estado
+			// no basta: una `pendiente` del formulario público sí ocupa, y una `pendiente` forzada
+			// desde el panel no (auditoría 2026-12, enroll#154).
+			$plaza_consumida = '0';
+
 			if ( empty( $datos['estado_forzado'] ) || in_array( $datos['estado_forzado'], $estados_que_consumen_plaza, true ) ) {
 				$plazas_disponibles = (int) ( $meta_actividad['plazas_disponibles'] ?? 0 );
 
@@ -444,6 +449,8 @@ class Motor_Inscripcion {
 						$wpdb->query( 'ROLLBACK' );
 						return new \WP_Error( 'no_slots', __( 'No hay plazas disponibles.', 'convoca-enroll' ) );
 					}
+
+					$plaza_consumida = '1';
 				}
 			}
 
@@ -489,6 +496,7 @@ class Motor_Inscripcion {
 				'edad_participante'        => $edad_participante,
 				'nombre_responsable'       => $es_menor ? $nombre : '',
 				'checkin_token'            => self::generar_token_unico(),
+				'plaza_consumida'          => $plaza_consumida,
 			);
 
 			foreach ( $meta as $key => $val ) {
@@ -746,6 +754,27 @@ class Motor_Inscripcion {
 	}
 
 	/**
+	 * ¿Confirmar esta inscripción tiene que descontar una plaza del aforo?
+	 *
+	 * Sí cuando el estado de origen no ocupaba plaza (lista de espera, pendiente de validar,
+	 * cancelada). No cuando ya la ocupaba (pendiente_pago, confirmada): descontar sería doble.
+	 *
+	 * @param string $estado_actual Estado antes de confirmar.
+	 * @return bool
+	 */
+	public static function descuenta_al_confirmar( int $inscripcion_id, string $estado_actual ): bool {
+		$bandera = (string) CPT_Inscripcion::get_meta( $inscripcion_id, 'plaza_consumida' );
+
+		if ( '' !== $bandera ) {
+			return '1' !== $bandera;
+		}
+
+		// Inscripciones anteriores a la bandera: se mantiene la regla antigua (solo la lista de
+		// espera), para no doble-descontar las `pendiente` vivas del formulario público.
+		return in_array( $estado_actual, array( 'lista_espera', 'cancelada' ), true );
+	}
+
+	/**
 	 * Manually confirm a pending inscription.
 	 */
 	public static function confirmar( int $inscripcion_id, bool $pago_verificado = false ): bool|\WP_Error {
@@ -773,10 +802,12 @@ class Motor_Inscripcion {
 		$wpdb->query( 'START TRANSACTION' );
 
 		try {
-			// Solo 'lista_espera' no consumió plaza al inscribirse: al confirmarla,
-			// decrementamos la capacidad UNA vez. 'pendiente' y 'pendiente_pago'
-			// ya consumieron su plaza en inscribir() — decrementar aquí sería doble.
-			if ( 'lista_espera' === $estado_actual ) {
+			// Se descuenta si el estado de origen NO ocupaba plaza (lista de espera, cancelada,
+			// pendiente de validar): al confirmar, esa plaza se ocupa por primera vez. Antes solo
+			// se miraba 'lista_espera', así que una `pendiente` dada de alta desde el panel se
+			// confirmaba sin descontar aforo y el curso se sobrevendía (auditoría 2026-12,
+			// enroll#154).
+			if ( self::descuenta_al_confirmar( $inscripcion_id, $estado_actual ) ) {
 				$affected = $wpdb->query(
 					$wpdb->prepare(
 						"UPDATE {$wpdb->postmeta}
