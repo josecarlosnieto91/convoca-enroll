@@ -129,6 +129,41 @@ final class AdminPageAjaxTest extends TestCase {
 	}
 
 	/**
+	 * Un cambio de estado sin el campo de pago no toca «pagado».
+	 *
+	 * Antes, cambiar de estado sin marcar la casilla ponía pagado=0 y vaciaba los informes
+	 * (auditoría 2026-12, enroll#155).
+	 */
+	public function test_cambiar_estado_sin_el_campo_no_toca_pagado(): void {
+		$GLOBALS['_wp_stores']['post_meta'][410]['_convoca_pagado'] = '1';
+		$_POST = array(
+			'inscripcion_id' => '410',
+			'estado'         => 'lista_espera',
+		);
+
+		$respuesta = $this->llamar( 'ajax_change_state' );
+
+		$this->assertTrue( $respuesta['ok'] );
+		$this->assertSame( '1', $this->meta( 410, 'pagado' ), 'el pago se queda como estaba' );
+	}
+
+	/**
+	 * Con el campo oculto a 0 (desmarcar la casilla) sí se desmarca.
+	 */
+	public function test_desmarcar_pagado_con_el_campo(): void {
+		$GLOBALS['_wp_stores']['post_meta'][410]['_convoca_pagado'] = '1';
+		$_POST = array(
+			'inscripcion_id' => '410',
+			'estado'         => 'lista_espera',
+			'pagado'         => '0',
+		);
+
+		$this->llamar( 'ajax_change_state' );
+
+		$this->assertSame( '0', $this->meta( 410, 'pagado' ) );
+	}
+
+	/**
 	 * Un estado que no existe no se guarda: ni el estado ni el pago.
 	 */
 	public function test_estado_invalido_no_guarda(): void {

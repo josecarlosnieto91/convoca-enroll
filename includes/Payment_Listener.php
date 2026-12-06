@@ -87,6 +87,9 @@ class Payment_Listener {
 		update_post_meta( $origin_id, '_convoca_pago_id', $pago_id );
 		// E2E-9: marcar el pago como aplicado SOLO aquí (tras procesarlo).
 		update_post_meta( $origin_id, '_convoca_pago_aplicado_id', $pago_id );
+		// Cobrado por pasarela = pagado. Sin esto, «Ingresos» y la columna «Pagado» salían a cero
+		// y vacías para todo lo cobrado online (auditoría 2026-12, enroll#155).
+		update_post_meta( $origin_id, '_convoca_pagado', '1' );
 
 		// Confirm the inscription (this handles capacity decrement).
 		$result = Motor_Inscripcion::confirmar( $origin_id, true );

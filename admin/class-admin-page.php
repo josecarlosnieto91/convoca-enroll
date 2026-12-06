@@ -683,6 +683,7 @@ class Admin_Page {
 
 					<p>
 						<label>
+							<input type="hidden" name="pagado" value="0">
 							<input type="checkbox" name="pagado" value="1" <?php checked( $m( 'pagado' ), '1' ); ?>>
 							<strong>Marcado como pagado</strong>
 						</label>
@@ -754,13 +755,19 @@ class Admin_Page {
 		}
 
 		$estado = sanitize_text_field( wp_unslash( $_POST['estado'] ?? '' ) );
-		$pagado = isset( $_POST['pagado'] ) ? '1' : '0';
+		// Solo se toca «pagado» si el formulario lo trae: antes, cambiar de estado sin marcar la
+		// casilla ponía pagado=0 y los informes de ingresos se vaciaban (auditoría 2026-12,
+		// enroll#155). El formulario manda siempre el campo (oculto a 0 + casilla a 1).
+		$toca_pagado = array_key_exists( 'pagado', $_POST );
 
 		if ( ! in_array( $estado, CPT_Inscripcion::STATES, true ) ) {
 			wp_send_json_error( __( 'Estado no válido.', 'convoca-enroll' ) );
 		}
 
-		CPT_Inscripcion::update_meta( $id, 'pagado', $pagado );
+		if ( $toca_pagado ) {
+			$pagado = '1' === sanitize_text_field( wp_unslash( $_POST['pagado'] ) ) ? '1' : '0';
+			CPT_Inscripcion::update_meta( $id, 'pagado', $pagado );
+		}
 
 		$current_estado = CPT_Inscripcion::get_meta( $id, 'estado' );
 		if ( $estado !== $current_estado ) {
