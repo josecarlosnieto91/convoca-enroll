@@ -117,52 +117,7 @@ class Formulario_Evaluacion {
 			return '<div class="conv-eval-notice">' . esc_html__( 'Ya has enviado una evaluación para esta actividad. ¡Gracias!', 'convoca-enroll' ) . '</div>';
 		}
 
-		// 2. Check permissions
-		$can_evaluate = false;
-
-		if ( current_user_can( 'manage_options' ) || current_user_can( 'convoca_manage_evaluations' ) ) {
-			$can_evaluate = true;
-		} else {
-			// Is monitor?
-			$is_monitor       = in_array( 'monitor_actividad', (array) $user->roles, true );
-			$responsables_raw = get_post_meta( $actividad_id, '_convoca_responsables', true );
-			$responsables     = is_array( $responsables_raw ) ? $responsables_raw : explode( ',', (string) $responsables_raw );
-			if ( in_array( $user->ID, array_map( 'intval', $responsables ), true ) ) {
-				$is_monitor = true;
-			}
-
-			if ( $is_monitor ) {
-				$can_evaluate = true;
-			} else {
-				// Is volunteer?
-				$is_volunteer = in_array( 'voluntario_aprobado', (array) $user->roles, true ) || current_user_can( 'gestionar_mis_turnos' );
-				if ( $is_volunteer ) {
-					// Did attend?
-					$inscriptions = get_posts(
-						array(
-							'post_type'      => 'inscripcion',
-							'posts_per_page' => 1,
-							'meta_query'     => array(
-								array(
-									'key'   => '_convoca_actividad_id',
-									'value' => $actividad_id,
-								),
-								array(
-									'key'   => '_convoca_user_id',
-									'value' => $user->ID,
-								),
-							),
-						)
-					);
-					if ( ! empty( $inscriptions ) ) {
-						$asistencia = get_post_meta( $inscriptions[0]->ID, '_convoca_asistencia', true );
-						if ( $asistencia === 'si' ) {
-							$can_evaluate = true;
-						}
-					}
-				}
-			}
-		}
+		$can_evaluate = self::puede_evaluar( $actividad_id, $user );
 
 		if ( ! $can_evaluate ) {
 			return '<p>' . esc_html__( 'No tienes permisos para evaluar esta actividad o no consta tu asistencia.', 'convoca-enroll' ) . '</p>';
@@ -249,6 +204,94 @@ class Formulario_Evaluacion {
 		return ob_get_clean();
 	}
 
+
+	/**
+	 * ¿Puede este usuario evaluar esta actividad?
+	 *
+	 * Lo usan el shortcode y el manejador AJAX: antes la comprobación vivía solo en el shortcode y
+	 * el AJAX se la saltaba, así que cualquier usuario con sesión podía meter evaluaciones en
+	 * actividades a las que no había asistido y contaminar los informes (enroll#166).
+	 *
+	 * Quién puede:
+	 * - administración, o quien tenga `convoca_manage_evaluations`;
+	 * - monitor de la actividad, o quien figure en `_convoca_responsables`;
+	 * - voluntariado aprobado **con asistencia marcada** en esa actividad.
+	 *
+	 * @param int           $actividad_id Actividad.
+	 * @param \WP_User|null $user         Usuario. Si no se pasa, el de la sesión.
+	 * @return bool
+	 */
+	public static function puede_evaluar( int $actividad_id, $user = null ): bool {
+		if ( $actividad_id <= 0 ) {
+			return false;
+		}
+
+		$user = $user instanceof \WP_User ? $user : wp_get_current_user();
+
+		if ( $user->ID <= 0 ) {
+			return false;
+		}
+
+		if ( current_user_can( 'manage_options' ) || current_user_can( 'convoca_manage_evaluations' ) ) {
+			return true;
+		}
+
+		$es_monitor       = in_array( 'monitor_actividad', (array) $user->roles, true );
+		$responsables_raw = get_post_meta( $actividad_id, '_convoca_responsables', true );
+		$responsables     = is_array( $responsables_raw ) ? $responsables_raw : explode( ',', (string) $responsables_raw );
+
+		if ( in_array( (int) $user->ID, array_map( 'intval', $responsables ), true ) ) {
+			$es_monitor = true;
+		}
+
+		if ( $es_monitor ) {
+			return true;
+		}
+
+		$es_voluntario = in_array( 'voluntario_aprobado', (array) $user->roles, true )
+			|| current_user_can( 'gestionar_mis_turnos' );
+
+		if ( ! $es_voluntario ) {
+			return false;
+		}
+
+		return self::asistio_a( $actividad_id, (int) $user->ID );
+	}
+
+	/**
+	 * ¿Consta la asistencia de este usuario a esta actividad?
+	 *
+	 * Aparte para que `puede_evaluar()` no acumule ramas: el ratchet de PHPMD lo vigila.
+	 *
+	 * @param int $actividad_id Actividad.
+	 * @param int $user_id      Usuario.
+	 * @return bool
+	 */
+	private static function asistio_a( int $actividad_id, int $user_id ): bool {
+		$inscripciones = get_posts(
+			array(
+				'post_type'      => 'inscripcion',
+				'posts_per_page' => 1,
+				'meta_query'     => array(
+					array(
+						'key'   => '_convoca_actividad_id',
+						'value' => $actividad_id,
+					),
+					array(
+						'key'   => '_convoca_user_id',
+						'value' => $user_id,
+					),
+				),
+			)
+		);
+
+		if ( empty( $inscripciones ) ) {
+			return false;
+		}
+
+		return 'si' === (string) get_post_meta( $inscripciones[0]->ID, '_convoca_asistencia', true );
+	}
+
 	private static function render_star_input( mixed $field_id, mixed $label ): void {
 		?>
 		<div class="conv-star-rating-group">
@@ -286,6 +329,13 @@ class Formulario_Evaluacion {
 			wp_send_json_error( __( 'ID de actividad no válido o inexistente.', 'convoca-enroll' ) );
 		}
 
+		// Las mismas condiciones que el shortcode. Antes el AJAX se las saltaba: cualquier usuario
+		// con sesión podía meter evaluaciones en actividades terminadas a las que no había ido, y
+		// contaminar los informes (enroll#166).
+		if ( ! self::puede_evaluar( $actividad_id, $user ) ) {
+			wp_send_json_error( __( 'No tienes permisos para evaluar esta actividad o no consta tu asistencia.', 'convoca-enroll' ), 403 );
+		}
+
 		$fecha_fin = get_post_meta( $actividad_id, '_convoca_fecha_fin', true );
 		$fin_ts    = Fechas::instante( (string) $fecha_fin );
 		if ( null === $fin_ts || $fin_ts > current_datetime()->getTimestamp() ) {
@@ -314,19 +364,21 @@ class Formulario_Evaluacion {
 			wp_send_json_error( __( 'Ya has enviado una evaluación para esta actividad.', 'convoca-enroll' ) );
 		}
 
-		// Lock to prevent race conditions.
-		$lock_key = 'convoca_eval_lock_' . $user->ID . '_' . $actividad_id;
-		if ( get_transient( $lock_key ) ) {
+		// Cerrojo atómico: `get_transient` + `set_transient` no lo era, así que dos envíos a la vez
+		// pasaban los dos la comprobación y se guardaban dos evaluaciones (enroll#166).
+		$clave_cerrojo = 'convoca_eval_' . $user->ID . '_' . $actividad_id;
+		$dueno         = \Convoca\Core\Utils::acquire_lock( $clave_cerrojo, 15 );
+
+		if ( false === $dueno ) {
 			wp_send_json_error( __( 'Estamos procesando tu solicitud, por favor espera.', 'convoca-enroll' ) );
 		}
-		set_transient( $lock_key, true, 30 );
 
 		$numeric_fields = array( 'gestion', 'instalaciones', 'participantes', 'comunicacion' );
 		$ratings        = array();
 		foreach ( $numeric_fields as $field ) {
 			$val = isset( $_POST[ $field ] ) ? intval( $_POST[ $field ] ) : 0;
 			if ( $val < 1 || $val > 5 ) {
-				delete_transient( $lock_key );
+				\Convoca\Core\Utils::release_lock( $clave_cerrojo, (string) $dueno );
 				wp_send_json_error( __( 'Por favor, completa todas las valoraciones numéricas (de 1 a 5 estrellas).', 'convoca-enroll' ) );
 			}
 			$ratings[ $field ] = $val;
@@ -343,7 +395,7 @@ class Formulario_Evaluacion {
 		$eval_id = wp_insert_post( $post_data );
 
 		if ( ! $eval_id ) {
-			delete_transient( $lock_key );
+			\Convoca\Core\Utils::release_lock( $clave_cerrojo, (string) $dueno );
 			wp_send_json_error( __( 'Error al guardar la evaluación.', 'convoca-enroll' ) );
 		}
 
@@ -373,6 +425,8 @@ class Formulario_Evaluacion {
 
 		// Hook for integrations.
 		do_action( 'convoca_evaluacion_completada', $eval_id, $actividad_id, $user->ID );
+
+		\Convoca\Core\Utils::release_lock( $clave_cerrojo, (string) $dueno );
 
 		wp_send_json_success( __( 'Evaluación enviada con éxito. ¡Gracias por tu colaboración!', 'convoca-enroll' ) );
 	}

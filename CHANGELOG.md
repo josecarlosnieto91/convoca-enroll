@@ -1,3 +1,23 @@
+## [2.17.34] — 2026-12-06
+
+### Corregido
+
+- **El AJAX de evaluación exige lo mismo que el formulario (#166).** Las condiciones vivían solo en
+  el shortcode; el manejador AJAX solo miraba que hubiera sesión y que la actividad hubiera
+  terminado. Un suscriptor que no había asistido podía meter evaluaciones en cualquier actividad
+  pasada y contaminar los informes. Ahora ambos caminos comparten `puede_evaluar()`: administración
+  o `convoca_manage_evaluations`, monitor o responsable de la actividad, o voluntariado aprobado
+  **con la asistencia marcada**.
+- **El cerrojo del formulario es atómico.** Era `get_transient` + `set_transient`, que no lo es: dos
+  envíos simultáneos pasaban los dos y se guardaban dos evaluaciones. Ahora `Utils::acquire_lock`,
+  liberado en todas las salidas (validación, error al guardar y éxito).
+
+### Pruebas
+
+7 casos nuevos sobre `puede_evaluar`: sin sesión, suscriptor sin asistencia, voluntario sin
+asistencia marcada, voluntario con asistencia, responsable, quien gestiona evaluaciones y actividad
+inexistente. 1119 pruebas, 3875 aserciones.
+
 ## [2.17.33] — 2026-12-06
 
 ### Corregido
