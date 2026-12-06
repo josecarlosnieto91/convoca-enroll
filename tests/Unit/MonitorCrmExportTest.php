@@ -132,8 +132,10 @@ final class MonitorCrmExportTest extends TestCase {
 		$csv = $GLOBALS['_csv'][0];
 
 		$this->assertSame( 'ruta-de-otono-todos-' . wp_date( 'Y-m-d' ) . '.csv', $csv['fichero'] );
-		$this->assertCount( 8, $csv['cabecera'] );
-		$this->assertSame( 'Token Check-in', $csv['cabecera'][7] );
+		// Sin el token de check-in: un CSV circula por correo y por USB, y con ese valor se puede
+		// marcar asistencia (enroll#181). Antes iba en la octava columna y el test lo daba por bueno.
+		$this->assertCount( 7, $csv['cabecera'] );
+		$this->assertNotContains( 'Token Check-in', $csv['cabecera'], 'el token no viaja en el fichero' );
 		$this->assertCount( 2, $csv['filas'], 'una por inscripción' );
 
 		$this->assertSame( 'Ruta de Otoño', $csv['filas'][0][0], 'la actividad' );
@@ -141,7 +143,7 @@ final class MonitorCrmExportTest extends TestCase {
 		$this->assertSame( 'Ana', $csv['filas'][0][2] );
 		$this->assertSame( 'ana70@example.test', $csv['filas'][0][3] );
 		$this->assertSame( 'si', $csv['filas'][0][6], 'la asistencia' );
-		$this->assertSame( 'tok70', $csv['filas'][0][7], 'el token de check-in' );
+		$this->assertNotContains( 'tok70', $csv['filas'][0], 'el token no aparece en la fila' );
 	}
 
 	/**

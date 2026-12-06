@@ -111,8 +111,10 @@ class Social_Rest_API {
 			exit;
 		}
 
+		// El `state` va **por usuario**: uno global permite que el `state` de una persona sirva para
+		// completar el OAuth de otra, porque todas comparten el mismo transient (enroll#182).
 		$state = wp_generate_password( 32, false );
-		set_transient( 'convoca_oauth_state_meta', $state, 600 );
+		set_transient( 'convoca_oauth_state_meta_' . get_current_user_id(), $state, 600 );
 
 		$redirect_uri = rawurlencode( rest_url( 'convoca/v1/social/callback/meta' ) );
 		$url          = "https://www.facebook.com/v22.0/dialog/oauth?client_id={$app_id}&redirect_uri={$redirect_uri}&state={$state}&scope=pages_manage_posts,pages_read_engagement,instagram_basic,instagram_content_publish";
@@ -130,13 +132,14 @@ class Social_Rest_API {
 			exit;
 		}
 
-		// Validate state (CSRF).
-		$saved = get_transient( 'convoca_oauth_state_meta' );
-		if ( ! $saved || $saved !== $state ) {
+		// Validate state (CSRF), contra el del usuario que empezó el flujo y en tiempo constante.
+		$clave_state = 'convoca_oauth_state_meta_' . get_current_user_id();
+		$saved       = (string) get_transient( $clave_state );
+		if ( '' === $saved || ! hash_equals( $saved, (string) $state ) ) {
 			wp_redirect( admin_url( 'admin.php?page=convoca-media-accounts&convoca_error=csrf' ) );
 			exit;
 		}
-		delete_transient( 'convoca_oauth_state_meta' );
+		delete_transient( $clave_state );
 
 		$app_id     = defined( 'CONVOCA_META_APP_ID' ) ? CONVOCA_META_APP_ID : '';
 		$app_secret = defined( 'CONVOCA_META_APP_SECRET' ) ? CONVOCA_META_APP_SECRET : '';
@@ -146,8 +149,22 @@ class Social_Rest_API {
 		}
 
 		// Step 1: Exchange code for short-lived token.
-		$token_url = "https://graph.facebook.com/v22.0/oauth/access_token?client_id={$app_id}&redirect_uri=" . rawurlencode( rest_url( 'convoca/v1/social/callback/meta' ) ) . "&client_secret={$app_secret}&code={$code}";
-		$resp      = wp_remote_get( $token_url, array( 'timeout' => 15 ) );
+		// Por POST y en el cuerpo: con el secreto en la query acaba en los logs de cualquier proxy por
+		// el que pase la petición (enroll#182).
+		$resp = wp_remote_post(
+			'https://graph.facebook.com/v22.0/oauth/access_token',
+			array(
+				'timeout' => 15,
+				'body'    => array(
+					'client_id'     => $app_id,
+					'client_secret' => $app_secret,
+					'redirect_uri'  => rest_url( 'convoca/v1/social/callback/meta' ),
+					// Sin `rawurlencode`: al ir en el cuerpo, `wp_remote_post` ya lo codifica. Codificarlo
+					// dos veces manda un `code` que Meta rechaza.
+					'code'          => (string) $code,
+				),
+			)
+		);
 		if ( is_wp_error( $resp ) ) {
 			wp_redirect( admin_url( 'admin.php?page=convoca-media-accounts&convoca_error=token_failed' ) );
 			exit;
@@ -160,15 +177,30 @@ class Social_Rest_API {
 		}
 
 		// Step 2: Exchange for long-lived token.
-		$long_url   = "https://graph.facebook.com/v22.0/oauth/access_token?grant_type=fb_exchange_token&client_id={$app_id}&client_secret={$app_secret}&fb_exchange_token={$short_token}";
-		$long_resp  = wp_remote_get( $long_url, array( 'timeout' => 15 ) );
+		$long_resp = wp_remote_post(
+			'https://graph.facebook.com/v22.0/oauth/access_token',
+			array(
+				'timeout' => 15,
+				'body'    => array(
+					'grant_type'        => 'fb_exchange_token',
+					'client_id'         => $app_id,
+					'client_secret'     => $app_secret,
+					'fb_exchange_token' => $short_token,
+				),
+			)
+		);
 		$long_body  = json_decode( wp_remote_retrieve_body( $long_resp ), true );
 		$long_token = $long_body['access_token'] ?? $short_token;
 		$expires_in = $long_body['expires_in'] ?? 5184000; // ~60 days
 
 		// Step 3: Get user Pages.
-		$pages_url  = "https://graph.facebook.com/v22.0/me/accounts?access_token={$long_token}";
-		$pages_resp = wp_remote_get( $pages_url, array( 'timeout' => 15 ) );
+		$pages_resp = wp_remote_get(
+			'https://graph.facebook.com/v22.0/me/accounts',
+			array(
+				'timeout' => 15,
+				'headers' => array( 'Authorization' => 'Bearer ' . $long_token ),
+			)
+		);
 		$pages_body = json_decode( wp_remote_retrieve_body( $pages_resp ), true );
 		$pages      = $pages_body['data'] ?? array();
 

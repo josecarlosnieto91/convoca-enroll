@@ -103,7 +103,9 @@ final class Caducidad {
 				'date_query'    => array(
 					array(
 						'column'    => 'post_date',
-						'before'    => gmdate( 'Y-m-d H:i:s', time() - HOUR_IN_SECONDS ),
+						// `post_date` está en hora **local** del sitio; `gmdate` comparaba contra UTC y en
+						// España la caducidad llegaba una o dos horas tarde (enroll#175).
+						'before'    => wp_date( 'Y-m-d H:i:s', time() - HOUR_IN_SECONDS ),
 						'inclusive' => true,
 					),
 				),

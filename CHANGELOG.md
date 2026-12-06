@@ -1,3 +1,32 @@
+## [2.17.40] — 2026-12-06
+
+### Seguridad
+
+- **El token de check-in ya no va en el registro (#172).** Un escaneo fallido por permisos o por ventana
+  escribía el token **en claro**, y ese token seguía sirviendo para marcar asistencia. Ahora se apunta una
+  huella de 8 caracteres: permite cruzar dos intentos del mismo token sin poder usarlo.
+- **El CSV del monitor ya no lleva los tokens (#181).** Un fichero que se manda por correo o se copia a un
+  USB permitía marcar asistencias. Fuera la columna.
+- **El OAuth de Meta ya no manda el secreto en la URL (#182).** Dos peticiones llevaban `client_secret` en
+  la query —queda en los logs de cualquier proxy— y el token de acceso también. Ahora van por POST en el
+  cuerpo, y el token en la cabecera `Authorization`.
+- **Y el `state` está ligado a quien empieza el flujo (#182).** Era un transient global: el `state` de una
+  persona servía para completar el OAuth de otra. Ahora es por usuario y se compara con `hash_equals`.
+- **El token ICS se compara en tiempo constante (#171).** Un `!==` sobre un HMAC deja medir por tiempos.
+
+### Corregido
+
+- **El cerrojo de pago se libera por cualquier camino (#176).** Se soltaba dentro del `if` de la pasarela
+  activa, así que sin pasarela —y en las dos salidas de error— quedaba 30 s colgando y el siguiente intento
+  recibía un 429. Ahora se libera al cerrar el proceso.
+- **La caducidad ya no llega tarde (#175).** `post_date` está en hora local y se comparaba con `gmdate`:
+  en España la inscripción caducaba una o dos horas después de lo configurado. Ahora con `wp_date`.
+
+### Pruebas
+
+1134 pruebas, 3912 aserciones. El test del CSV comprobaba que el token viajara: ahora comprueba lo
+contrario.
+
 ## [2.17.39] — 2026-12-06
 
 ### Corregido

@@ -495,6 +495,16 @@ class Form_Inscripcion {
 				wp_send_json_error( array( 'errors' => array( 'Ya hay un proceso de pago en curso para esta inscripción. Por favor, espera un momento.' ) ), 429 );
 			}
 
+			// El cerrojo se liberaba dentro del `if` de la pasarela activa, así que sin pasarela —y en
+			// las dos salidas de error— se quedaba 30 s colgando y el siguiente intento recibía un 429
+			// (enroll#176). Al cierre del proceso se libera por cualquier camino, incluidos los
+			// `wp_send_json_*`, que terminan con `exit`. Liberar dos veces es inocuo: solo borra si el
+			// dueño sigue siendo este proceso.
+			register_shutdown_function(
+				static function () use ( $lock_key ) {
+					\Convoca\Core\Utils::release_lock( $lock_key );
+				}
+			);
 			// Set inscription the mount paid to the requested one.
 			update_post_meta( $result, '_convoca_importe_pagado', $amount_cents );
 
@@ -528,9 +538,6 @@ class Form_Inscripcion {
 						)
 					);
 				}
-
-				delete_transient( $lock_key ); // Compat: limpieza si existiera de versiones previas.
-				\Convoca\Core\Utils::release_lock( $lock_key );
 
 				if ( ! is_wp_error( $payment ) ) {
 					update_post_meta( $result, '_convoca_pago_id', $payment['pago_id'] );

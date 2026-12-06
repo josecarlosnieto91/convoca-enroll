@@ -193,7 +193,9 @@ class Admin_Monitor_CRM {
 				__( 'Teléfono', 'convoca-enroll' ),
 				__( 'Estado Inscripción', 'convoca-enroll' ),
 				__( 'Asistencia', 'convoca-enroll' ),
-				__( 'Token Check-in', 'convoca-enroll' ),
+				// Sin el token de check-in: un CSV circula por correo y por USB, y con ese valor se
+				// puede marcar asistencia (enroll#181). El enlace de check-in se sigue mandando por
+				// correo a cada inscrito, que es donde tiene que estar.
 			),
 			( static function () use ( $inscripciones, $act, $fecha_act ) {
 				foreach ( $inscripciones as $ins ) {
@@ -205,7 +207,6 @@ class Admin_Monitor_CRM {
 						CPT_Inscripcion::get_meta( $ins->ID, 'telefono' ),
 						CPT_Inscripcion::get_meta( $ins->ID, 'estado' ),
 						CPT_Inscripcion::get_meta( $ins->ID, 'asistencia' ),
-						get_post_meta( $ins->ID, '_convoca_checkin_token', true ),
 					);
 				}
 			} )()

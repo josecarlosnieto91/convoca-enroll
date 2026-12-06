@@ -383,7 +383,14 @@ class Rest_API {
 		);
 
 		if ( empty( $posts ) ) {
-			\Convoca\Core\Logger::info( "Intento de check-in fallido: Token inválido ($token)", 'Enroll/Checkin', $monitor_id );
+			// Sin el token: el registro lo lee quien administra y, si el escaneo falla por permisos o
+			// por ventana, el token seguía siendo válido para marcar asistencia (enroll#172). El hash
+			// permite cruzar dos intentos del mismo token sin poder usarlo.
+			\Convoca\Core\Logger::info(
+				'Intento de check-in fallido: token inválido (huella ' . substr( md5( (string) $token ), 0, 8 ) . ')',
+				'Enroll/Checkin',
+				$monitor_id
+			);
 			return new \WP_REST_Response( array( 'error' => __( 'Invalid token', 'convoca-enroll' ) ), 404 );
 		}
 
@@ -455,7 +462,9 @@ class Rest_API {
 			// But let's use checkin_token of any inscription if they want it for THEIR activity.
 			// Actually, let's just use the activity ID hash for public activities.
 			$expected = hash_hmac( 'sha256', (string) $id, \Convoca\Core\Utils::get_persistent_salt() );
-			if ( $token !== $expected ) {
+			// En tiempo constante: un `!==` sobre un HMAC deja medir por tiempos cuántos bytes
+			// acierta quien prueba (enroll#171).
+			if ( ! hash_equals( $expected, (string) $token ) ) {
 				wp_die( esc_html__( 'Acceso denegado.', 'convoca-enroll' ), '', 403 );
 			}
 			$calendar = new Google_Calendar();
