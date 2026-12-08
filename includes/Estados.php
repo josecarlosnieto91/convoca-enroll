@@ -106,15 +106,37 @@ final class Estados {
 		$ocupaba      = in_array( $actual, self::ocupan_plaza(), true );
 		$ocupara      = in_array( $nuevo, self::ocupan_plaza(), true );
 
+		$por_plazas = false;
+
 		if ( $ocupaba && ! $ocupara ) {
-			self::liberar_plaza( $actividad_id );
+			// Con Core, manda la tabla; si la inscripción no tiene plaza enlazada (antigua, o Core
+			// desactivado después), se sigue con el contador de siempre.
+			$liberada = Plazas_Enroll::liberar_de( $inscripcion_id );
+
+			if ( null === $liberada ) {
+				self::liberar_plaza( $actividad_id );
+			} else {
+				$por_plazas = true;
+			}
 		} elseif ( ! $ocupaba && $ocupara ) {
-			if ( ! self::descontar_plaza( $actividad_id ) ) {
+			$confirmada = Plazas_Enroll::confirmar_de( $inscripcion_id );
+
+			if ( null === $confirmada ) {
+				if ( ! self::descontar_plaza( $actividad_id ) ) {
+					return new \WP_Error( 'no_slots', __( 'No hay plazas disponibles para confirmar esta inscripción.', 'convoca-enroll' ) );
+				}
+			} elseif ( true !== $confirmada ) {
 				return new \WP_Error( 'no_slots', __( 'No hay plazas disponibles para confirmar esta inscripción.', 'convoca-enroll' ) );
+			} else {
+				$por_plazas = true;
 			}
 		}
 
 		CPT_Inscripcion::update_meta( $inscripcion_id, 'estado', $nuevo );
+
+		if ( $por_plazas ) {
+			Plazas_Enroll::espejo( $actividad_id, Plazas_Enroll::aforo_de( $actividad_id ) );
+		}
 
 		self::sellar_espera( $inscripcion_id, $actual, $nuevo );
 		if ( 'cancelada' === $nuevo ) {

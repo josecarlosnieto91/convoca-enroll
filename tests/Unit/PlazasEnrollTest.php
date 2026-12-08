@@ -87,7 +87,10 @@ namespace Convoca\Enroll\Tests\Unit {
 
 		protected function setUp(): void {
 			$GLOBALS['_wp_stores']['post_meta'] = array();
-			\Convoca\Core\Plazas::$libres      = array();
+			\Convoca\Core\Plazas::$libres        = array();
+			\Convoca\Core\Plazas::$liberadas     = array();
+			\Convoca\Core\Plazas::$confirmadas   = array();
+			\Convoca\Core\Plazas::$ultima_reserva = array();
 		}
 
 		public function test_sin_aforo_no_toca_el_panel(): void {
@@ -137,6 +140,31 @@ namespace Convoca\Enroll\Tests\Unit {
 
 			$this->assertTrue( Plazas_Enroll::liberar_de( 40 ) );
 			$this->assertArrayHasKey( 501, \Convoca\Core\Plazas::$liberadas );
+		}
+
+		public function test_cambiar_estado_libera_por_la_tabla_si_hay_enlace(): void {
+			$GLOBALS['_wp_stores']['post_meta'][40] = array(
+				'_convoca_estado'       => 'confirmada',
+				'_convoca_actividad_id' => '7',
+				'_convoca_plaza_id'     => '501',
+			);
+
+			$this->assertTrue( \Convoca\Enroll\Estados::cambiar( 40, 'cancelada', 'prueba' ) );
+			$this->assertArrayHasKey( 501, \Convoca\Core\Plazas::$liberadas, 'libera su plaza, no una ajena' );
+		}
+
+		public function test_cambiar_estado_sin_enlace_usa_el_contador_de_siempre(): void {
+			$GLOBALS['_wp_stores']['post_meta'][41] = array(
+				'_convoca_estado'       => 'confirmada',
+				'_convoca_actividad_id' => '7',
+			);
+			$GLOBALS['_wp_stores']['queries'] = array();
+
+			\Convoca\Enroll\Estados::cambiar( 41, 'cancelada', 'prueba' );
+
+			$sql = implode( "\n", $GLOBALS['_wp_stores']['queries'] );
+			$this->assertStringContainsString( 'CAST(meta_value AS SIGNED) + 1', $sql, 'rama vieja intacta' );
+			$this->assertSame( array(), \Convoca\Core\Plazas::$liberadas, 'no toca la tabla' );
 		}
 
 		public function test_el_aforo_sale_del_total(): void {
