@@ -169,3 +169,18 @@ abstract class Pantalla_Admin
 {
     use Andamiaje_Admin;
 }
+
+namespace Convoca\Core;
+
+/**
+ * Mecánica única de plazas (core#140). Se declara aquí por la misma razón que el resto: en el CI aislado
+ * convoca-core no está. Va en su propio bloque porque el fichero cambia de namespace más arriba (Admin).
+ */
+class Plazas {
+    public static function reservar( string $tipo, int $objeto, int $persona, array $args = array() ): int { return 0; }
+    public static function confirmar( int $plaza ): bool { return true; }
+    public static function liberar( int $plaza ): bool { return true; }
+    public static function promover( string $tipo, int $objeto ): int { return 0; }
+    public static function libres( string $tipo, int $objeto ): int { return 0; }
+    public static function estado( int $plaza ): ?array { return null; }
+}

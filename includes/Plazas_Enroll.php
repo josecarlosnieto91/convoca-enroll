@@ -1,0 +1,76 @@
+<?php
+/**
+ * Puente entre `enroll` y la mecánica única de plazas de Core (core#140).
+ *
+ * `enroll` tiene que seguir funcionando sin Core: si `Convoca\Core\Plazas` no está, esta clase no hace
+ * nada y el plugin sigue con su contador de siempre. Con Core, la tabla manda y el metadato
+ * `_convoca_plazas_disponibles` pasa a ser un espejo derivado, para que el panel, los informes y el CRM
+ * no cambien ni una línea.
+ *
+ * Esta primera pieza no la llama nadie todavía: entra sola, con sus pruebas, antes de tocar el motor de
+ * inscripciones.
+ *
+ * @package Convoca\Enroll
+ */
+
+namespace Convoca\Enroll;
+
+/**
+ * Adaptador de plazas.
+ */
+class Plazas_Enroll {
+
+	/** Tipo de objeto con plazas que usa `enroll`. */
+	const TIPO = 'actividad';
+
+	/**
+	 * ¿Está Core con la primitiva de plazas?
+	 *
+	 * @return bool
+	 */
+	public static function disponible(): bool {
+		return class_exists( '\Convoca\Core\Plazas' );
+	}
+
+	/**
+	 * Deja el contador del panel igual que la tabla.
+	 *
+	 * Sin Core no hace nada: el contador sigue siendo la única verdad, como hasta ahora. Con Core se
+	 * recalcula desde `libres()` y se invalida la caché del aforo, que es la trampa de `enroll#168` (el
+	 * `UPDATE` directo dejaba el panel enseñando plazas de antes).
+	 *
+	 * @param int $actividad_id Actividad.
+	 * @param int $aforo        Aforo total configurado (0 o menos = sin aforo: no se toca el panel).
+	 * @return void
+	 */
+	public static function espejo( int $actividad_id, int $aforo ): void {
+		if ( $aforo <= 0 || ! self::disponible() ) {
+			return;
+		}
+
+		$libres = (int) \Convoca\Core\Plazas::libres( self::TIPO, $actividad_id );
+
+		update_post_meta( $actividad_id, CPT_Actividad::META_PREFIX . 'plazas_disponibles', $libres );
+		CPT_Actividad::invalidar_aforo( $actividad_id );
+	}
+
+	/**
+	 * Aforo tal y como lo conoce `enroll` hoy.
+	 *
+	 * Se prefiere el total; si no está, se reconstruye con lo disponible más lo ocupado, que es como
+	 * quedará la tabla en el traspaso.
+	 *
+	 * @param int $actividad_id Actividad.
+	 * @return int
+	 */
+	public static function aforo_de( int $actividad_id ): int {
+		$totales     = (int) get_post_meta( $actividad_id, CPT_Actividad::META_PREFIX . 'plazas_totales', true );
+		$disponibles = get_post_meta( $actividad_id, CPT_Actividad::META_PREFIX . 'plazas_disponibles', true );
+
+		if ( $totales > 0 ) {
+			return $totales;
+		}
+
+		return '' === (string) $disponibles ? 0 : (int) $disponibles;
+	}
+}
