@@ -29,6 +29,9 @@ namespace Convoca\Core {
 			/** @var array<int, bool> Plazas confirmadas. */
 			public static $confirmadas = array();
 
+			/** @var array<int, string> Estado por plaza. */
+			public static $estados = array();
+
 			/**
 			 * @param string $tipo   Tipo.
 			 * @param int    $objeto Id.
@@ -78,6 +81,14 @@ namespace Convoca\Core {
 
 			/**
 			 * @param int $plaza Id.
+			 * @return array|null
+			 */
+			public static function estado( int $plaza ): ?array {
+				return isset( self::$estados[ $plaza ] ) ? array( 'estado' => self::$estados[ $plaza ] ) : null;
+			}
+
+			/**
+			 * @param int $plaza Id.
 			 * @return bool
 			 */
 			public static function liberar( int $plaza ): bool {
@@ -104,6 +115,7 @@ namespace Convoca\Enroll\Tests\Unit {
 			\Convoca\Core\Plazas::$confirmadas   = array();
 			\Convoca\Core\Plazas::$ultima_reserva = array();
 			\Convoca\Core\Plazas::$aforos        = array();
+			\Convoca\Core\Plazas::$estados       = array();
 		}
 
 		public function test_sin_aforo_no_toca_el_panel(): void {
@@ -188,6 +200,15 @@ namespace Convoca\Enroll\Tests\Unit {
 			\Convoca\Core\Plazas::$aforos[7] = 10;
 
 			$this->assertTrue( Plazas_Enroll::inicializada( 7 ) );
+		}
+
+		public function test_en_espera_lo_dice_la_tabla(): void {
+			\Convoca\Core\Plazas::$estados[501] = 'en_espera';
+			\Convoca\Core\Plazas::$estados[502] = 'reservada';
+
+			$this->assertTrue( Plazas_Enroll::en_espera( 501 ) );
+			$this->assertFalse( Plazas_Enroll::en_espera( 502 ) );
+			$this->assertFalse( Plazas_Enroll::en_espera( 0 ) );
 		}
 
 		public function test_el_aforo_sale_del_total(): void {

@@ -433,31 +433,39 @@ class Motor_Inscripcion {
 			// no basta: una `pendiente` del formulario público sí ocupa, y una `pendiente` forzada
 			// desde el panel no (auditoría 2026-12, enroll#154).
 			$plaza_consumida = '0';
+			$por_plazas      = false;
 
 			if ( empty( $datos['estado_forzado'] ) || in_array( $datos['estado_forzado'], $estados_que_consumen_plaza, true ) ) {
-				$plazas_disponibles = (int) ( $meta_actividad['plazas_disponibles'] ?? 0 );
-
-				if ( $plazas_disponibles <= 0 ) {
-					$estado = 'lista_espera';
+				// Con la actividad traspasada, la plaza la decide la tabla y se reserva al final, cuando la
+				// ficha ya tiene sus datos (y su socio). Sin traspasar, contador de siempre: preguntar a la
+				// primitiva sin aforo fijado mandaría a lista de espera las actividades ilimitadas.
+				if ( Plazas_Enroll::inicializada( $actividad_id ) ) {
+					$por_plazas = true;
 				} else {
-					// Atomically decrement plazas for states that consume a spot.
-					$affected = $wpdb->query(
-						$wpdb->prepare(
-							"UPDATE {$wpdb->postmeta}
+					$plazas_disponibles = (int) ( $meta_actividad['plazas_disponibles'] ?? 0 );
+
+					if ( $plazas_disponibles <= 0 ) {
+						$estado = 'lista_espera';
+					} else {
+						// Atomically decrement plazas for states that consume a spot.
+						$affected = $wpdb->query(
+							$wpdb->prepare(
+								"UPDATE {$wpdb->postmeta}
                          SET meta_value = CAST(meta_value AS SIGNED) - 1
                          WHERE post_id = %d AND meta_key = %s
                          AND CAST(meta_value AS SIGNED) > 0",
-							$actividad_id,
-							CPT_Actividad::META_PREFIX . 'plazas_disponibles'
-						)
-					);
+								$actividad_id,
+								CPT_Actividad::META_PREFIX . 'plazas_disponibles'
+							)
+						);
 
-					if ( ! $affected ) {
-						self::cerrar_transaccion( false );
-						return new \WP_Error( 'no_slots', __( 'No hay plazas disponibles.', 'convoca-enroll' ) );
+						if ( ! $affected ) {
+							self::cerrar_transaccion( false );
+							return new \WP_Error( 'no_slots', __( 'No hay plazas disponibles.', 'convoca-enroll' ) );
+						}
+
+						$plaza_consumida = '1';
 					}
-
-					$plaza_consumida = '1';
 				}
 			}
 
@@ -513,6 +521,31 @@ class Motor_Inscripcion {
 
 			// Las metas ya existen: ahora sí se puede resolver la ficha por correo (#101).
 			CPT_Inscripcion::vincular_miembro( (int) $post_id, $email );
+
+			if ( $por_plazas ) {
+				$reserva = Plazas_Enroll::reservar_para( (int) $post_id );
+
+				if ( is_wp_error( $reserva ) ) {
+					self::cerrar_transaccion( false );
+					return $reserva;
+				}
+
+				if ( Plazas_Enroll::en_espera( (int) $reserva ) ) {
+					$estado          = 'lista_espera';
+					$plaza_consumida = '0';
+					CPT_Inscripcion::update_meta( (int) $post_id, 'estado', $estado );
+					CPT_Inscripcion::update_meta( (int) $post_id, 'plaza_consumida', $plaza_consumida );
+				} else {
+					$plaza_consumida = '1';
+					CPT_Inscripcion::update_meta( (int) $post_id, 'plaza_consumida', $plaza_consumida );
+
+					if ( in_array( $estado, $estados_que_consumen_plaza, true ) ) {
+						Plazas_Enroll::confirmar_de( (int) $post_id );
+					}
+				}
+
+				Plazas_Enroll::espejo( $actividad_id, Plazas_Enroll::aforo_de( $actividad_id ) );
+			}
 
 			self::cerrar_transaccion( true );
 

@@ -153,6 +153,22 @@ class Plazas_Enroll {
 	}
 
 	/**
+	 * ¿Esa plaza quedó en la cola?
+	 *
+	 * @param int $plaza Id de la plaza.
+	 * @return bool
+	 */
+	public static function en_espera( int $plaza ): bool {
+		if ( ! self::disponible() || $plaza <= 0 ) {
+			return false;
+		}
+
+		$fila = \Convoca\Core\Plazas::estado( $plaza );
+
+		return is_array( $fila ) && 'en_espera' === (string) ( $fila['estado'] ?? '' );
+	}
+
+	/**
 	 * Aforo tal y como lo conoce `enroll` hoy.
 	 *
 	 * Se prefiere el total; si no está, se reconstruye con lo disponible más lo ocupado, que es como

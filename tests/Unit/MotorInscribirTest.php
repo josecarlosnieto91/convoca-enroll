@@ -51,6 +51,14 @@ final class MotorInscribirTest extends TestCase {
 		$GLOBALS['convoca_test_dns']            = array( 'example.com' );
 		$GLOBALS['_wp_insert_args']             = array();
 		unset( $GLOBALS['__identidad'], $GLOBALS['convoca_test_get_posts_cola'] );
+
+		// El doble de Core es estático y compartido por toda la batería: si una prueba lo deja con aforo,
+		// la siguiente toma la rama de la tabla sin querer (medido: dos pruebas de aforo en rojo).
+		if ( class_exists( '\Convoca\Core\Plazas' ) ) {
+			\Convoca\Core\Plazas::$aforos        = array();
+			\Convoca\Core\Plazas::$ultima_reserva = array();
+			\Convoca\Core\Plazas::$estados       = array();
+		}
 	}
 
 	/**
@@ -106,6 +114,32 @@ final class MotorInscribirTest extends TestCase {
 			),
 			$extra
 		);
+	}
+
+	/**
+	 * Con la actividad traspasada, la plaza la lleva la tabla y queda enlazada a la ficha.
+	 *
+	 * El doble de `Convoca\Core\Plazas` vive en `PlazasEnrollTest`: si esa clase no está cargada, se salta.
+	 */
+	public function test_con_la_actividad_traspasada_la_plaza_la_lleva_la_tabla(): void {
+		if ( ! class_exists( '\Convoca\Core\Plazas' ) ) {
+			$this->markTestSkipped( 'Sin el doble de Core (vive en PlazasEnrollTest).' );
+		}
+
+		$this->actividad(
+			array(
+				'plazas_totales'     => '10',
+				'plazas_disponibles' => '10',
+			)
+		);
+		\Convoca\Core\Plazas::$aforos[61] = 10;
+		\Convoca\Core\Plazas::$ultima_reserva = array();
+
+		$id = Motor_Inscripcion::inscribir( 61, $this->datos() );
+
+		$this->assertIsInt( $id );
+		$this->assertSame( 61, \Convoca\Core\Plazas::$ultima_reserva['objeto'] ?? null, 'reserva en la tabla' );
+		$this->assertSame( '501', (string) ( $GLOBALS['_wp_stores']['post_meta'][ $id ]['_convoca_plaza_id'] ?? '' ), 'queda el enlace' );
 	}
 
 	/**
