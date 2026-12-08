@@ -1,3 +1,21 @@
+## [2.17.46] — 2026-12-08
+
+### Añadido
+
+- **Puente con la primitiva de plazas de Core (core#140).** `Plazas_Enroll` traduce el ciclo de la
+  inscripción a la tabla de Core: reserva al dar de alta (con la prioridad de socio activo y «espera» si el
+  aforo está lleno), confirma y libera al cambiar de estado, y deja `_convoca_plazas_disponibles` como
+  espejo para que el panel, los informes y el CRM no cambien. Sin Core activo no hace nada: el plugin sigue
+  funcionando solo.
+- **Comando de traspaso** `wp bde plazas migrar [--dry-run] [--actividad=<id>]`, que reconstruye el aforo
+  desde las inscripciones. Lo que no cuadra no se toca: se avisa y se deja como estaba.
+
+### Importante
+
+- **Nada cambia hasta ejecutar el traspaso.** La rama nueva solo se activa en actividades con aforo fijado en
+  la tabla (`inicializada()`); las demás siguen con el contador de siempre. Las actividades sin aforo
+  (ilimitadas) no se traspasan.
+
 ## [2.17.45] — 2026-12-07
 
 ### Traducciones

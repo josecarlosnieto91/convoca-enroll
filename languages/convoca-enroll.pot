@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-07T12:31:15+00:00\n"
-"Project-Id-Version: Convoca Enroll 2.17.45\n"
+"POT-Creation-Date: 2026-12-08T08:17:46+00:00\n"
+"Project-Id-Version: Convoca Enroll 2.17.46\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/convoca-enroll\n"
 "X-Domain: convoca-enroll\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -970,8 +970,8 @@ msgstr ""
 
 #: admin/class-admin-page.php:574
 #: includes/Checkin.php:182
-#: includes/Motor_Inscripcion.php:543
-#: includes/Motor_Inscripcion.php:1297
+#: includes/Motor_Inscripcion.php:576
+#: includes/Motor_Inscripcion.php:1330
 #: includes/Rest_API.php:356
 msgid "Inscripción no encontrada."
 msgstr ""
@@ -1530,11 +1530,11 @@ msgstr ""
 msgid "<!-- wp:shortcode -->[convoca_panel_reservas]<!-- /wp:shortcode -->"
 msgstr ""
 
-#: convoca-enroll.php:300
+#: convoca-enroll.php:301
 msgid "Cada minuto"
 msgstr ""
 
-#: convoca-enroll.php:306
+#: convoca-enroll.php:307
 msgid "Cada 7 días"
 msgstr ""
 
@@ -1946,8 +1946,8 @@ msgstr ""
 msgid "Ver fotos"
 msgstr ""
 
-#: includes/Estados.php:113
-#: includes/Motor_Inscripcion.php:838
+#: includes/Estados.php:191
+#: includes/Motor_Inscripcion.php:871
 msgid "No hay plazas disponibles para confirmar esta inscripción."
 msgstr ""
 
@@ -2037,61 +2037,61 @@ msgstr ""
 msgid "No se pudo reservar el código de inscripción. Inténtalo de nuevo."
 msgstr ""
 
-#: includes/Motor_Inscripcion.php:457
+#: includes/Motor_Inscripcion.php:464
 msgid "No hay plazas disponibles."
 msgstr ""
 
-#: includes/Motor_Inscripcion.php:526
+#: includes/Motor_Inscripcion.php:559
 msgid "Error al procesar la inscripción."
 msgstr ""
 
-#: includes/Motor_Inscripcion.php:550
+#: includes/Motor_Inscripcion.php:583
 msgid "Ya hay una cancelación en curso para esta inscripción."
 msgstr ""
 
-#: includes/Motor_Inscripcion.php:646
+#: includes/Motor_Inscripcion.php:679
 msgid "Error al cancelar la inscripción."
 msgstr ""
 
 #. translators: %d: horas mínimas de antelación
-#: includes/Motor_Inscripcion.php:692
+#: includes/Motor_Inscripcion.php:725
 #, php-format
 msgid "No se puede cancelar a menos de %d horas del inicio. Contacta con la organización."
 msgstr ""
 
 #. translators: %1$s: nombre, %2$d: número de cancelaciones tardías
-#: includes/Motor_Inscripcion.php:741
+#: includes/Motor_Inscripcion.php:774
 #, php-format
 msgid "Aviso: %1$s acumula %2$d cancelaciones tardías este año"
 msgstr ""
 
 #. translators: %1$s: nombre, %2$s: email, %3$d: número de cancelaciones tardías
-#: includes/Motor_Inscripcion.php:745
+#: includes/Motor_Inscripcion.php:778
 #, php-format
 msgid "La persona %1$s (%2$s) ha acumulado %3$d cancelaciones tardías en el año natural. Revisa su historial de inscripciones."
 msgstr ""
 
-#: includes/Motor_Inscripcion.php:776
+#: includes/Motor_Inscripcion.php:809
 msgid "La inscripción se está confirmando ahora mismo. Inténtalo en unos segundos."
 msgstr ""
 
-#: includes/Motor_Inscripcion.php:800
+#: includes/Motor_Inscripcion.php:833
 msgid "Solo se pueden confirmar inscripciones pendientes o en lista de espera."
 msgstr ""
 
-#: includes/Motor_Inscripcion.php:810
+#: includes/Motor_Inscripcion.php:843
 msgid "Esta actividad requiere pago: no se puede confirmar sin cobro."
 msgstr ""
 
-#: includes/Motor_Inscripcion.php:859
+#: includes/Motor_Inscripcion.php:892
 msgid "Error al confirmar la inscripción."
 msgstr ""
 
-#: includes/Motor_Inscripcion.php:1137
+#: includes/Motor_Inscripcion.php:1170
 msgid "Ya tienes una reserva activa. Cada persona solo puede realizar una única reserva de taller. Si quieres inscribir a un menor o persona a tu cargo, marca la opción correspondiente."
 msgstr ""
 
-#: includes/Motor_Inscripcion.php:1302
+#: includes/Motor_Inscripcion.php:1335
 msgid "Estado de asistencia no válido. Valores permitidos: si, no, no_registrada."
 msgstr ""
 
