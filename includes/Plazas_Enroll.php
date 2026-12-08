@@ -24,6 +24,13 @@ class Plazas_Enroll {
 	const TIPO = 'actividad';
 
 	/**
+	 * Meta de la inscripción que apunta a su plaza. Es el enlace entre los dos mundos.
+	 *
+	 * Sin prefijo: `CPT_Inscripcion::get_meta/update_meta` ya ponen `_convoca_`.
+	 */
+	const META_PLAZA = 'plaza_id';
+
+	/**
 	 * ¿Está Core con la primitiva de plazas?
 	 *
 	 * @return bool
@@ -52,6 +59,83 @@ class Plazas_Enroll {
 
 		update_post_meta( $actividad_id, CPT_Actividad::META_PREFIX . 'plazas_disponibles', $libres );
 		CPT_Actividad::invalidar_aforo( $actividad_id );
+	}
+
+	/**
+	 * Id de la plaza de una inscripción (0 si no tiene).
+	 *
+	 * @param int $inscripcion_id Inscripción.
+	 * @return int
+	 */
+	public static function plaza_de( int $inscripcion_id ): int {
+		return (int) CPT_Inscripcion::get_meta( $inscripcion_id, self::META_PLAZA );
+	}
+
+	/**
+	 * Reserva la plaza de una inscripción y guarda el enlace.
+	 *
+	 * Con el aforo lleno la deja en espera (el estado de la inscripción sigue decidiéndolo `enroll`). La
+	 * prioridad es la de `enroll`: socio activo primero.
+	 *
+	 * @param int $inscripcion_id Inscripción.
+	 * @return int|\WP_Error|null Id de la plaza, error de Core, o null si no hay Core.
+	 */
+	public static function reservar_para( int $inscripcion_id ) {
+		if ( ! self::disponible() ) {
+			return null;
+		}
+
+		$actividad_id = (int) CPT_Inscripcion::get_meta( $inscripcion_id, 'actividad_id' );
+		$persona      = (int) CPT_Inscripcion::get_meta( $inscripcion_id, 'member_id' );
+		$prioridad    = Motor_Inscripcion::es_socio_activo( $inscripcion_id ) ? 1 : 0;
+
+		$plaza = \Convoca\Core\Plazas::reservar(
+			self::TIPO,
+			$actividad_id,
+			$persona,
+			array(
+				'espera'    => true,
+				'prioridad' => $prioridad,
+			)
+		);
+
+		if ( is_int( $plaza ) && $plaza > 0 ) {
+			CPT_Inscripcion::update_meta( $inscripcion_id, self::META_PLAZA, $plaza );
+		}
+
+		return $plaza;
+	}
+
+	/**
+	 * Confirma la plaza de una inscripción.
+	 *
+	 * @param int $inscripcion_id Inscripción.
+	 * @return bool|null True si quedó confirmada; null si no hay Core o no hay plaza enlazada.
+	 */
+	public static function confirmar_de( int $inscripcion_id ): ?bool {
+		$plaza = self::plaza_de( $inscripcion_id );
+
+		if ( ! self::disponible() || $plaza <= 0 ) {
+			return null;
+		}
+
+		return true === \Convoca\Core\Plazas::confirmar( $plaza );
+	}
+
+	/**
+	 * Libera la plaza de una inscripción.
+	 *
+	 * @param int $inscripcion_id Inscripción.
+	 * @return bool|null True si se liberó; null si no hay Core o no hay plaza enlazada.
+	 */
+	public static function liberar_de( int $inscripcion_id ): ?bool {
+		$plaza = self::plaza_de( $inscripcion_id );
+
+		if ( ! self::disponible() || $plaza <= 0 ) {
+			return null;
+		}
+
+		return true === \Convoca\Core\Plazas::liberar( $plaza );
 	}
 
 	/**

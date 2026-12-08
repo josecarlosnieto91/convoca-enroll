@@ -17,6 +17,15 @@ namespace Convoca\Core {
 			/** @var array<int, int> Plazas libres por actividad. */
 			public static $libres = array();
 
+			/** @var array<string, mixed> Última reserva pedida. */
+			public static $ultima_reserva = array();
+
+			/** @var array<int, bool> Plazas liberadas. */
+			public static $liberadas = array();
+
+			/** @var array<int, bool> Plazas confirmadas. */
+			public static $confirmadas = array();
+
 			/**
 			 * @param string $tipo   Tipo.
 			 * @param int    $objeto Id.
@@ -24,6 +33,45 @@ namespace Convoca\Core {
 			 */
 			public static function libres( string $tipo, int $objeto ): int {
 				return (int) ( self::$libres[ $objeto ] ?? 0 );
+			}
+
+			/**
+			 * @param string $tipo     Tipo.
+			 * @param int    $objeto   Id.
+			 * @param int    $persona  Ficha.
+			 * @param array  $args     Argumentos.
+			 * @return int
+			 */
+			public static function reservar( string $tipo, int $objeto, int $persona, array $args = array() ): int {
+				self::$ultima_reserva = array(
+					'tipo'      => $tipo,
+					'objeto'    => $objeto,
+					'persona'   => $persona,
+					'prioridad' => $args['prioridad'] ?? null,
+					'espera'    => $args['espera'] ?? null,
+				);
+
+				return 501;
+			}
+
+			/**
+			 * @param int $plaza Id.
+			 * @return bool
+			 */
+			public static function confirmar( int $plaza ): bool {
+				self::$confirmadas[ $plaza ] = true;
+
+				return true;
+			}
+
+			/**
+			 * @param int $plaza Id.
+			 * @return bool
+			 */
+			public static function liberar( int $plaza ): bool {
+				self::$liberadas[ $plaza ] = true;
+
+				return true;
 			}
 		}
 	}
@@ -63,6 +111,32 @@ namespace Convoca\Enroll\Tests\Unit {
 			$fuente = (string) file_get_contents( dirname( __DIR__, 2 ) . '/includes/Plazas_Enroll.php' );
 
 			$this->assertStringContainsString( "class_exists( '\\Convoca\\Core\\Plazas' )", $fuente );
+		}
+
+		public function test_reservar_guarda_el_enlace_y_la_prioridad(): void {
+			$GLOBALS['_wp_stores']['post_meta'][40][ '_convoca_actividad_id' ] = '7';
+			$GLOBALS['_wp_stores']['post_meta'][40][ '_convoca_member_id' ]   = '55';
+			$GLOBALS['_wp_stores']['post_meta'][40][ '_convoca_es_socio' ]    = '1';
+
+			$plaza = Plazas_Enroll::reservar_para( 40 );
+
+			$this->assertSame( 501, $plaza );
+			$this->assertSame( '501', $GLOBALS['_wp_stores']['post_meta'][40][ '_convoca_plaza_id' ], 'queda el enlace' );
+			$this->assertSame( 'actividad', \Convoca\Core\Plazas::$ultima_reserva['tipo'] );
+			$this->assertSame( 7, \Convoca\Core\Plazas::$ultima_reserva['objeto'] );
+			$this->assertSame( 55, \Convoca\Core\Plazas::$ultima_reserva['persona'] );
+			$this->assertTrue( \Convoca\Core\Plazas::$ultima_reserva['espera'], 'con el aforo lleno se espera, no se pierde la inscripción' );
+		}
+
+		public function test_confirmar_sin_enlace_no_hace_nada(): void {
+			$this->assertNull( Plazas_Enroll::confirmar_de( 40 ), 'sin plaza enlazada no hay nada que confirmar' );
+		}
+
+		public function test_liberar_usa_el_enlace(): void {
+			$GLOBALS['_wp_stores']['post_meta'][40][ '_convoca_plaza_id' ] = '501';
+
+			$this->assertTrue( Plazas_Enroll::liberar_de( 40 ) );
+			$this->assertArrayHasKey( 501, \Convoca\Core\Plazas::$liberadas );
 		}
 
 		public function test_el_aforo_sale_del_total(): void {
