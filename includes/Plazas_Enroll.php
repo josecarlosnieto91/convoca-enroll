@@ -40,6 +40,20 @@ class Plazas_Enroll {
 	}
 
 	/**
+	 * ¿La actividad está dada de alta en la tabla?
+	 *
+	 * Es la puerta que impide el desastre: `libres()` devuelve 0 tanto con el aforo lleno como en un objeto
+	 * que no tiene aforo fijado, así que preguntar «¿hay plazas?» sin esto mandaría a lista de espera todas
+	 * las actividades ilimitadas.
+	 *
+	 * @param int $actividad_id Actividad.
+	 * @return bool
+	 */
+	public static function inicializada( int $actividad_id ): bool {
+		return self::disponible() && \Convoca\Core\Plazas::aforo( self::TIPO, $actividad_id ) > 0;
+	}
+
+	/**
 	 * Deja el contador del panel igual que la tabla.
 	 *
 	 * Sin Core no hace nada: el contador sigue siendo la única verdad, como hasta ahora. Con Core se

@@ -17,6 +17,9 @@ namespace Convoca\Core {
 			/** @var array<int, int> Plazas libres por actividad. */
 			public static $libres = array();
 
+			/** @var array<int, int> Aforo por actividad. */
+			public static $aforos = array();
+
 			/** @var array<string, mixed> Última reserva pedida. */
 			public static $ultima_reserva = array();
 
@@ -33,6 +36,15 @@ namespace Convoca\Core {
 			 */
 			public static function libres( string $tipo, int $objeto ): int {
 				return (int) ( self::$libres[ $objeto ] ?? 0 );
+			}
+
+			/**
+			 * @param string $tipo   Tipo.
+			 * @param int    $objeto Id.
+			 * @return int
+			 */
+			public static function aforo( string $tipo, int $objeto ): int {
+				return (int) ( self::$aforos[ $objeto ] ?? 0 );
 			}
 
 			/**
@@ -91,6 +103,7 @@ namespace Convoca\Enroll\Tests\Unit {
 			\Convoca\Core\Plazas::$liberadas     = array();
 			\Convoca\Core\Plazas::$confirmadas   = array();
 			\Convoca\Core\Plazas::$ultima_reserva = array();
+			\Convoca\Core\Plazas::$aforos        = array();
 		}
 
 		public function test_sin_aforo_no_toca_el_panel(): void {
@@ -165,6 +178,16 @@ namespace Convoca\Enroll\Tests\Unit {
 			$sql = implode( "\n", $GLOBALS['_wp_stores']['queries'] );
 			$this->assertStringContainsString( 'CAST(meta_value AS SIGNED) + 1', $sql, 'rama vieja intacta' );
 			$this->assertSame( array(), \Convoca\Core\Plazas::$liberadas, 'no toca la tabla' );
+		}
+
+		public function test_sin_aforo_en_la_tabla_la_actividad_no_esta_inicializada(): void {
+			$this->assertFalse( Plazas_Enroll::inicializada( 7 ), 'sin aforo fijado, el alta sigue por el contador' );
+		}
+
+		public function test_con_aforo_en_la_tabla_esta_inicializada(): void {
+			\Convoca\Core\Plazas::$aforos[7] = 10;
+
+			$this->assertTrue( Plazas_Enroll::inicializada( 7 ) );
 		}
 
 		public function test_el_aforo_sale_del_total(): void {

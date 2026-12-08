@@ -182,5 +182,6 @@ class Plazas {
     public static function liberar( int $plaza ): bool|\WP_Error { return true; }
     public static function promover( string $tipo, int $objeto ): int { return 0; }
     public static function libres( string $tipo, int $objeto ): int { return 0; }
+    public static function aforo( string $tipo, int $objeto ): int { return 0; }
     public static function estado( int $plaza ): ?array { return null; }
 }
