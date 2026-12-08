@@ -221,6 +221,7 @@ add_action(
 			\WP_CLI::add_command( 'bde webhooks', \Convoca\Enroll\CLI_Webhooks::class );
 			\WP_CLI::add_command( 'bde migrate', \Convoca\Enroll\WP_CLI_Migration::class );
 			\WP_CLI::add_command( 'bde ganchos', \Convoca\Enroll\CLI_Ganchos::class );
+			\WP_CLI::add_command( 'bde plazas', \Convoca\Enroll\CLI_Plazas::class );
 		}
 
 		// Admin.

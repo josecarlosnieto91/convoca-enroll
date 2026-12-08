@@ -153,6 +153,21 @@ class Plazas_Enroll {
 	}
 
 	/**
+	 * Fija el aforo de la actividad en la tabla.
+	 *
+	 * @param int $actividad_id Actividad.
+	 * @param int $aforo        Aforo total.
+	 * @return true|\WP_Error|null Null si no hay Core.
+	 */
+	public static function fijar_aforo( int $actividad_id, int $aforo ) {
+		if ( ! self::disponible() ) {
+			return null;
+		}
+
+		return \Convoca\Core\Plazas::fijar_aforo( self::TIPO, $actividad_id, $aforo );
+	}
+
+	/**
 	 * ¿Esa plaza quedó en la cola?
 	 *
 	 * @param int $plaza Id de la plaza.
