@@ -1,3 +1,13 @@
+## [2.17.47] — 2026-12-08
+
+### Corregido
+
+- **El traspaso fija el aforo con las plazas de la tabla, no con las inscripciones.** Dos inscripciones de la
+  misma persona se colapsan en una sola plaza (la deduplicación por persona), así que contar inscripciones
+  dejaba el aforo por encima de lo real. Medido en la demo: una actividad quedó con aforo 5 cuando tenía 1
+  plaza ocupada y 2 disponibles — sobreventa servida en cuanto entrara la siguiente inscripción. Ahora el
+  aforo es `disponibles + plazas ocupadas en la tabla`, que deja `libres()` igual al contador del panel.
+
 ## [2.17.46] — 2026-12-08
 
 ### Añadido

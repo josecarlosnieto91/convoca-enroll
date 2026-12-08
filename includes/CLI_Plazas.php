@@ -117,11 +117,44 @@ class CLI_Plazas extends \WP_CLI_Command {
 			);
 		}
 
-		Plazas_Enroll::fijar_aforo( $actividad_id, $aforo );
+		$puestas = $this->volcar_plazas( $inscripciones );
+
+		// El aforo se fija con las plazas que hay DE VERDAD en la tabla, no con las inscripciones: dos
+		// inscripciones de la misma persona se colapsan en una plaza (la deduplicación por persona), y
+		// contar inscripciones dejaba el aforo dos plazas por encima —medido en la demo: aforo 5 con 1
+		// ocupada y 2 disponibles—, o sea, sobreventa servida.
+		$disponibles = (int) get_post_meta( $actividad_id, CPT_Actividad::META_PREFIX . 'plazas_disponibles', true );
+
+		Plazas_Enroll::fijar_aforo( $actividad_id, $disponibles + $this->ocupadas_en_tabla( $actividad_id ) );
+		Plazas_Enroll::espejo( $actividad_id, $disponibles + $this->ocupadas_en_tabla( $actividad_id ) );
 
 		return array(
 			'estado' => 'traspasadas',
-			'plazas' => $this->volcar_plazas( $inscripciones ),
+			'plazas' => $puestas,
+		);
+	}
+
+	/**
+	 * Plazas ocupadas que hay en la tabla de Core.
+	 *
+	 * Es lectura directa a la tabla de la primitiva a propósito: el comando es de una sola pasada y necesita
+	 * el número real, no el derivado (`libres()` exige un aforo que es justo lo que estamos fijando).
+	 *
+	 * @param int $actividad_id Actividad.
+	 * @return int
+	 */
+	private function ocupadas_en_tabla( int $actividad_id ): int {
+		global $wpdb;
+
+		$tabla = $wpdb->prefix . 'convoca_plazas';
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- lectura de traspaso.
+		return (int) $wpdb->get_var(
+			$wpdb->prepare(
+				"SELECT COUNT(*) FROM $tabla WHERE objeto_tipo = 'actividad' AND objeto_id = %d
+				 AND estado IN ('reservada','confirmada','asistida')",
+				$actividad_id
+			)
 		);
 	}
 
