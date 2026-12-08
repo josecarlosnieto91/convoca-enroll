@@ -106,31 +106,13 @@ final class Estados {
 		$ocupaba      = in_array( $actual, self::ocupan_plaza(), true );
 		$ocupara      = in_array( $nuevo, self::ocupan_plaza(), true );
 
-		$por_plazas = false;
+		$ajuste = self::ajustar_por_plazas( $inscripcion_id, $actividad_id, $ocupaba, $ocupara );
 
-		if ( $ocupaba && ! $ocupara ) {
-			// Con Core, manda la tabla; si la inscripción no tiene plaza enlazada (antigua, o Core
-			// desactivado después), se sigue con el contador de siempre.
-			$liberada = Plazas_Enroll::liberar_de( $inscripcion_id );
-
-			if ( null === $liberada ) {
-				self::liberar_plaza( $actividad_id );
-			} else {
-				$por_plazas = true;
-			}
-		} elseif ( ! $ocupaba && $ocupara ) {
-			$confirmada = Plazas_Enroll::confirmar_de( $inscripcion_id );
-
-			if ( null === $confirmada ) {
-				if ( ! self::descontar_plaza( $actividad_id ) ) {
-					return new \WP_Error( 'no_slots', __( 'No hay plazas disponibles para confirmar esta inscripción.', 'convoca-enroll' ) );
-				}
-			} elseif ( true !== $confirmada ) {
-				return new \WP_Error( 'no_slots', __( 'No hay plazas disponibles para confirmar esta inscripción.', 'convoca-enroll' ) );
-			} else {
-				$por_plazas = true;
-			}
+		if ( $ajuste instanceof \WP_Error ) {
+			return $ajuste;
 		}
+
+		$por_plazas = true === $ajuste;
 
 		CPT_Inscripcion::update_meta( $inscripcion_id, 'estado', $nuevo );
 
@@ -170,6 +152,46 @@ final class Estados {
 		if ( in_array( $nuevo, $espera, true ) && ! in_array( $actual, $espera, true ) ) {
 			CPT_Inscripcion::update_meta( $inscripcion_id, 'pendiente_desde', (string) time() );
 		}
+	}
+
+	/**
+	 * Ajusta el aforo cuando el estado cambia de «ocupa» a «no ocupa» o al revés.
+	 *
+	 * Con Core y plaza enlazada manda la tabla; sin enlace (inscripción antigua, o Core desactivado
+	 * después) se sigue con el contador de siempre.
+	 *
+	 * @param int  $inscripcion_id Inscripción.
+	 * @param int  $actividad_id   Actividad.
+	 * @param bool $ocupaba        El estado anterior ocupaba plaza.
+	 * @param bool $ocupara        El estado nuevo ocupa plaza.
+	 * @return true|\WP_Error|null True si lo llevó la tabla, error si no hay hueco, null si no había que ajustar.
+	 */
+	private static function ajustar_por_plazas( int $inscripcion_id, int $actividad_id, bool $ocupaba, bool $ocupara ): true|\WP_Error|null {
+		if ( $ocupaba && ! $ocupara ) {
+			$liberada = Plazas_Enroll::liberar_de( $inscripcion_id );
+
+			if ( null === $liberada ) {
+				self::liberar_plaza( $actividad_id );
+			}
+
+			return null === $liberada ? null : true;
+		}
+
+		if ( $ocupaba || ! $ocupara ) {
+			return null;
+		}
+
+		$confirmada = Plazas_Enroll::confirmar_de( $inscripcion_id );
+
+		if ( null === $confirmada ) {
+			$confirmada = self::descontar_plaza( $actividad_id );
+		}
+
+		if ( true !== $confirmada ) {
+			return new \WP_Error( 'no_slots', __( 'No hay plazas disponibles para confirmar esta inscripción.', 'convoca-enroll' ) );
+		}
+
+		return true;
 	}
 
 	/**
