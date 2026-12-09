@@ -1,3 +1,13 @@
+## [2.17.48] — 2026-12-09
+
+### Corregido
+
+- **Quien sale de la lista de espera deja de quedarse «en lista de espera».** Con la plaza en la tabla, la
+  promoción la dispara `Core\Plazas::liberar()`, que no sabe que detrás hay una inscripción: la plaza pasaba
+  a reservada y la inscripción seguía en `lista_espera`, sin contar para aforo, sin correo y sin cobro.
+  Ahora Core avisa (`convoca_plaza_promovida`) y `enroll` promueve su inscripción con la misma transición
+  atómica de siempre. Medido de punta a punta en la demo.
+
 ## [2.17.47] — 2026-12-08
 
 ### Corregido

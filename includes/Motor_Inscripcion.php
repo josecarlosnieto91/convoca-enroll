@@ -1040,29 +1040,50 @@ class Motor_Inscripcion {
 			// por orden de inscripción (post_date ASC).
 			$waitlist = self::sort_waitlist( $waitlist );
 
-			global $wpdb;
 			foreach ( $waitlist as $promoted ) {
-				// Atómico: solo promueve si sigue en espera, así dos procesos no suben a la misma persona.
-				$nuevo_estado = Promocion_Pago::estado_de_promocion( (int) $promoted->ID, $actividad_id );
-
-				$affected = $wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->postmeta} SET meta_value = %s WHERE post_id = %d AND meta_key = %s AND meta_value = 'lista_espera'", $nuevo_estado, $promoted->ID, CPT_Inscripcion::META_PREFIX . 'estado' ) );
-				if ( $affected > 0 ) {
-					CPT_Inscripcion::update_meta( $promoted->ID, 'pagado', 0 ); // Reset payment just in case.
-
-					// El pago se crea al cerrar la transacción, no aquí: si se revertía, quedaba un
-					// cobro en la pasarela sin promoción (enroll#163).
-					self::$pagos_pendientes[] = array( (int) $promoted->ID, $actividad_id, $nuevo_estado );
-
-					// Aviso de promoción: sin esto, quien sube de la lista no se enteraba de que
-					// tenía plaza (auditoría 2026-12, enroll#153).
-					\Convoca\Core\Utils::do_action( 'convoca_enroll_inscripcion_promovida', 'convoca_inscripcion_promovida', (int) $promoted->ID, $actividad_id );
-
+				if ( self::promover_inscripcion( (int) $promoted->ID, $actividad_id ) ) {
 					return (int) $promoted->ID;
 				}
 			}
 		}
 
 		return 0;
+	}
+
+	/**
+	 * Saca una inscripción de la lista de espera y la deja con plaza.
+	 *
+	 * Atómico: solo cambia el estado si sigue en `lista_espera`, así dos procesos no suben a la misma
+	 * persona. Lo usan la promoción de `enroll` y la de Core cuando la plaza la lleva la tabla
+	 * (`convoca_plaza_promovida`): Core mueve la plaza, pero el estado de la inscripción y el aviso a la
+	 * persona son de este plugin.
+	 *
+	 * @param int $inscripcion_id Inscripción.
+	 * @param int $actividad_id   Actividad.
+	 * @return bool True si se promovió ahora.
+	 */
+	public static function promover_inscripcion( int $inscripcion_id, int $actividad_id ): bool {
+		global $wpdb;
+
+		$nuevo_estado = Promocion_Pago::estado_de_promocion( $inscripcion_id, $actividad_id );
+
+		$affected = $wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->postmeta} SET meta_value = %s WHERE post_id = %d AND meta_key = %s AND meta_value = 'lista_espera'", $nuevo_estado, $inscripcion_id, CPT_Inscripcion::META_PREFIX . 'estado' ) );
+
+		if ( $affected <= 0 ) {
+			return false;
+		}
+
+		CPT_Inscripcion::update_meta( $inscripcion_id, 'pagado', 0 ); // Reset payment just in case.
+
+		// El pago se crea al cerrar la transacción, no aquí: si se revertía, quedaba un
+		// cobro en la pasarela sin promoción (enroll#163).
+		self::$pagos_pendientes[] = array( $inscripcion_id, $actividad_id, $nuevo_estado );
+
+		// Aviso de promoción: sin esto, quien sube de la lista no se enteraba de que
+		// tenía plaza (auditoría 2026-12, enroll#153).
+		\Convoca\Core\Utils::do_action( 'convoca_enroll_inscripcion_promovida', 'convoca_inscripcion_promovida', $inscripcion_id, $actividad_id );
+
+		return true;
 	}
 
 	/**

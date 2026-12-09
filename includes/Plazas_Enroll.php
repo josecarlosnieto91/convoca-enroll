@@ -184,6 +184,65 @@ class Plazas_Enroll {
 	}
 
 	/**
+	 * Escucha las promociones de Core.
+	 *
+	 * Cuando la plaza la lleva la tabla, quien libera una plaza es `Plazas::liberar()` de Core, y Core
+	 * promueve a la siguiente persona de la cola sin saber que detrás hay una inscripción. Si nadie
+	 * recoge ese aviso, la persona promovida se queda «en lista de espera» con la plaza ya reservada: no
+	 * cuenta para aforo, no recibe el correo y no se le puede cobrar.
+	 *
+	 * @return void
+	 */
+	public static function enlazar_promociones(): void {
+		add_action( 'convoca_plaza_promovida', array( self::class, 'al_promover' ), 10, 3 );
+	}
+
+	/**
+	 * Recoge el aviso de Core y promueve la inscripción que hay detrás de la plaza.
+	 *
+	 * @param int    $plaza  Plaza promovida.
+	 * @param string $tipo   Tipo de objeto.
+	 * @param int    $objeto Actividad.
+	 * @return void
+	 */
+	public static function al_promover( int $plaza, string $tipo, int $objeto ): void {
+		if ( self::TIPO !== $tipo ) {
+			return;
+		}
+
+		$inscripcion = self::inscripcion_de_la_plaza( $plaza );
+
+		if ( $inscripcion > 0 ) {
+			Motor_Inscripcion::promover_inscripcion( $inscripcion, $objeto );
+		}
+	}
+
+	/**
+	 * Inscripción enlazada a una plaza (0 si no hay).
+	 *
+	 * @param int $plaza Id de la plaza.
+	 * @return int
+	 */
+	private static function inscripcion_de_la_plaza( int $plaza ): int {
+		$encontradas = get_posts(
+			array(
+				'post_type'      => 'inscripcion',
+				'post_status'    => 'publish',
+				'posts_per_page' => 1,
+				'fields'         => 'ids',
+				'meta_query'     => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
+					array(
+						'key'   => CPT_Inscripcion::META_PREFIX . self::META_PLAZA,
+						'value' => $plaza,
+					),
+				),
+			)
+		);
+
+		return empty( $encontradas ) ? 0 : (int) $encontradas[0];
+	}
+
+	/**
 	 * Aforo tal y como lo conoce `enroll` hoy.
 	 *
 	 * Se prefiere el total; si no está, se reconstruye con lo disponible más lo ocupado, que es como

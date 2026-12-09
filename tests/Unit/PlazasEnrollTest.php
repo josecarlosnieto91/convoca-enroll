@@ -118,6 +118,37 @@ namespace Convoca\Enroll\Tests\Unit {
 			\Convoca\Core\Plazas::$estados       = array();
 		}
 
+		public function test_el_aviso_de_promocion_de_core_promueve_la_inscripcion_enlazada(): void {
+			$GLOBALS['convoca_test_posts']          = array( (object) array( 'ID' => 500, 'post_type' => 'inscripcion' ) );
+			$GLOBALS['_wp_stores']['post_meta'][500][ \Convoca\Enroll\CPT_Inscripcion::META_PREFIX . 'estado' ]     = 'lista_espera';
+			$GLOBALS['_wp_stores']['post_meta'][500][ \Convoca\Enroll\CPT_Inscripcion::META_PREFIX . 'plaza_id' ]   = 9;
+			$GLOBALS['_wp_stores']['post_meta'][500][ \Convoca\Enroll\CPT_Inscripcion::META_PREFIX . 'actividad_id' ] = 7;
+
+			Plazas_Enroll::al_promover( 9, 'actividad', 7 );
+
+			// El doble no aplica el UPDATE literal, así que se acredita lo que sí es del producto: que se
+			// intentó sacar a esa inscripción concreta de la cola y que se le reinició el pago.
+			$intentos = array_filter(
+				(array) $GLOBALS['_wp_stores']['queries'],
+				static function ( $q ) {
+					return false !== strpos( (string) $q, "meta_value = 'lista_espera'" )
+						&& false !== strpos( (string) $q, 'post_id = 500' );
+				}
+			);
+
+			$this->assertCount( 1, $intentos, 'se promueve la inscripción enlazada, no otra' );
+			$this->assertSame( 0, (int) $GLOBALS['_wp_stores']['post_meta'][500][ \Convoca\Enroll\CPT_Inscripcion::META_PREFIX . 'pagado' ] );
+		}
+
+		public function test_el_aviso_de_promocion_de_otro_tipo_no_toca_la_inscripcion(): void {
+			$GLOBALS['convoca_test_posts']          = array( (object) array( 'ID' => 500, 'post_type' => 'inscripcion' ) );
+			$GLOBALS['_wp_stores']['post_meta'][500][ \Convoca\Enroll\CPT_Inscripcion::META_PREFIX . 'estado' ] = 'lista_espera';
+
+			Plazas_Enroll::al_promover( 9, 'curso', 7 );
+
+			$this->assertSame( 'lista_espera', $GLOBALS['_wp_stores']['post_meta'][500][ \Convoca\Enroll\CPT_Inscripcion::META_PREFIX . 'estado' ] );
+		}
+
 		public function test_sin_aforo_no_toca_el_panel(): void {
 			$GLOBALS['_wp_stores']['post_meta'][7][ CPT_Actividad::META_PREFIX . 'plazas_disponibles' ] = '12';
 
