@@ -1075,6 +1075,13 @@ class Motor_Inscripcion {
 
 		CPT_Inscripcion::update_meta( $inscripcion_id, 'pagado', 0 ); // Reset payment just in case.
 
+		// Promover deja la plaza en `reservada` con caducidad de un día. Si la promoción no espera pago,
+		// la inscripción queda confirmada y la plaza tiene que quedar igual: si no, el barrido de
+		// caducadas liberaría dentro de 24 h una plaza que el plugin ya daba por confirmada.
+		if ( 'confirmada' === $nuevo_estado ) {
+			Plazas_Enroll::confirmar_de( $inscripcion_id );
+		}
+
 		// El pago se crea al cerrar la transacción, no aquí: si se revertía, quedaba un
 		// cobro en la pasarela sin promoción (enroll#163).
 		self::$pagos_pendientes[] = array( $inscripcion_id, $actividad_id, $nuevo_estado );

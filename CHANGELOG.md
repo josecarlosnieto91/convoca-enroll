@@ -1,3 +1,12 @@
+## [2.17.49] — 2026-12-09
+
+### Corregido
+
+- **La plaza promovida queda confirmada cuando la inscripción lo está.** Core promueve la plaza a
+  `reservada` con caducidad de un día; si la promoción no espera pago, la inscripción queda `confirmada` y
+  el barrido de caducadas habría liberado dentro de 24 h una plaza ya confirmada. Ahora se confirma también
+  la plaza cuando el estado de destino es `confirmada`.
+
 ## [2.17.48] — 2026-12-09
 
 ### Corregido
