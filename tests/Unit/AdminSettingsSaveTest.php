@@ -217,4 +217,58 @@ final class AdminSettingsSaveTest extends TestCase {
 		$this->assertCount( 1, $GLOBALS['_convoca_redirects'], 'vuelve al formulario' );
 		$this->assertStringContainsString( 'maint_res=1', (string) $GLOBALS['_convoca_redirects'][0][0] );
 	}
+
+	/**
+	 * Los campos del cartel se guardan de verdad (enroll#200).
+	 *
+	 * Estaban fuera de la lista blanca de `maybe_save()`: el panel enseñaba unos colores y el guardado
+	 * no los escribía, así que el ajuste moría en silencio.
+	 */
+	public function test_los_campos_del_cartel_se_guardan(): void {
+		$this->enviar(
+			'general',
+			array(
+				'poster_color'             => '#320028',
+				'poster_color_secundario'  => '#ffab00',
+				'poster_localidad'         => 'Oviedo',
+				'poster_contacto_1'        => '600 000 000',
+				'poster_contacto_2'        => 'example.test',
+				'poster_contacto_3'        => 'Calle Falsa 123',
+				'poster_logo_lleva_nombre' => '1',
+			)
+		);
+
+		$this->guardar();
+		$g = $this->guardados();
+
+		$this->assertSame( '#320028', $g['poster_color'] );
+		$this->assertSame( '#ffab00', $g['poster_color_secundario'] );
+		$this->assertSame( 'Oviedo', $g['poster_localidad'] );
+		$this->assertSame( '600 000 000', $g['poster_contacto_1'] );
+		$this->assertSame( '1', $g['poster_logo_lleva_nombre'] );
+	}
+
+	/**
+	 * Un color inválido no se guarda: vuelve el de por defecto.
+	 */
+	public function test_un_color_invalido_vuelve_al_de_por_defecto(): void {
+		$this->enviar( 'general', array( 'poster_color' => 'azul' ) );
+
+		$this->guardar();
+		$g = $this->guardados();
+
+		$this->assertSame( \Convoca\Enroll\Media\Poster_Editorial_Renderer::CELESTE, $g['poster_color'] );
+	}
+
+	/**
+	 * Y la casilla desmarcada se apaga.
+	 */
+	public function test_la_casilla_del_logo_se_apaga(): void {
+		$GLOBALS['_wp_stores']['options']['convoca_enroll_settings'] = array( 'poster_logo_lleva_nombre' => '1' );
+
+		$this->enviar( 'general', array( 'admin_email' => 'avisos@example.test' ) );
+		$this->guardar();
+
+		$this->assertSame( '', $this->guardados()['poster_logo_lleva_nombre'] );
+	}
 }

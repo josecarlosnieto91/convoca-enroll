@@ -194,9 +194,22 @@ class Admin_Settings {
 			}
 
 			$settings['poster_renderer_url'] = esc_url_raw( (string) ( $conv['poster_renderer_url'] ?? '' ) );
-			$settings['log_retention_days']  = absint( $conv['log_retention_days'] ?? 30 );
-			$settings['webhook_url']         = esc_url_raw( $conv['webhook_url'] ?? '' );
-			$settings['webhook_secret']      = sanitize_text_field( $conv['webhook_secret'] ?? '' );
+
+			// Los campos del cartel se guardaban SOLO si se escribían a mano en la opción: no estaban
+			// en esta lista blanca, así que el panel enseñaba unos colores y guardaba otros (un control
+			// que engaña). Aquí van todos, con su saneado.
+			$color_principal                      = sanitize_hex_color( (string) ( $conv['poster_color'] ?? '' ) );
+			$color_secundario                     = sanitize_hex_color( (string) ( $conv['poster_color_secundario'] ?? '' ) );
+			$settings['poster_color']             = $color_principal ? $color_principal : \Convoca\Enroll\Media\Poster_Editorial_Renderer::CELESTE;
+			$settings['poster_color_secundario']  = $color_secundario ? $color_secundario : \Convoca\Enroll\Media\Poster_Editorial_Renderer::AMARILLO;
+			$settings['poster_localidad']         = sanitize_text_field( (string) ( $conv['poster_localidad'] ?? '' ) );
+			$settings['poster_contacto_1']        = sanitize_text_field( (string) ( $conv['poster_contacto_1'] ?? '' ) );
+			$settings['poster_contacto_2']        = sanitize_text_field( (string) ( $conv['poster_contacto_2'] ?? '' ) );
+			$settings['poster_contacto_3']        = sanitize_text_field( (string) ( $conv['poster_contacto_3'] ?? '' ) );
+			$settings['poster_logo_lleva_nombre'] = empty( $conv['poster_logo_lleva_nombre'] ) ? '' : '1';
+			$settings['log_retention_days']       = absint( $conv['log_retention_days'] ?? 30 );
+			$settings['webhook_url']              = esc_url_raw( $conv['webhook_url'] ?? '' );
+			$settings['webhook_secret']           = sanitize_text_field( $conv['webhook_secret'] ?? '' );
 
 			if ( isset( $_POST['convoca_enroll_run_maintenance'] ) ) {
 				if ( $_POST['convoca_enroll_run_maintenance'] === 'repair' ) {

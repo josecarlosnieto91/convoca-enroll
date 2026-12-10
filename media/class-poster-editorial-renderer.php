@@ -38,6 +38,16 @@ class Poster_Editorial_Renderer {
 	public const CELESTE = '#8fc4ee';
 
 	/**
+	 * Alfa máximo del velo local bajo el titular.
+	 */
+	public const ALFA_VELO = 0.62;
+
+	/**
+	 * Contraste mínimo exigido al titular sobre la foto, medido en el PNG final.
+	 */
+	public const CONTRASTE_MINIMO = 3.0;
+
+	/**
 	 * Lienzo y escala de cada formato.
 	 *
 	 * `k` es el factor de todas las medidas: el A4 se dibuja al doble, no se escala al final, para que
@@ -106,6 +116,12 @@ class Poster_Editorial_Renderer {
 			// Velo local en la banda del texto: sobre una foto clara el titular blanco y el celeste se
 			// perdían, y oscurecer todo el cartel se comía la imagen.
 			$this->velo_local( $img, $w, $h, (float) $cfg['titulo'], (float) $k );
+
+			// Y se comprueba de verdad: si bajo el titular el fondo sigue claro, se oscurece la foto
+			// hasta que el peor 10 % llegue al mínimo. Medir y no estimar es lo que destapó el
+			// 1,67:1 sobre una foto de musgo (enroll#200).
+			$this->garantizar_contraste( $img, (float) $cfg['titulo'], (float) $k, $d, $w );
+
 			$this->textos( $img, $d, $cfg, $k, $formato );
 			$this->banda( $img, $d, $w, $h, $k );
 
@@ -229,20 +245,38 @@ class Poster_Editorial_Renderer {
 	 * @param float    $k      Escala.
 	 * @return void
 	 */
-	private function velo_local( \Imagick $img, int $w, int $h, float $arriba, float $k ): void {
-		$y0   = max( 0, (int) round( $arriba - 70 * $k ) );
-		$alto = (int) round( 430 * $k );
+	private function velo_local( \Imagick $img, int $w, int $h, float $arriba, float $k, float $alfa_max = self::ALFA_VELO ): void {
+		// Arranca por encima de la altura de las mayúsculas (86 px en Anton 120): con 70 px de margen
+		// el velo nacía dentro de la primera línea y su parte alta se quedaba sin cubrir.
+		// La rampa nace por ENCIMA de las mayúsculas (alto de Anton 120 ≈ 86 px) para que la primera
+		// línea caiga ya en la meseta del velo.
+		$y0   = max( 0, (int) round( $arriba - 150 * $k ) );
+		$alto = (int) round( 510 * $k );
 		$y1   = min( $h, $y0 + $alto );
 		$alto = max( 1, $y1 - $y0 );
 
 		$columna = new \Imagick();
 		$columna->newImage( 1, $alto, new \ImagickPixel( self::NAVY ) );
+		// Sin el canal alfa ACTIVO, `setColorValue( COLOR_ALPHA )` no hace nada y el velo se compone
+		// opaco (o no se compone): el degradado tiene que llevar transparencia de verdad.
+		$columna->setImageAlphaChannel( \Imagick::ALPHACHANNEL_ACTIVATE );
+
+		// Perfil en meseta con rampas cortas, no una campana: con la campana el pico caía ENTRE las dos
+		// líneas del titular y la primera se quedaba casi sin velo, que es el 1,67:1 que se midió
+		// sobre una foto de musgo al sol (enroll#200).
+		$subida = max( 1.0, 55 * $k );
+		$bajada = max( 1.0, 130 * $k );
 
 		$iter = $columna->getPixelIterator();
 		foreach ( $iter as $y => $fila ) {
-			// Sube hasta el 42 % a media banda y baja a cero en los bordes: sin costura visible.
-			$rel  = (float) $y / (float) max( 1, $alto - 1 );
-			$alfa = 0.42 * sin( M_PI * max( 0.0, min( 1.0, $rel ) ) );
+			$rel = (float) $y;
+			$t   = 1.0;
+			if ( $rel < $subida ) {
+				$t = $rel / $subida;
+			} elseif ( $rel > ( $alto - $bajada ) ) {
+				$t = ( $alto - $rel ) / $bajada;
+			}
+			$alfa = $alfa_max * max( 0.0, min( 1.0, $t ) );
 
 			foreach ( $fila as $pixel ) {
 				$pixel->setColor( self::NAVY );
@@ -252,16 +286,130 @@ class Poster_Editorial_Renderer {
 		}
 		$columna->setImageFormat( 'png' );
 
-		$banda = new \Imagick();
-		$banda->newImage( $w, $alto, new \ImagickPixel( 'transparent' ) );
-		$banda->compositeImage( $columna, \Imagick::COMPOSITE_OVER, 0, 0 );
-		$banda->setImageFormat( 'png' );
+		// La columna de 1 px se ESTIRA al ancho del cartel: sin esto solo se pintaba una línea de un
+		// píxel en el borde izquierdo y el velo no cubría nada (el degradado se leía como «no llega»).
+		$columna->resizeImage( $w, $alto, \Imagick::FILTER_BOX, 1 );
 
-		$img->compositeImage( $banda, \Imagick::COMPOSITE_OVER, 0, $y0 );
-		$banda->clear();
-		$banda->destroy();
+		$img->compositeImage( $columna, \Imagick::COMPOSITE_OVER, 0, $y0 );
 		$columna->clear();
 		$columna->destroy();
+	}
+
+	/**
+	 * Oscurece la foto hasta que el titular se lea sobre cualquier zona.
+	 *
+	 * Se mide el percentil 90 de luminancia del fondo en la banda del titular (el 10 % más claro, que
+	 * es el peor caso) contra el blanco de la primera línea y contra el color principal de la segunda.
+	 * Mientras no llegue a `CONTRASTE_MINIMO` se aplica una pasada de navy al 6 %, hasta ocho.
+	 *
+	 * @param \Imagick             $img    Lienzo.
+	 * @param float                $arriba Base del titular.
+	 * @param float                $k      Escala.
+	 * @param array<string, mixed> $d      Datos.
+	 * @param int                  $w      Ancho.
+	 * @return void
+	 */
+	private function garantizar_contraste( \Imagick $img, float $arriba, float $k, array $d, int $w ): void {
+		// Se mide la zona donde caen las LETRAS (dos líneas de titular), no una banda más alta que
+		// incluiría foto sin velo y daría un contraste falso.
+		$x0 = (int) round( 72 * $k );
+		$y0 = (int) round( ( $arriba - 85 * $k ) );
+		$y1 = (int) round( ( $arriba + 220 * $k ) );
+		$ancho = max( 1, $w - 2 * $x0 );
+		$alto  = max( 1, $y1 - $y0 );
+
+		$colores = array( self::BLANCO, self::color( (string) ( $d['color'] ?? '' ) ) );
+
+		for ( $pasada = 0; $pasada < 12; $pasada++ ) {
+			$fondo = $this->luminancia_p90( $img, $x0, $y0, $ancho, $alto );
+
+			$peor = 99.0;
+			foreach ( $colores as $color ) {
+				$peor = min( $peor, self::contraste( self::luminancia( $color ), $fondo ) );
+			}
+
+			if ( $peor >= self::CONTRASTE_MINIMO ) {
+				return;
+			}
+
+			// Se refuerza SOLO la banda del texto, con la misma forma que el velo: oscurecer el
+			// cartel entero se come la foto y aun así no llega para un texto claro sobre musgo al sol.
+			$this->velo_local( $img, $img->getImageWidth(), $img->getImageHeight(), $arriba, $k, 0.09 );
+		}
+	}
+
+	/**
+	 * Luminancia relativa (WCAG) del percentil 90 de una zona.
+	 *
+	 * @param \Imagick $img   Lienzo.
+	 * @param int      $x     X.
+	 * @param int      $y     Y.
+	 * @param int      $ancho Ancho.
+	 * @param int      $alto  Alto.
+	 * @return float
+	 */
+	private function luminancia_p90( \Imagick $img, int $x, int $y, int $ancho, int $alto ): float {
+		$muestra = clone $img;
+		$muestra->cropImage( $ancho, $alto, $x, $y );
+		$muestra->resizeImage( 48, 24, \Imagick::FILTER_BOX, 1 );
+		$muestra->setImageColorspace( \Imagick::COLORSPACE_SRGB );
+
+		// Los canales se sacan con `exportImagePixels()` en 0..255: `getColor()` los da en porcentaje
+		// cuando la imagen lleva alfa y `getColorValue()` no es fiable, así que la luminancia salía
+		// siempre la misma y el bucle creía que el contraste ya estaba resuelto.
+		$crudos = $muestra->exportImagePixels( 0, 0, 48, 24, 'RGB', \Imagick::PIXEL_CHAR );
+
+		$valores = array();
+		for ( $i = 0; $i + 2 < count( $crudos ); $i += 3 ) {
+			$l = 0.2126 * ( (int) $crudos[ $i ] / 255 )
+				+ 0.7152 * ( (int) $crudos[ $i + 1 ] / 255 )
+				+ 0.0722 * ( (int) $crudos[ $i + 2 ] / 255 );
+
+			$valores[] = $l <= 0.03928 ? $l / 12.92 : pow( ( $l + 0.055 ) / 1.055, 2.4 );
+		}
+
+		$muestra->clear();
+		$muestra->destroy();
+
+		sort( $valores );
+		$indice = (int) floor( 0.9 * ( count( $valores ) - 1 ) );
+
+		return (float) $valores[ $indice ];
+	}
+
+	/**
+	 * Luminancia relativa de un color hex.
+	 *
+	 * @param string $hex Color.
+	 * @return float
+	 */
+	private static function luminancia( string $hex ): float {
+		$hex = ltrim( $hex, '#' );
+		if ( 6 !== strlen( $hex ) ) {
+			return 0.0;
+		}
+
+		$canales = array();
+		for ( $i = 0; $i < 3; $i++ ) {
+			$c = hexdec( substr( $hex, $i * 2, 2 ) ) / 255;
+			$canales[] = $c <= 0.03928 ? $c / 12.92 : pow( ( $c + 0.055 ) / 1.055, 2.4 );
+		}
+
+		return 0.2126 * $canales[0] + 0.7152 * $canales[1] + 0.0722 * $canales[2];
+	}
+
+	/**
+	 * Contraste WCAG entre dos luminancias.
+	 *
+	 * @param float $a Una.
+	 * @param float $b Otra.
+	 * @return float
+	 */
+	private static function contraste( float $a, float $b ): float {
+		$claro = max( $a, $b );
+		$oscuro = min( $a, $b );
+
+		return ( $claro + 0.05 ) / ( $oscuro + 0.05 );
 	}
 
 	/**
@@ -451,10 +599,18 @@ class Poster_Editorial_Renderer {
 			$logo_img->destroy();
 		}
 
-		$base = $y + (int) round( $alto / 2 ) - (int) round( 20 * $k );
-		$this->linea( $img, mb_strtoupper( (string) ( $d['entidad_1'] ?? '' ) ), $texto_x, $base, 'barlow-700', (int) round( 34 * $k ), self::NAVY, $k, 0 );
-		$base += (int) round( 38 * $k );
-		$this->linea( $img, (string) ( $d['localidad'] ?? '' ), $texto_x, $base, 'inter-400', (int) round( 20 * $k ), '#0a1a29', $k, 0 );
+		// Con un logo que ya es logotipo (lleva el nombre dentro) el pie no lo repite: salía
+		// «ENTIDAD … ENTIDAD» (enroll#200). Es un ajuste del sitio, apagado por defecto para no
+		// cambiar los carteles donde el logo es un escudo sin texto.
+		$lleva_nombre = ! empty( $d['logo_lleva_nombre'] );
+		$base         = $y + (int) round( $alto / 2 ) - (int) round( $lleva_nombre ? 34 * $k : 20 * $k );
+		if ( ! $lleva_nombre ) {
+			$this->linea( $img, mb_strtoupper( (string) ( $d['entidad_1'] ?? '' ) ), $texto_x, $base, 'barlow-700', (int) round( 34 * $k ), self::NAVY, $k, 0 );
+			$base += (int) round( 38 * $k );
+			$this->linea( $img, (string) ( $d['localidad'] ?? '' ), $texto_x, $base, 'inter-400', (int) round( 20 * $k ), '#0a1a29', $k, 0 );
+		} else {
+			$this->linea( $img, (string) ( $d['localidad'] ?? '' ), $texto_x, $base, 'inter-400', (int) round( 22 * $k ), '#0a1a29', $k, 0 );
+		}
 
 		// QR a la derecha del pie: lleva a la entrada del evento.
 		$qr        = (string) ( $d['qr_path'] ?? '' );

@@ -221,4 +221,96 @@ final class CartelEditorialTest extends TestCase {
 			unlink( (string) $png );
 		}
 	}
+
+	/**
+	 * Sobre una foto clara el titular sigue leyéndose (enroll#200).
+	 *
+	 * El velo no cubría nada —columna de 1 px sin estirar, canal alfa apagado y perfil de campana con
+	 * el pico entre las dos líneas— y el titular quedaba a 1,67:1 sobre una foto de musgo al sol.
+	 */
+	public function test_el_titular_se_lee_sobre_foto_clara(): void {
+		if ( ! Poster_Editorial_Renderer::disponible() ) {
+			$this->markTestSkipped( 'sin Imagick en este entorno' );
+		}
+
+		$foto = sys_get_temp_dir() . '/convoca-foto-clara-' . wp_rand( 1000, 9999 ) . '.png';
+		$img  = new \Imagick();
+		$img->newImage( 1200, 1500, new \ImagickPixel( '#c8d27a' ) );
+		$img->setImageFormat( 'png' );
+		$img->writeImage( $foto );
+
+		$r = new \ReflectionClass( Poster_Editorial_Renderer::class );
+		$ob = $r->newInstanceWithoutConstructor();
+
+		$metodos = array();
+		foreach ( array( 'foto', 'velo', 'velo_local', 'garantizar_contraste', 'luminancia_p90' ) as $nombre ) {
+			$metodos[ $nombre ] = $r->getMethod( $nombre );
+			$metodos[ $nombre ]->setAccessible( true );
+		}
+
+		$lienzo = new \Imagick();
+		$lienzo->newImage( 1080, 1350, new \ImagickPixel( '#0a1a29' ) );
+		$lienzo->setImageFormat( 'png' );
+
+		$datos = $this->datos();
+		$datos['image_path'] = $foto;
+
+		$metodos['foto']->invoke( $ob, $lienzo, $foto, 1080, 1350 );
+		$metodos['velo']->invoke( $ob, $lienzo, 1080, 1350 );
+		$metodos['velo_local']->invoke( $ob, $lienzo, 1080, 1350, 700.0, 1.0 );
+		$metodos['garantizar_contraste']->invoke( $ob, $lienzo, 700.0, 1.0, $datos, 1080 );
+
+		// La zona donde caen las letras: del alto de las mayúsculas al pie de la segunda línea.
+		$fondo = (float) $metodos['luminancia_p90']->invoke( $ob, $lienzo, 72, 615, 936, 240 );
+		$lienzo->clear();
+		$lienzo->destroy();
+		unlink( $foto );
+
+		$contraste = static function ( float $a, float $b ): float {
+			return ( max( $a, $b ) + 0.05 ) / ( min( $a, $b ) + 0.05 );
+		};
+
+		$this->assertGreaterThanOrEqual( 3.0, $contraste( 1.0, $fondo ), 'el blanco del titular no llega a 3:1 sobre una foto clara' );
+
+		// Y el color principal, que es más claro que el navy y se pierde antes.
+		$color = Poster_Editorial_Renderer::color( '#8fc4ee' );
+		$hex   = ltrim( $color, '#' );
+		$c     = array();
+		for ( $i = 0; $i < 3; $i++ ) {
+			$v   = hexdec( substr( $hex, $i * 2, 2 ) ) / 255;
+			$c[] = $v <= 0.03928 ? $v / 12.92 : pow( ( $v + 0.055 ) / 1.055, 2.4 );
+		}
+		$lum = 0.2126 * $c[0] + 0.7152 * $c[1] + 0.0722 * $c[2];
+
+		$this->assertGreaterThanOrEqual( 3.0, $contraste( $lum, $fondo ), 'el color principal no llega a 3:1 sobre una foto clara' );
+	}
+
+	/**
+	 * Con un logo que ya lleva el nombre, el pie no lo repite: se pinta solo la localidad.
+	 */
+	public function test_el_pie_no_repite_el_nombre_si_el_logo_lo_lleva(): void {
+		if ( ! Poster_Editorial_Renderer::disponible() ) {
+			$this->markTestSkipped( 'sin Imagick en este entorno' );
+		}
+
+		$datos = $this->datos();
+		$datos['logo_lleva_nombre'] = '1';
+		$datos['entidad_1']         = 'ENTIDAD REPETIDA';
+
+		$salida = sys_get_temp_dir() . '/convoca-cartel-sin-nombre-' . wp_rand( 1000, 9999 ) . '.png';
+		$png    = $this->render()->render( $datos, 'feed', $salida );
+
+		$this->assertFileExists( (string) $png );
+
+		// Se mira la banda: donde iba el nombre ahora hay crema (solo queda la localidad, más abajo).
+		$lienzo = new \Imagick( (string) $png );
+		$alto   = $lienzo->getImageHeight();
+
+		$nombre = $lienzo->getImagePixelColor( 300, $alto - 118 )->getColorAsString();
+		$lienzo->clear();
+		$lienzo->destroy();
+		unlink( (string) $png );
+
+		$this->assertSame( 'srgb(247,244,237)', $nombre, 'la banda sigue pintando el nombre de la entidad' );
+	}
 }

@@ -336,6 +336,8 @@ class Poster_Engine {
 			'contacto_1' => self::dato_editorial( 'poster_contacto_1' ),
 			'contacto_2' => self::dato_editorial( 'poster_contacto_2' ),
 			'contacto_3' => self::dato_editorial( 'poster_contacto_3' ),
+			// Con un logo que ya es logotipo, el pie no repite el nombre de la entidad (enroll#200).
+			'logo_lleva_nombre' => self::dato_editorial( 'poster_logo_lleva_nombre' ),
 		);
 	}
 

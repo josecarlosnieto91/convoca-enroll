@@ -1,3 +1,19 @@
+## [2.18.27] — 2026-12-11
+
+### Corregido
+
+- **El titular del cartel se lee sobre fotos claras** (enroll#200). El velo local no cubría nada: la
+  columna de 1 px se componía sin estirarse al ancho, el canal alfa estaba apagado y el perfil era una
+  campana con el pico entre las dos líneas del titular, así que la primera se quedaba sin velo. Ahora es
+  una meseta con rampas que arranca por encima de las mayúsculas, y encima **se mide**: si el percentil 90
+  de luminancia bajo las letras no da 3:1 al blanco y al color principal, se refuerza la banda (hasta
+  doce pasadas). Medido con el pipeline sin texto: foto al sol → blanco 7,86:1 y celeste 4,23:1.
+- **El pie no repite el nombre** cuando el logo ya lo lleva (enroll#200): ajuste nuevo
+  «El logo del sitio ya lleva el nombre», apagado por defecto.
+- **Los campos del cartel se guardan de verdad**: `poster_color`, `poster_color_secundario`,
+  `poster_localidad`, `poster_contacto_1..3` y el nuevo `poster_logo_lleva_nombre` estaban fuera de la
+  lista blanca de `maybe_save()`, así que el panel enseñaba unos valores y guardaba otros.
+
 ## [2.18.26] — 2026-12-11
 
 ### Corregido

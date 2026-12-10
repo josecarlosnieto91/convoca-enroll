@@ -94,6 +94,14 @@ trait Admin_Settings_General {
 		</div>
 
 		<div class="convoca-field">
+			<label for="poster_logo_lleva_nombre">
+				<input type="checkbox" id="poster_logo_lleva_nombre" name="conv[poster_logo_lleva_nombre]" value="1" <?php checked( '1', (string) ( $s['poster_logo_lleva_nombre'] ?? '' ) ); ?>>
+				<?php esc_html_e( 'El logo del sitio ya lleva el nombre (no repetirlo en el pie)', 'convoca-enroll' ); ?>
+			</label>
+			<p class="description"><?php esc_html_e( 'Actívalo cuando el logo sea un logotipo con el nombre dentro; si es un escudo o un símbolo, déjalo apagado.', 'convoca-enroll' ); ?></p>
+		</div>
+
+		<div class="convoca-field">
 			<label for="poster_contacto_1"><?php esc_html_e( 'Contacto del cartel · teléfono', 'convoca-enroll' ); ?></label>
 			<input type="text" id="poster_contacto_1" name="conv[poster_contacto_1]" value="<?php echo esc_attr( $s['poster_contacto_1'] ?? '' ); ?>">
 		</div>
