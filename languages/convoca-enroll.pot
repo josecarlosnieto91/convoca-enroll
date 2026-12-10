@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-10T13:31:20+00:00\n"
-"Project-Id-Version: Convoca Enroll 2.18.1\n"
+"POT-Creation-Date: 2026-12-10T16:49:54+00:00\n"
+"Project-Id-Version: Convoca Enroll 2.18.2\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/convoca-enroll\n"
 "X-Domain: convoca-enroll\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -1887,7 +1887,7 @@ msgid "No se encontraron evaluaciones en la papelera."
 msgstr ""
 
 #: includes/CPT_Inscripcion.php:80
-#: public/class-form-inscripcion.php:588
+#: public/class-form-inscripcion.php:616
 msgid "Pendiente de aportación"
 msgstr ""
 
@@ -2621,18 +2621,34 @@ msgstr ""
 msgid "<strong>Autenticado como socio/a:</strong> %1$s. Tus datos están puestos en el formulario. Opcionalmente puedes <a href=\"%2$s\">cerrar sesión</a>."
 msgstr ""
 
+#: public/class-form-inscripcion.php:328
+msgid "El formulario ha caducado. Recarga la página y vuelve a enviarlo."
+msgstr ""
+
+#: public/class-form-inscripcion.php:330
+msgid "Este formulario ya se envió. Recarga la página para inscribir a otra persona."
+msgstr ""
+
+#: public/class-form-inscripcion.php:332
+msgid "Un momento: espera un segundo y vuelve a enviar."
+msgstr ""
+
+#: public/class-form-inscripcion.php:334
+msgid "No se ha podido procesar la solicitud. Vuelve a intentarlo desde el formulario."
+msgstr ""
+
 #. translators: %s: PDF generation error message
-#: public/class-form-inscripcion.php:597
+#: public/class-form-inscripcion.php:625
 #, php-format
 msgid "La inscripción se ha iniciado, pero hubo un problema al generar el documento de compromiso: %s. Podrás completarlo más tarde."
 msgstr ""
 
-#: public/class-form-inscripcion.php:613
+#: public/class-form-inscripcion.php:641
 msgid "La inscripción está registrada pero el pago no se pudo procesar automáticamente. Por favor, contacta con nosotros para completar la aportación."
 msgstr ""
 
 #. translators: %s: PDF generation error message
-#: public/class-form-inscripcion.php:634
+#: public/class-form-inscripcion.php:662
 #, php-format
 msgid "Inscripción realizada, pero hubo un problema al generar el documento de compromiso: %s. Por favor, contacta con nosotros si lo necesitas."
 msgstr ""

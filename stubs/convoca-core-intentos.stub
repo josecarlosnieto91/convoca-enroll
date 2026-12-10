@@ -23,4 +23,5 @@ final class Anti_Bot
     public static function campos(): string { return ''; }
     public static function motivo( array $datos, ?int $ahora = null ): ?string { return null; }
     public static function sin_sello( array $datos ): bool { return false; }
+    public static function consumir( array $datos ): void {}
 }

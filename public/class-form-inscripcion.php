@@ -313,6 +313,28 @@ class Form_Inscripcion {
 		return array( $banner, $auth );
 	}
 
+	/**
+	 * Qué se le dice a la persona cuando el anti-bot corta el envío.
+	 *
+	 * Un «no se ha podido procesar» a secas no sirve: si el sello caducó o ya se usó, recargar la
+	 * página lo arregla, y eso hay que decirlo (core#143).
+	 *
+	 * @param string $motivo Motivo devuelto por `Anti_Bot::motivo()`.
+	 * @return string
+	 */
+	private static function mensaje_bot( string $motivo ): string {
+		switch ( $motivo ) {
+			case 'caducado':
+				return __( 'El formulario ha caducado. Recarga la página y vuelve a enviarlo.', 'convoca-enroll' );
+			case 'sello_repetido':
+				return __( 'Este formulario ya se envió. Recarga la página para inscribir a otra persona.', 'convoca-enroll' );
+			case 'rapido':
+				return __( 'Un momento: espera un segundo y vuelve a enviar.', 'convoca-enroll' );
+			default:
+				return __( 'No se ha podido procesar la solicitud. Vuelve a intentarlo desde el formulario.', 'convoca-enroll' );
+		}
+	}
+
 	public function handle_ajax(): void {
 		check_ajax_referer( 'convoca_enroll_inscribir_nonce', 'nonce' );
 
@@ -335,7 +357,7 @@ class Form_Inscripcion {
 					'referencia' => $act_traza,
 				)
 			);
-			wp_send_json_error( array( 'errors' => array( 'No se ha podido procesar la solicitud. Vuelve a intentarlo desde el formulario.' ) ), 400 );
+			wp_send_json_error( array( 'errors' => array( self::mensaje_bot( (string) $senal_bot ) ) ), 400 );
 		}
 		if ( $hay_anti_bot && \Convoca\Core\Anti_Bot::sin_sello( $post_data ) ) {
 			\Convoca\Core\Intentos::registrar(
@@ -506,6 +528,12 @@ class Form_Inscripcion {
 				)
 			);
 			wp_send_json_error( array( 'errors' => array( $result->get_error_message() ) ) );
+		}
+
+		// El envío se ha aceptado: aquí sí se gasta el sello (core#143). Antes se gastaba al validarlo
+		// y un correo mal escrito dejaba el formulario muerto hasta recargar la página.
+		if ( $hay_anti_bot ) {
+			\Convoca\Core\Anti_Bot::consumir( $post_data );
 		}
 
 		\Convoca\Core\Intentos::registrar(

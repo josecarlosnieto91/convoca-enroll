@@ -966,10 +966,16 @@ if (!function_exists('wp_safe_remote_get')) { function wp_safe_remote_get($u, $a
 
 // Time
 if (!function_exists('current_time')) {
-    function current_time($t = 'mysql') {
-        if ($t === 'mysql') return date('Y-m-d H:i:s');
-        if ($t === 'timestamp') return time();
-        return date($t);
+    /**
+     * `current_time()` de WordPress, con el segundo argumento de verdad.
+     *
+     * El doble lo ignoraba y devolvía siempre hora local: así ninguna prueba podía ver un desfase de
+     * zona horaria como el de la cola de correos (enroll#187).
+     */
+    function current_time($t = 'mysql', $gmt = false) {
+        if ($t === 'mysql') return $gmt ? gmdate('Y-m-d H:i:s') : date('Y-m-d H:i:s');
+        if ($t === 'timestamp') return $gmt ? time() : time() + (int) (get_option('gmt_offset') * HOUR_IN_SECONDS);
+        return $gmt ? gmdate($t) : date($t);
     }
 }
 if (!function_exists('wp_date')) { function wp_date($f, $ts = null, $tz = null) { return date($f, $ts ?? time()); } }

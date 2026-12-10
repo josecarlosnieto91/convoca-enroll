@@ -1,3 +1,23 @@
+## [2.18.2] — 2026-12-11
+
+### Corregido
+
+- **La cola de correos habla en UTC de punta a punta** (enroll#187). `created_at`, `next_retry_at` y
+  `sent_at` se guardaban con `current_time( 'mysql' )` —hora local— y la consulta de pendientes
+  comparaba con `gmdate()`: con el sitio en `Europe/Madrid` la fila nacía una hora en el futuro y el
+  aviso no salía hasta que el reloj UTC la alcanzaba (dos horas en verano). La caducidad de 7 días y
+  el rescate de los `sending` atascados también pasan a UTC. Las filas ya encoladas se normalizan
+  solas al pasar su hora.
+- **El sello anti-bot se gasta al aceptar la inscripción, no antes** (core#143): un correo rechazado
+  por el formulario ya no deja el botón de «Enviando…» sin respuesta. Y el rechazo deja de ser mudo:
+  cada motivo tiene su frase («el formulario ha caducado, recarga», «este formulario ya se envió»).
+
+### Pruebas
+
+- `test_lo_encolado_va_en_utc`, con el sitio en `Europe/Madrid`: lo encolado lleva la fecha GMT. El
+  doble de `current_time()` del arnés ignoraba el segundo argumento; corregido para que modele la API
+  (por eso el fallo no se veía en las pruebas).
+
 ## [2.18.1] — 2026-12-11
 
 ### Corregido

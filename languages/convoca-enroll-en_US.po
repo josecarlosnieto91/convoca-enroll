@@ -3316,3 +3316,15 @@ msgstr "For administrators: open this post and tick \"Open registration\" in the
 #: templates/form-inscripcion.php:132
 msgid "Plazas sin límite"
 msgstr "Unlimited places"
+
+#: public/class-form-inscripcion.php:328
+msgid "El formulario ha caducado. Recarga la página y vuelve a enviarlo."
+msgstr "This form has expired. Reload the page and submit it again."
+
+#: public/class-form-inscripcion.php:330
+msgid "Este formulario ya se envió. Recarga la página para inscribir a otra persona."
+msgstr "This form has already been submitted. Reload the page to register someone else."
+
+#: public/class-form-inscripcion.php:332
+msgid "Un momento: espera un segundo y vuelve a enviar."
+msgstr "One moment: wait a second and submit again."

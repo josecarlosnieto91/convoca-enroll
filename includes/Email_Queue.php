@@ -87,8 +87,11 @@ class Email_Queue {
 				'attachments'    => wp_json_encode( $data['attachments'] ?? array() ),
 				'inscripcion_id' => $data['inscripcion_id'] ?? null,
 				'status'         => 'pending',
-				'created_at'     => current_time( 'mysql' ),
-				'next_retry_at'  => current_time( 'mysql' ),
+				// En UTC, igual que la consulta que los recoge (`gmdate`): con hora local la fila
+				// quedaba una hora en el futuro y el aviso no salía hasta que el reloj la alcanzaba
+				// (enroll#187).
+				'created_at'     => current_time( 'mysql', true ),
+				'next_retry_at'  => current_time( 'mysql', true ),
 			)
 		);
 
@@ -206,7 +209,7 @@ class Email_Queue {
 			$wpdb->query(
 				$wpdb->prepare(
 					"UPDATE $table_name SET status = 'failed' WHERE status = 'pending' AND created_at < %s",
-					wp_date( 'Y-m-d H:i:s', strtotime( '-7 days' ) )
+					gmdate( 'Y-m-d H:i:s', strtotime( '-7 days' ) )
 				)
 			);
 
@@ -214,7 +217,7 @@ class Email_Queue {
 			$wpdb->query(
 				$wpdb->prepare(
 					"UPDATE $table_name SET status = 'pending', next_retry_at = NULL WHERE status = 'sending' AND created_at < %s",
-					wp_date( 'Y-m-d H:i:s', strtotime( '-30 minutes' ) )
+					gmdate( 'Y-m-d H:i:s', strtotime( '-30 minutes' ) )
 				)
 			);
 
@@ -223,7 +226,7 @@ class Email_Queue {
 				$wpdb->prepare(
 					"SELECT id FROM $table_name
                 WHERE status = 'pending' AND retries < %d
-                AND (next_retry_at IS NULL OR next_retry_at <= %s)
+                AND (next_retry_at IS NULL OR next_retry_at <= %s) /* UTC, como al encolar */
                 ORDER BY retries ASC, created_at ASC
                 LIMIT %d",
 					$max_retries,
@@ -321,7 +324,7 @@ class Email_Queue {
 						$table_name,
 						array(
 							'status'  => 'sent',
-							'sent_at' => current_time( 'mysql' ),
+							'sent_at' => current_time( 'mysql', true ),
 						),
 						array( 'id' => $email->id )
 					);

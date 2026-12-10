@@ -141,6 +141,33 @@ final class EmailQueueProcesoTest extends TestCase {
 	}
 
 	/**
+	 * Lo encolado se guarda en **UTC**, igual que la consulta que lo recoge (enroll#187).
+	 *
+	 * Con hora local (`current_time( 'mysql' )` a secas) la fila nacía una hora en el futuro respecto
+	 * al `gmdate()` de la consulta y el aviso no salía hasta que el reloj la alcanzaba.
+	 */
+	public function test_lo_encolado_va_en_utc(): void {
+		$zona = date_default_timezone_get();
+		date_default_timezone_set( 'Europe/Madrid' );
+
+		Email_Queue::enqueue(
+			array(
+				'to'      => 'socia@example.test',
+				'subject' => 'Confirmación',
+				'body'    => '<p>Gracias</p>',
+			)
+		);
+
+		$fila = $GLOBALS['db_inserts'][0]['datos'];
+
+		$this->assertSame( gmdate( 'Y-m-d H:i:s' ), $fila['next_retry_at'], 'el pendiente se compara con gmdate' );
+		$this->assertSame( gmdate( 'Y-m-d H:i:s' ), $fila['created_at'], 'y el alta también' );
+		$this->assertNotSame( date( 'Y-m-d H:i:s' ), $fila['next_retry_at'], 'nada de hora local' );
+
+		date_default_timezone_set( $zona );
+	}
+
+	/**
 	 * Y si el `insert` falla, `enqueue()` devuelve false en vez de un id inventado.
 	 */
 	public function test_encolar_si_el_insert_falla_devuelve_false(): void {
