@@ -1,3 +1,21 @@
+## [2.18.17] — 2026-12-11
+
+### Añadido
+
+- **Servicio de rasterizado** para la plantilla editorial (enroll#199): si `poster_renderer_url` está
+  configurado (Ajustes → General, o el filtro `convoca_poster_renderer_url`), el HTML se manda al
+  contenedor `poster-render` y se recibe el PNG. Se prefiere al Chromium local porque el contenedor se
+  limita aparte y la imagen de WordPress no engorda.
+- Las fuentes y la foto viajan **dentro del HTML** como `data:` cuando se usa el servicio: en el
+  contenedor no existen las rutas `file://` del sitio. Solo se embeben ficheros del propio plugin o de
+  `uploads`.
+- `Poster_Html_Renderer::disponible()`: servicio configurado **o** binario local. La pantalla de medios
+  avisa y marca la plantilla solo cuando no hay ninguna de las dos cosas.
+
+### Pruebas
+
+- Suite en verde (1.235). La llamada al servicio se verifica con el `wp_remote_post` del arnés.
+
 ## [2.18.16] — 2026-12-11
 
 ### Añadido

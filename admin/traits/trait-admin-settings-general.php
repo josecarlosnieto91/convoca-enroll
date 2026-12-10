@@ -77,6 +77,13 @@ trait Admin_Settings_General {
 		</div>
 
 		<div class="convoca-field">
+			<label for="poster_renderer_url"><?php esc_html_e( 'Servicio de carteles (Chromium)', 'convoca-enroll' ); ?></label>
+			<input type="url" id="poster_renderer_url" name="conv[poster_renderer_url]"
+				value="<?php echo esc_attr( $s['poster_renderer_url'] ?? '' ); ?>" placeholder="http://127.0.0.1:8099">
+			<small class="convoca-small"><?php esc_html_e( 'URL del servicio que rasteriza la plantilla editorial (contenedor «poster-render»). Vacío = usar el Chromium de este servidor, si lo hay. Con los dos vacíos, esa plantilla no genera carteles y el resto sigue funcionando.', 'convoca-enroll' ); ?></small>
+		</div>
+
+		<div class="convoca-field">
 			<label for="rgpd_version"><?php esc_html_e( 'Versión RGPD', 'convoca-enroll' ); ?></label>
 			<input type="text" id="rgpd_version" name="conv[rgpd_version]"
 				value="<?php echo esc_attr( $s['rgpd_version'] ?? '1.0' ); ?>">

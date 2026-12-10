@@ -193,9 +193,10 @@ class Admin_Settings {
 				delete_option( 'rewrite_rules' );
 			}
 
-			$settings['log_retention_days'] = absint( $conv['log_retention_days'] ?? 30 );
-			$settings['webhook_url']        = esc_url_raw( $conv['webhook_url'] ?? '' );
-			$settings['webhook_secret']     = sanitize_text_field( $conv['webhook_secret'] ?? '' );
+			$settings['poster_renderer_url'] = esc_url_raw( (string) ( $conv['poster_renderer_url'] ?? '' ) );
+			$settings['log_retention_days']  = absint( $conv['log_retention_days'] ?? 30 );
+			$settings['webhook_url']         = esc_url_raw( $conv['webhook_url'] ?? '' );
+			$settings['webhook_secret']      = sanitize_text_field( $conv['webhook_secret'] ?? '' );
 
 			if ( isset( $_POST['convoca_enroll_run_maintenance'] ) ) {
 				if ( $_POST['convoca_enroll_run_maintenance'] === 'repair' ) {

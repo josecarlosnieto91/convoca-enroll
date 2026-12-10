@@ -140,7 +140,7 @@ class Admin_Medios {
 		// Sin Chromium la familia editorial no se puede rasterizar: se avisa antes de que alguien pulse
 		// y se marca la opción, en vez de dejar que falle al generar (enroll#199).
 		$render_html  = new Poster_Html_Renderer();
-		$sin_chromium = is_wp_error( $render_html->binario() );
+		$sin_chromium = ! $render_html->disponible();
 		$ultimo       = (string) get_post_meta( $actividad_id, '_convoca_poster_url', true );
 		?>
 		<div class="wrap conv-admin">

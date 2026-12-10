@@ -3572,3 +3572,25 @@ msgstr "Activity (Lugg family)"
 #: media/class-template-defaults.php:445
 msgid "Actividad (cartel editorial)"
 msgstr "Activity (editorial poster)"
+
+#: admin/traits/trait-admin-settings-general.php:80
+msgid "Servicio de carteles (Chromium)"
+msgstr "Poster service (Chromium)"
+
+#: admin/traits/trait-admin-settings-general.php:83
+msgid "URL del servicio que rasteriza la plantilla editorial (contenedor «poster-render»). Vacío = usar el Chromium de este servidor, si lo hay. Con los dos vacíos, esa plantilla no genera carteles y el resto sigue funcionando."
+msgstr "URL of the service that rasterises the editorial template («poster-render» container). Empty = use this server's Chromium, if any. With both empty, that template cannot generate posters and the rest keeps working."
+
+#: media/class-poster-html-renderer.php:254
+msgid "El servicio de carteles no responde."
+msgstr "The poster service is not responding."
+
+#. translators: %d: HTTP code
+#: media/class-poster-html-renderer.php:267
+#, php-format
+msgid "El servicio de carteles devolvió %d."
+msgstr "The poster service returned %d."
+
+#: media/class-poster-html-renderer.php:274
+msgid "No se pudo guardar el cartel."
+msgstr "The poster could not be saved."

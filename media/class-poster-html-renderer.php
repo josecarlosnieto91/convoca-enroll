@@ -47,8 +47,10 @@ class Poster_Html_Renderer {
 		$formato = array_key_exists( $formato, self::FORMATOS ) ? $formato : 'feed';
 		list( $ancho, $alto, $clase, $escala ) = self::FORMATOS[ $formato ];
 
-		$bin = $this->binario();
-		if ( is_wp_error( $bin ) ) {
+		$servicio = $this->servicio();
+		$bin      = '' !== $servicio ? '' : $this->binario();
+
+		if ( '' === $servicio && is_wp_error( $bin ) ) {
 			return $bin;
 		}
 
@@ -68,6 +70,10 @@ class Poster_Html_Renderer {
 		);
 
 		$html = strtr( $plantilla, $marcadores );
+
+		if ( '' !== $servicio ) {
+			return $this->por_servicio( $servicio, $html, $ancho, $alto, $escala, $destino );
+		}
 
 		$tmp = wp_tempnam( 'cartel' );
 		if ( ! $tmp ) {
@@ -128,6 +134,144 @@ class Poster_Html_Renderer {
 				'poster_render',
 				__( 'El cartel no se pudo rasterizar. Revisa que Chromium funcione en el servidor.', 'convoca-enroll' )
 			);
+		}
+
+		return $destino;
+	}
+
+	/**
+	 * Sustituye `file://` por `data:` en fuentes e imágenes del HTML.
+	 *
+	 * @param string $html HTML de la plantilla.
+	 * @return string
+	 */
+	private function embeber_recursos( string $html ): string {
+		$permitidos = array(
+			trailingslashit( CONVOCA_ENROLL_DIR ),
+			trailingslashit( (string) wp_get_upload_dir()['basedir'] ),
+		);
+
+		$tipos = array(
+			'woff2' => 'font/woff2',
+			'png'   => 'image/png',
+			'jpg'   => 'image/jpeg',
+			'jpeg'  => 'image/jpeg',
+			'webp'  => 'image/webp',
+		);
+
+		return (string) preg_replace_callback(
+			'#file://([^\s\)"\']+)#',
+			static function ( array $m ) use ( $permitidos, $tipos ): string {
+				$ruta = rawurldecode( $m[1] );
+
+				$dentro = false;
+				foreach ( $permitidos as $base ) {
+					if ( str_starts_with( $ruta, $base ) ) {
+						$dentro = true;
+						break;
+					}
+				}
+
+				$ext = strtolower( (string) pathinfo( $ruta, PATHINFO_EXTENSION ) );
+				if ( ! $dentro || ! isset( $tipos[ $ext ] ) || ! is_readable( $ruta ) ) {
+					return $m[0];
+				}
+
+				$datos = (string) file_get_contents( $ruta ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- recurso local propio.
+				if ( '' === $datos ) {
+					return $m[0];
+				}
+
+				return 'data:' . $tipos[ $ext ] . ';base64,' . base64_encode( $datos ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- data URI para el rasterizador.
+			},
+			$html
+		);
+	}
+
+	/**
+	 * ¿Hay con qué rasterizar? Servicio configurado o Chromium local.
+	 *
+	 * @return bool
+	 */
+	public function disponible(): bool {
+		if ( '' !== $this->servicio() ) {
+			return true;
+		}
+
+		return ! is_wp_error( $this->binario() );
+	}
+
+	/**
+	 * URL del servicio de rasterizado (`poster-render`), si está configurado.
+	 *
+	 * Se prefiere al binario local: el contenedor se limita aparte y la imagen de WordPress no
+	 * engorda. Vacío = se usa el Chromium de este servidor.
+	 *
+	 * @return string
+	 */
+	private function servicio(): string {
+		$ajustes = (array) get_option( 'convoca_enroll_settings', array() );
+		$url     = (string) ( $ajustes['poster_renderer_url'] ?? get_option( 'convoca_poster_renderer_url', '' ) );
+		$url     = (string) apply_filters( 'convoca_poster_renderer_url', $url );
+
+		return '' !== $url ? untrailingslashit( $url ) : '';
+	}
+
+	/**
+	 * Pide el PNG al servicio.
+	 *
+	 * @param string $servicio URL base.
+	 * @param string $html     HTML de la plantilla.
+	 * @param int    $ancho    Ancho.
+	 * @param int    $alto     Alto.
+	 * @param int    $escala   Factor de escala.
+	 * @param string $destino  Ruta de salida.
+	 * @return string|\WP_Error
+	 */
+	private function por_servicio( string $servicio, string $html, int $ancho, int $alto, int $escala, string $destino ) {
+		// En el contenedor no existen las rutas `file://` del sitio: fuentes y foto viajan dentro del
+		// propio HTML como `data:`.
+		$html = $this->embeber_recursos( $html );
+		$respuesta = wp_remote_post(
+			$servicio . '/render',
+			array(
+				'timeout' => 40,
+				'headers' => array( 'Content-Type' => 'application/json' ),
+				'body'    => (string) wp_json_encode(
+					array(
+						'html'   => $html,
+						'width'  => $ancho,
+						'height' => $alto,
+						'scale'  => $escala,
+					)
+				),
+			)
+		);
+
+		if ( is_wp_error( $respuesta ) ) {
+			Media_Logger::log( 'poster', 0, 'render_servicio', 'error', array( 'error' => $respuesta->get_error_message() ) );
+
+			return new \WP_Error( 'poster_renderer_missing', __( 'El servicio de carteles no responde.', 'convoca-enroll' ) );
+		}
+
+		$codigo = (int) wp_remote_retrieve_response_code( $respuesta );
+		$cuerpo = (string) wp_remote_retrieve_body( $respuesta );
+
+		if ( 200 !== $codigo || strlen( $cuerpo ) < 1000 || "\x89PNG" !== substr( $cuerpo, 0, 4 ) ) {
+			Media_Logger::log( 'poster', 0, 'render_servicio', 'error', array( 'codigo' => $codigo ) );
+
+			return new \WP_Error(
+				'poster_render',
+				sprintf(
+					/* translators: %d: HTTP code */
+					__( 'El servicio de carteles devolvió %d.', 'convoca-enroll' ),
+					$codigo
+				)
+			);
+		}
+
+		if ( ! wp_mkdir_p( dirname( $destino ) ) || false === file_put_contents( $destino, $cuerpo ) ) {
+			return new \WP_Error( 'poster_write', __( 'No se pudo guardar el cartel.', 'convoca-enroll' ) );
 		}
 
 		return $destino;
