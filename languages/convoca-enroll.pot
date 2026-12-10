@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-10T20:32:15+00:00\n"
-"Project-Id-Version: Convoca Enroll 2.18.18\n"
+"POT-Creation-Date: 2026-12-10T21:00:43+00:00\n"
+"Project-Id-Version: Convoca Enroll 2.18.20\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/convoca-enroll\n"
 "X-Domain: convoca-enroll\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -170,7 +170,7 @@ msgid "%1$d libres · %2$d ocupadas. Se calcula solo: cambia las plazas totales.
 msgstr ""
 
 #: admin/class-admin-actividades.php:337
-#: admin/traits/trait-admin-settings-general.php:146
+#: admin/traits/trait-admin-settings-general.php:152
 msgid "DNI en la inscripción"
 msgstr ""
 
@@ -179,17 +179,17 @@ msgid "Usar el ajuste general"
 msgstr ""
 
 #: admin/class-admin-actividades.php:343
-#: admin/traits/trait-admin-settings-general.php:150
+#: admin/traits/trait-admin-settings-general.php:156
 msgid "Obligatorio"
 msgstr ""
 
 #: admin/class-admin-actividades.php:344
-#: admin/traits/trait-admin-settings-general.php:150
+#: admin/traits/trait-admin-settings-general.php:156
 msgid "Opcional"
 msgstr ""
 
 #: admin/class-admin-actividades.php:345
-#: admin/traits/trait-admin-settings-general.php:150
+#: admin/traits/trait-admin-settings-general.php:156
 msgid "No pedirlo"
 msgstr ""
 
@@ -321,8 +321,8 @@ msgstr ""
 #: includes/plantillas-defecto.php:178
 #: includes/plantillas-defecto.php:208
 #: includes/plantillas-defecto.php:235
-#: media/class-poster-engine.php:538
-#: media/class-poster-engine.php:685
+#: media/class-poster-engine.php:539
+#: media/class-poster-engine.php:686
 msgid "Actividad"
 msgstr ""
 
@@ -592,7 +592,7 @@ msgstr ""
 #: includes/plantillas-defecto.php:182
 #: includes/plantillas-defecto.php:212
 #: media/class-blog-post-manager.php:223
-#: media/class-poster-engine.php:400
+#: media/class-poster-engine.php:401
 msgid "Fecha"
 msgstr ""
 
@@ -767,77 +767,81 @@ msgid "Elige una actividad para ver sus medios."
 msgstr ""
 
 #. translators: %s: activity title
-#: admin/class-admin-medios.php:147
+#: admin/class-admin-medios.php:148
 #, php-format
 msgid "Medios · %s"
 msgstr ""
 
-#: admin/class-admin-medios.php:151
+#: admin/class-admin-medios.php:152
 msgid "Volver a la actividad"
 msgstr ""
 
-#: admin/class-admin-medios.php:157
+#: admin/class-admin-medios.php:158
 msgid "Este servidor no tiene Imagick con las fuentes del cartel: no se pueden generar carteles aquí."
 msgstr ""
 
-#: admin/class-admin-medios.php:164
+#: admin/class-admin-medios.php:165
 msgid "Cartel"
 msgstr ""
 
-#: admin/class-admin-medios.php:167
+#: admin/class-admin-medios.php:168
 msgid "Plantilla"
 msgstr ""
 
-#: admin/class-admin-medios.php:175
+#: admin/class-admin-medios.php:176
 msgid "sin Imagick en este servidor"
 msgstr ""
 
-#: admin/class-admin-medios.php:182
+#: admin/class-admin-medios.php:183
 msgid "Formato"
 msgstr ""
 
-#: admin/class-admin-medios.php:196
-msgid "Color de la segunda línea"
+#: admin/class-admin-medios.php:197
+msgid "Color principal (segunda línea)"
 msgstr ""
 
-#: admin/class-admin-medios.php:202
+#: admin/class-admin-medios.php:201
+msgid "Color secundario (filete, hora y píldora)"
+msgstr ""
+
+#: admin/class-admin-medios.php:207
 msgid "Generar cartel"
 msgstr ""
 
-#: admin/class-admin-medios.php:211
+#: admin/class-admin-medios.php:216
 msgid "Cartel de la actividad"
 msgstr ""
 
-#: admin/class-admin-medios.php:212
+#: admin/class-admin-medios.php:217
 msgid "Descargar"
 msgstr ""
 
-#: admin/class-admin-medios.php:218
+#: admin/class-admin-medios.php:223
 msgid "Entrada de anuncio"
 msgstr ""
 
-#: admin/class-admin-medios.php:220
+#: admin/class-admin-medios.php:225
 msgid "Crea una entrada del sitio a partir de esta actividad. Si marcas la casilla, la ficha de la actividad redirige a la entrada y queda una sola URL pública."
 msgstr ""
 
-#: admin/class-admin-medios.php:225
+#: admin/class-admin-medios.php:230
 msgid "Enlazar la ficha con la entrada creada"
 msgstr ""
 
-#: admin/class-admin-medios.php:230
+#: admin/class-admin-medios.php:235
 msgid "Crear entrada a partir de la actividad"
 msgstr ""
 
-#: admin/class-admin-medios.php:236
-#: admin/class-admin-medios.php:243
+#: admin/class-admin-medios.php:241
+#: admin/class-admin-medios.php:248
 msgid "QR de check-in"
 msgstr ""
 
-#: admin/class-admin-medios.php:244
+#: admin/class-admin-medios.php:249
 msgid "Descargar QR"
 msgstr ""
 
-#: admin/class-admin-medios.php:246
+#: admin/class-admin-medios.php:251
 msgid "No se pudo generar el QR."
 msgstr ""
 
@@ -1631,198 +1635,206 @@ msgid "Color del cartel"
 msgstr ""
 
 #: admin/traits/trait-admin-settings-general.php:82
-msgid "Color de la segunda línea del titular. La primera va en blanco y el resto del cartel usa la paleta fija (navy, crema y amarillo)."
+msgid "Color principal: la segunda línea del titular. La primera va siempre en blanco."
 msgstr ""
 
 #: admin/traits/trait-admin-settings-general.php:86
+msgid "Color secundario del cartel"
+msgstr ""
+
+#: admin/traits/trait-admin-settings-general.php:88
+msgid "Filete, hora y píldora. El texto de la píldora se pone en navy o blanco según el contraste."
+msgstr ""
+
+#: admin/traits/trait-admin-settings-general.php:92
 msgid "Localidad de la entidad (banda del cartel)"
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:91
+#: admin/traits/trait-admin-settings-general.php:97
 msgid "Contacto del cartel · teléfono"
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:96
+#: admin/traits/trait-admin-settings-general.php:102
 msgid "Contacto del cartel · web"
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:101
+#: admin/traits/trait-admin-settings-general.php:107
 msgid "Contacto del cartel · dirección"
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:106
+#: admin/traits/trait-admin-settings-general.php:112
 msgid "Nota al pie del cartel"
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:107
-#: media/class-poster-engine.php:373
+#: admin/traits/trait-admin-settings-general.php:113
+#: media/class-poster-engine.php:374
 msgid "Inscripción en la web"
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:108
+#: admin/traits/trait-admin-settings-general.php:114
 msgid "Una línea. Vacío = «Inscripción en la web»."
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:112
+#: admin/traits/trait-admin-settings-general.php:118
 msgid "Servicio de carteles (Chromium)"
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:115
+#: admin/traits/trait-admin-settings-general.php:121
 msgid "URL del servicio que rasteriza la plantilla editorial (contenedor «poster-render»). Vacío = usar el Chromium de este servidor, si lo hay. Con los dos vacíos, esa plantilla no genera carteles y el resto sigue funcionando."
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:119
+#: admin/traits/trait-admin-settings-general.php:125
 msgid "Versión RGPD"
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:127
+#: admin/traits/trait-admin-settings-general.php:133
 msgid "Cada persona adulta solo puede hacer una reserva de taller"
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:134
+#: admin/traits/trait-admin-settings-general.php:140
 msgid "Permitir que un adulto inscriba a menores o personas a su cargo"
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:141
+#: admin/traits/trait-admin-settings-general.php:147
 msgid "Evitar que se inscriba el mismo DNI más de una vez en la misma actividad"
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:156
+#: admin/traits/trait-admin-settings-general.php:162
 msgid "Cada actividad puede cambiarlo. Si se pide, al rellenarlo se sigue comprobando que no esté repetido."
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:160
+#: admin/traits/trait-admin-settings-general.php:166
 msgid "Plazas por defecto"
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:163
+#: admin/traits/trait-admin-settings-general.php:169
 msgid "Plazas que se asignarán por defecto al crear una nueva actividad."
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:167
+#: admin/traits/trait-admin-settings-general.php:173
 msgid "Ventana de cancelación (horas)"
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:170
+#: admin/traits/trait-admin-settings-general.php:176
 msgid "Horas mínimas antes del inicio para que un participante pueda cancelar por autoservicio. A menos horas solo podrá cancelar la organización."
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:174
+#: admin/traits/trait-admin-settings-general.php:180
 msgid "Check-in: horas antes del inicio"
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:177
+#: admin/traits/trait-admin-settings-general.php:183
 msgid "Cuánto antes del inicio se puede marcar la asistencia. Fuera de la ventana, el escáner y el enlace responden que todavía no es la hora."
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:181
+#: admin/traits/trait-admin-settings-general.php:187
 msgid "Check-in: horas después del fin"
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:184
+#: admin/traits/trait-admin-settings-general.php:190
 msgid "Margen después de terminar para quien llega tarde o para cerrar el listado. Pasado ese margen, el check-in queda cerrado."
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:188
+#: admin/traits/trait-admin-settings-general.php:194
 msgid "URL Panel de Reservas"
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:191
+#: admin/traits/trait-admin-settings-general.php:197
 msgid "Enlace a la página donde está incrustado el shortcode [convoca_panel_reservas]."
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:194
+#: admin/traits/trait-admin-settings-general.php:200
 msgid "Webhooks"
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:198
+#: admin/traits/trait-admin-settings-general.php:204
 msgid "URL del Webhook"
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:201
+#: admin/traits/trait-admin-settings-general.php:207
 msgid "URL a la que se enviarán peticiones POST (make.com, zapier, etc.) al cambiar el estado de las inscripciones."
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:205
+#: admin/traits/trait-admin-settings-general.php:211
 msgid "Secreto del Webhook"
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:208
+#: admin/traits/trait-admin-settings-general.php:214
 msgid "Firma opcional que se enviará en la cabecera X-Convoca-Signature con el hash SHA-256 del payload crudo."
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:217
+#: admin/traits/trait-admin-settings-general.php:223
 msgid "Google Sheets"
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:220
+#: admin/traits/trait-admin-settings-general.php:226
 msgid "Activar sincronización"
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:222
+#: admin/traits/trait-admin-settings-general.php:228
 msgid "Desactivado"
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:223
+#: admin/traits/trait-admin-settings-general.php:229
 msgid "Activado"
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:228
+#: admin/traits/trait-admin-settings-general.php:234
 msgid "API Key de Google Sheets"
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:236
+#: admin/traits/trait-admin-settings-general.php:242
 msgid "Definida vía constante en wp-config.php."
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:238
+#: admin/traits/trait-admin-settings-general.php:244
 msgid "Los datos personales se enviarán a Google. Asegúrate de cumplir la RGPD."
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:239
+#: admin/traits/trait-admin-settings-general.php:245
 msgid "Recomendación: define CONV_ENROLL_GOOGLE_SHEETS_API_KEY en tu wp-config.php."
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:243
+#: admin/traits/trait-admin-settings-general.php:249
 msgid "Mantenimiento y Logs"
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:246
+#: admin/traits/trait-admin-settings-general.php:252
 msgid "Retención de logs (días)"
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:249
+#: admin/traits/trait-admin-settings-general.php:255
 msgid "Días que se conservarán los logs antes de ser eliminados automáticamente."
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:253
+#: admin/traits/trait-admin-settings-general.php:259
 msgid "Integridad de datos"
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:255
+#: admin/traits/trait-admin-settings-general.php:261
 msgid "Validar integridad"
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:257
+#: admin/traits/trait-admin-settings-general.php:263
 msgid "Esto borrará inscripciones huérfanas y recontará plazas. ¿Continuar?"
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:258
+#: admin/traits/trait-admin-settings-general.php:264
 msgid "Reparar integridad"
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:267
+#: admin/traits/trait-admin-settings-general.php:273
 msgid "Resultados de validación:"
 msgstr ""
 
 #. translators: %s: number of orphan records
-#: admin/traits/trait-admin-settings-general.php:269
+#: admin/traits/trait-admin-settings-general.php:275
 #, php-format
 msgid "Huérfanos: %s"
 msgstr ""
 
 #. translators: %s: number of capacity mismatches
-#: admin/traits/trait-admin-settings-general.php:270
+#: admin/traits/trait-admin-settings-general.php:276
 #, php-format
 msgid "Descuadres de plazas: %s"
 msgstr ""
@@ -2482,7 +2494,7 @@ msgstr ""
 #: includes/plantillas-defecto.php:186
 #: includes/plantillas-defecto.php:216
 #: includes/plantillas-defecto.php:239
-#: media/class-poster-engine.php:401
+#: media/class-poster-engine.php:402
 msgid "Hora"
 msgstr ""
 
@@ -2735,7 +2747,7 @@ msgid "Fin"
 msgstr ""
 
 #: media/class-blog-post-manager.php:232
-#: media/class-poster-engine.php:404
+#: media/class-poster-engine.php:405
 msgid "Plazas"
 msgstr ""
 
@@ -2791,15 +2803,15 @@ msgstr ""
 msgid "Especial"
 msgstr ""
 
-#: media/class-media-rest-api.php:177
+#: media/class-media-rest-api.php:178
 msgid "Template not found"
 msgstr ""
 
-#: media/class-poster-editorial-renderer.php:93
+#: media/class-poster-editorial-renderer.php:91
 msgid "El servidor no tiene Imagick con las fuentes del cartel."
 msgstr ""
 
-#: media/class-poster-editorial-renderer.php:113
+#: media/class-poster-editorial-renderer.php:114
 msgid "No se pudo preparar la carpeta del cartel."
 msgstr ""
 
@@ -2812,70 +2824,70 @@ msgid "Actividad no encontrada o tipo incorrecto."
 msgstr ""
 
 #. translators: %s: price
-#: media/class-poster-engine.php:351
+#: media/class-poster-engine.php:352
 #, php-format
 msgid "Aportación %s €"
 msgstr ""
 
 #. translators: %s: price
-#: media/class-poster-engine.php:352
+#: media/class-poster-engine.php:353
 msgid "Actividad gratuita"
 msgstr ""
 
 #. translators: %d: places
-#: media/class-poster-engine.php:356
-#: media/class-poster-engine.php:407
+#: media/class-poster-engine.php:357
+#: media/class-poster-engine.php:408
 #, php-format
 msgid "%d plaza"
 msgid_plural "%d plazas"
 msgstr[0] ""
 msgstr[1] ""
 
-#: media/class-poster-engine.php:400
 #: media/class-poster-engine.php:401
 #: media/class-poster-engine.php:402
-#: media/class-poster-engine.php:408
-#: media/class-poster-engine.php:410
+#: media/class-poster-engine.php:403
+#: media/class-poster-engine.php:409
+#: media/class-poster-engine.php:411
 msgid "Por confirmar"
 msgstr ""
 
-#: media/class-poster-engine.php:402
+#: media/class-poster-engine.php:403
 msgid "Lugar"
 msgstr ""
 
-#: media/class-poster-engine.php:410
+#: media/class-poster-engine.php:411
 msgid "Precio"
 msgstr ""
 
-#: media/class-poster-engine.php:413
+#: media/class-poster-engine.php:414
 msgid "Organiza"
 msgstr ""
 
-#: media/class-poster-engine.php:416
+#: media/class-poster-engine.php:417
 #: templates/form-inscripcion.php:268
 msgid "Edad"
 msgstr ""
 
-#: media/class-poster-engine.php:475
-#: media/class-poster-engine.php:716
+#: media/class-poster-engine.php:476
+#: media/class-poster-engine.php:717
 msgid "Gratuito"
 msgstr ""
 
-#: media/class-poster-engine.php:674
+#: media/class-poster-engine.php:675
 msgid "Imagen de la actividad"
 msgstr ""
 
-#: media/class-poster-engine.php:715
+#: media/class-poster-engine.php:716
 msgid "Apúntate"
 msgstr ""
 
 #. translators: %s: error message
-#: media/class-poster-engine.php:735
+#: media/class-poster-engine.php:736
 #, php-format
 msgid "Error generando el cartel: %s"
 msgstr ""
 
-#: media/class-poster-engine.php:738
+#: media/class-poster-engine.php:739
 msgid "No se pudo guardar el cartel generado."
 msgstr ""
 

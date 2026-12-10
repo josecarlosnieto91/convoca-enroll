@@ -1,3 +1,19 @@
+## [2.18.20] — 2026-12-11
+
+### Cambiado
+
+- **Solo 4:5**: story fuera de la pantalla y del motor; el cartel que se usa es el de feed.
+- **Ritmo vertical más prieto**: el filete queda pegado al titular (12 px) y fecha, sublínea, píldora y
+  nota van más juntas. El hueco grande entre el título y la línea era lo que rompía la composición.
+- **Dos colores elegibles** en Ajustes → General y en la pantalla de medios:
+  - **Principal**: la segunda línea del titular (antes solo celeste).
+  - **Secundario**: filete, hora y píldora (antes fijo en amarillo). El texto de la píldora se pone navy
+    o blanco según el contraste real del color elegido.
+
+### Pruebas
+
+- `CartelEditorialTest`: un formato (4:5), color secundario elegible y texto de la píldora por contraste.
+
 ## [2.18.19] — 2026-12-11
 
 ### Corregido

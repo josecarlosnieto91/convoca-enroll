@@ -3658,3 +3658,23 @@ msgstr "Contribution %s €"
 #: media/class-poster-engine.php:352
 msgid "Actividad gratuita"
 msgstr "Free activity"
+
+#: admin/class-admin-medios.php:197
+msgid "Color principal (segunda línea)"
+msgstr "Primary colour (second line)"
+
+#: admin/class-admin-medios.php:201
+msgid "Color secundario (filete, hora y píldora)"
+msgstr "Secondary colour (rule, time and pill)"
+
+#: admin/traits/trait-admin-settings-general.php:82
+msgid "Color principal: la segunda línea del titular. La primera va siempre en blanco."
+msgstr "Primary colour: the title's second line. The first is always white."
+
+#: admin/traits/trait-admin-settings-general.php:86
+msgid "Color secundario del cartel"
+msgstr "Poster secondary colour"
+
+#: admin/traits/trait-admin-settings-general.php:88
+msgid "Filete, hora y píldora. El texto de la píldora se pone en navy o blanco según el contraste."
+msgstr "Rule, time and pill. The pill text switches to navy or white depending on contrast."

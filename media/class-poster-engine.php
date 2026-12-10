@@ -323,6 +323,7 @@ class Poster_Engine {
 			'logo_path'  => $logo_path && file_exists( $logo_path ) ? $logo_path : '',
 			'palette'    => Poster_Palette::para( $template_slug, $style['color'] ),
 			'color'      => (string) ( $overrides['color'] ?? '' ),
+			'color_sec'  => (string) ( $overrides['color_secundario'] ?? '' ),
 			'formato'    => $format,
 			'pildora'    => self::pildora( $id, $format ),
 			'nota'       => self::nota( $id ),

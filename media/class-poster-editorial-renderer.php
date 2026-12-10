@@ -44,9 +44,7 @@ class Poster_Editorial_Renderer {
 	 * el texto salga nítido.
 	 */
 	public const FORMATOS = array(
-		'feed'  => array( 'w' => 1080, 'h' => 1350, 'k' => 1.0, 'titulo' => 536 ),
-		'story' => array( 'w' => 1080, 'h' => 1920, 'k' => 1.0, 'titulo' => 860 ),
-		'a4'    => array( 'w' => 2480, 'h' => 3508, 'k' => 2.0, 'titulo' => 1520 ),
+		'feed' => array( 'w' => 1080, 'h' => 1350, 'k' => 1.0, 'titulo' => 546 ),
 	);
 
 	/**
@@ -315,28 +313,28 @@ class Poster_Editorial_Renderer {
 		}
 
 		// Filete.
-		$fy = $y + $paso * ( '' !== $l2 ? 2 : 1 ) + (int) round( 26 * $k );
+		$fy = $y + $paso * ( '' !== $l2 ? 2 : 1 ) + (int) round( 12 * $k );
 		$lapiz = new \ImagickDraw();
-		$lapiz->setFillColor( new \ImagickPixel( self::AMARILLO ) );
+		$lapiz->setFillColor( new \ImagickPixel( self::secundario_para( $d ) ) );
 		$lapiz->rectangle( $x, $fy, $x + (int) round( 86 * $k ), $fy + (int) round( 9 * $k ) );
 		$img->drawImage( $lapiz );
 
 		// Fecha y hora, dos tiradas para pintar la hora en amarillo.
-		$fy += (int) round( 48 * $k );
+		$fy += (int) round( 33 * $k );
 		$tam_fecha = (int) round( 40 * $k );
 		$fecha     = mb_strtoupper( (string) ( $d['date'] ?? '' ) ) . ' · ';
 		$hora      = mb_strtoupper( str_replace( array( ' – ', ' - ' ), ' a ', (string) ( $d['time'] ?? '' ) ) ) . ' H';
 
 		$ancho_fecha = $this->ancho( $fecha, 'barlow-700', $tam_fecha, 1 );
 		$this->linea( $img, $fecha, $x, $fy, 'barlow-700', $tam_fecha, self::BLANCO, $k, 1 );
-		$this->linea( $img, $hora, $x + (int) round( $ancho_fecha ), $fy, 'barlow-700', $tam_fecha, self::AMARILLO, $k, 1 );
+		$this->linea( $img, $hora, $x + (int) round( $ancho_fecha ), $fy, 'barlow-700', $tam_fecha, self::secundario_para( $d ), $k, 1 );
 
 		// Sublínea en versalitas espaciadas.
-		$fy += (int) round( 62 * $k );
+		$fy += (int) round( 46 * $k );
 		$this->linea( $img, mb_strtoupper( (string) ( $d['location'] ?? '' ) ), $x, $fy, 'barlow-600', (int) round( 27 * $k ), '#ffffff', $k * 0.86, (int) round( 5 * $k ) );
 
 		// Píldora amarilla con aportación y plazas.
-		$fy += (int) round( 60 * $k );
+		$fy += (int) round( 42 * $k );
 		$texto_pildora = (string) ( $d['pildora'] ?? '' );
 		$tam_pildora   = (int) round( 31 * $k );
 		$ancho_texto   = $this->ancho( $texto_pildora, 'barlow-700', $tam_pildora, 0 );
@@ -344,7 +342,7 @@ class Poster_Editorial_Renderer {
 		$alto_pildora  = (int) round( 58 * $k );
 
 		$pildora = new \ImagickDraw();
-		$pildora->setFillColor( new \ImagickPixel( self::AMARILLO ) );
+		$pildora->setFillColor( new \ImagickPixel( self::secundario_para( $d ) ) );
 		$pildora->roundRectangle(
 			$x,
 			$fy,
@@ -357,10 +355,10 @@ class Poster_Editorial_Renderer {
 
 		$metricas_pildora = $this->metricas( $texto_pildora, 'barlow-700', $tam_pildora, 0 );
 		$base_pildora     = $fy + (int) round( $alto_pildora / 2 + ( $metricas_pildora['ascender'] + $metricas_pildora['descender'] ) / 2 );
-		$this->linea( $img, $texto_pildora, $x + $pad_x, $base_pildora, 'barlow-700', $tam_pildora, self::NAVY, $k, 0 );
+		$this->linea( $img, $texto_pildora, $x + $pad_x, $base_pildora, 'barlow-700', $tam_pildora, self::texto_sobre( self::secundario_para( $d ) ), $k, 0 );
 
 		// Nota.
-		$fy += (int) round( 92 * $k );
+		$fy += (int) round( 66 * $k );
 		$nota = (string) ( $d['nota'] ?? '' );
 		if ( '' !== $nota ) {
 			$this->linea( $img, $nota, $x, $fy, 'inter-400', (int) round( 23 * $k ), '#ffffff', $k, 0 );
@@ -521,6 +519,55 @@ class Poster_Editorial_Renderer {
 	 * @param string $color Hex pedido o vacío.
 	 * @return string
 	 */
+	/**
+	 * Color secundario de este cartel: el pedido o el de Ajustes.
+	 *
+	 * @param array<string, mixed> $d Datos del cartel.
+	 * @return string
+	 */
+	public static function secundario_para( array $d ): string {
+		$elegido = sanitize_hex_color( (string) ( $d['color_sec'] ?? '' ) );
+
+		return $elegido ? $elegido : self::secundario();
+	}
+
+	public static function secundario(): string {
+		$ajustes = (array) get_option( 'convoca_enroll_settings', array() );
+		$color   = (string) ( $ajustes['poster_color_secundario'] ?? '' );
+		$color   = (string) apply_filters( 'convoca_poster_color_secundario', $color );
+		$color   = sanitize_hex_color( $color );
+
+		return $color ? $color : self::AMARILLO;
+	}
+
+	/**
+	 * Color de texto legible sobre un fondo dado (navy o blanco).
+	 *
+	 * @param string $fondo Hex del fondo.
+	 * @return string
+	 */
+	public static function texto_sobre( string $fondo ): string {
+		$hex = ltrim( $fondo, '#' );
+		if ( 3 === strlen( $hex ) ) {
+			$hex = $hex[0] . $hex[0] . $hex[1] . $hex[1] . $hex[2] . $hex[2];
+		}
+		if ( 6 !== strlen( $hex ) ) {
+			return self::NAVY;
+		}
+
+		$canales = array();
+		for ( $i = 0; $i < 3; $i++ ) {
+			$c = hexdec( substr( $hex, $i * 2, 2 ) ) / 255;
+			$canales[] = $c <= 0.03928 ? $c / 12.92 : pow( ( $c + 0.055 ) / 1.055, 2.4 );
+		}
+		$luminancia = 0.2126 * $canales[0] + 0.7152 * $canales[1] + 0.0722 * $canales[2];
+
+		$sobre_negro  = ( $luminancia + 0.05 ) / 0.05;
+		$sobre_blanco = 1.05 / ( $luminancia + 0.05 );
+
+		return $sobre_negro >= $sobre_blanco ? self::NAVY : self::BLANCO;
+	}
+
 	public static function color( string $color = '' ): string {
 		if ( '' === $color ) {
 			$ajustes = (array) get_option( 'convoca_enroll_settings', array() );

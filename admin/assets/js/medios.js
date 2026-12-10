@@ -43,6 +43,7 @@
 		const plantilla = ( document.getElementById( 'conv-medios-plantilla' ) || {} ).value || '';
 		const formato = ( document.getElementById( 'conv-medios-formato' ) || {} ).value || 'portrait';
 		const color = ( document.getElementById( 'conv-medios-color' ) || {} ).value || '';
+		const colorSec = ( document.getElementById( 'conv-medios-color-sec' ) || {} ).value || '';
 
 		if ( spinner ) {
 			spinner.classList.add( 'is-active' );
@@ -58,6 +59,7 @@
 					template: plantilla,
 					format: formato,
 					color: color,
+					color_secundario: colorSec,
 					force: true,
 				},
 			} );

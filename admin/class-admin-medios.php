@@ -37,7 +37,7 @@ class Admin_Medios {
 	 * @return array<int, string>
 	 */
 	public static function formatos(): array {
-		return array( 'portrait', 'story', 'a4' );
+		return array( 'portrait' );
 	}
 
 	/**
@@ -139,9 +139,10 @@ class Admin_Medios {
 
 		// Sin Imagick ni las fuentes del cartel no se puede dibujar: se avisa antes de que alguien pulse
 		// y se marca la opción, en vez de dejar que falle al generar (enroll#199).
-		$sin_chromium = ! Poster_Editorial_Renderer::disponible();
-		$color_cartel = Poster_Editorial_Renderer::color();
-		$ultimo       = (string) get_post_meta( $actividad_id, '_convoca_poster_url', true );
+		$sin_chromium     = ! Poster_Editorial_Renderer::disponible();
+		$color_cartel     = Poster_Editorial_Renderer::color();
+		$color_secundario = Poster_Editorial_Renderer::secundario();
+		$ultimo           = (string) get_post_meta( $actividad_id, '_convoca_poster_url', true );
 		?>
 		<div class="wrap conv-admin">
 			<h1><?php echo esc_html( sprintf( /* translators: %s: activity title */ __( 'Medios · %s', 'convoca-enroll' ), get_the_title( $actividad ) ) ); ?></h1>
@@ -193,8 +194,12 @@ class Admin_Medios {
 					</p>
 
 					<p>
-						<label for="conv-medios-color"><?php esc_html_e( 'Color de la segunda línea', 'convoca-enroll' ); ?></label><br>
+						<label for="conv-medios-color"><?php esc_html_e( 'Color principal (segunda línea)', 'convoca-enroll' ); ?></label><br>
 						<input type="color" id="conv-medios-color" value="<?php echo esc_attr( $color_cartel ); ?>">
+					</p>
+					<p>
+						<label for="conv-medios-color-sec"><?php esc_html_e( 'Color secundario (filete, hora y píldora)', 'convoca-enroll' ); ?></label><br>
+						<input type="color" id="conv-medios-color-sec" value="<?php echo esc_attr( $color_secundario ); ?>">
 					</p>
 
 					<p>

@@ -66,6 +66,16 @@ final class CartelEditorialTest extends TestCase {
 	}
 
 	/**
+	 * El color secundario se elige, y el texto de la píldora se pone legible sobre él.
+	 */
+	public function test_el_color_secundario_y_su_texto(): void {
+		$this->assertSame( '#ffab00', Poster_Editorial_Renderer::secundario() );
+		$this->assertSame( '#ff500a', Poster_Editorial_Renderer::secundario_para( array( 'color_sec' => '#ff500a' ) ) );
+		$this->assertSame( Poster_Editorial_Renderer::NAVY, Poster_Editorial_Renderer::texto_sobre( '#ffab00' ), 'navy sobre amarillo' );
+		$this->assertSame( Poster_Editorial_Renderer::BLANCO, Poster_Editorial_Renderer::texto_sobre( '#320028' ), 'blanco sobre uva' );
+	}
+
+	/**
 	 * El color de la segunda línea se elige; sin elección, el celeste de la familia.
 	 */
 	public function test_el_color_se_elige(): void {
@@ -92,10 +102,9 @@ final class CartelEditorialTest extends TestCase {
 			$this->markTestSkipped( 'sin Imagick en este entorno' );
 		}
 
+		// Solo 4:5: es el formato que se usa (decisión de producto, no falta de soporte).
 		$esperados = array(
-			'feed'  => array( 1080, 1350 ),
-			'story' => array( 1080, 1920 ),
-			'a4'    => array( 2480, 3508 ),
+			'feed' => array( 1080, 1350 ),
 		);
 
 		foreach ( $esperados as $formato => $medidas ) {

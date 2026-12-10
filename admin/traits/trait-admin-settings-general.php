@@ -78,8 +78,14 @@ trait Admin_Settings_General {
 
 		<div class="convoca-field">
 			<label for="poster_color"><?php esc_html_e( 'Color del cartel', 'convoca-enroll' ); ?></label>
-			<input type="color" id="poster_color" name="conv[poster_color]" value="<?php echo esc_attr( $s['poster_color'] ?? '#8fc4ee' ); ?>">
-			<small class="convoca-small"><?php esc_html_e( 'Color de la segunda línea del titular. La primera va en blanco y el resto del cartel usa la paleta fija (navy, crema y amarillo).', 'convoca-enroll' ); ?></small>
+			<input type="color" id="poster_color" name="conv[poster_color]" value="<?php echo esc_attr( $s['poster_color'] ?? \Convoca\Enroll\Media\Poster_Editorial_Renderer::CELESTE ); ?>">
+			<small class="convoca-small"><?php esc_html_e( 'Color principal: la segunda línea del titular. La primera va siempre en blanco.', 'convoca-enroll' ); ?></small>
+		</div>
+
+		<div class="convoca-field">
+			<label for="poster_color_secundario"><?php esc_html_e( 'Color secundario del cartel', 'convoca-enroll' ); ?></label>
+			<input type="color" id="poster_color_secundario" name="conv[poster_color_secundario]" value="<?php echo esc_attr( $s['poster_color_secundario'] ?? \Convoca\Enroll\Media\Poster_Editorial_Renderer::AMARILLO ); ?>">
+			<small class="convoca-small"><?php esc_html_e( 'Filete, hora y píldora. El texto de la píldora se pone en navy o blanco según el contraste.', 'convoca-enroll' ); ?></small>
 		</div>
 
 		<div class="convoca-field">

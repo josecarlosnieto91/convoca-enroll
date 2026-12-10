@@ -54,6 +54,7 @@ class Media_Rest_API {
 			'args'                => array(
 				'actividad_id' => array( 'required' => true, 'validate_callback' => 'absint' ),
 				'color'        => array( 'required' => false, 'sanitize_callback' => 'sanitize_hex_color' ),
+			'color_secundario' => array( 'required' => false, 'sanitize_callback' => 'sanitize_hex_color' ),
 				'template'     => array( 'required' => false, 'default' => 'actividad' ),
 			),
 		) );
