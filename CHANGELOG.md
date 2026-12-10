@@ -1,3 +1,29 @@
+## [2.18.7] — 2026-12-11
+
+### Cambiado
+
+- **«Check-in» pasa a ser «Asistencia», el hub de la puerta** (enroll#188). La pantalla era un informe
+  sin acciones y el escáner vivía tras un botón pequeño de otra pantalla:
+  - **«Abrir escáner»** es ahora la acción primaria, con la actividad ya elegida (abre `/checkin/` en
+    otra pestaña, que es donde el navegador ofrece instalar la app).
+  - **Contadores** de la puerta: asistidos, inscritos y en espera, de un vistazo.
+  - **Estado vacío** que explica qué hacer cuando no hay actividades asignadas, en vez de una lista en
+    blanco.
+  - El marcado a mano sigue en cada fila, con las mismas comprobaciones que el escáner.
+
+### Corregido
+
+- **El rol `monitor_actividad` aterriza en Asistencia** (enroll#188): al hacer login y al pasar por el
+  escritorio. El administrador no se toca.
+- **La PWA deja de mentir** (enroll#188): el manifiesto y el service worker se servían **sin** licencia
+  mientras la pantalla anunciaba que era PRO. Se quita la puerta y se documenta como gratis; el aviso
+  🔒 desaparece con ella.
+
+### Pruebas
+
+- `AsistenciaHubTest` (escáner como acción primaria, contadores con la espera, estado vacío, nombre y
+  aterrizaje del monitor) y las tres de la pantalla actualizadas al nombre y al aviso nuevo.
+
 ## [2.18.6] — 2026-12-11
 
 ### Corregido

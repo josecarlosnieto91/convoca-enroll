@@ -137,7 +137,7 @@ final class AdminCheckinTest extends TestCase {
 
 		$html = $this->pintar();
 
-		$this->assertStringContainsString( 'Check-in de Actividades', $html );
+		$this->assertStringContainsString( 'Asistencia', $html, 'la pantalla se llama por lo que es (enroll#188)' );
 		$this->assertMatchesRegularExpression( '/value="1"\s+selected/', $html, 'la de hoy sale seleccionada' );
 	}
 
@@ -257,13 +257,13 @@ final class AdminCheckinTest extends TestCase {
 	/**
 	 * Sin licencia PRO se avisa de la función bloqueada, no se esconde.
 	 */
-	public function test_el_aviso_de_licencia(): void {
+	public function test_no_hay_aviso_de_licencia(): void {
 		$this->actividad( 12, current_time( 'Y-m-d' ) );
 		$GLOBALS['convoca_test_get_posts_cola'] = array( array( $GLOBALS['_wp_stores']['posts'][12] ), array() );
 
-		$this->assertStringContainsString( 'PRO', $this->pintar() );
-
-		$GLOBALS['convoca_test_pro']['pwa_checkin'] = true;
-		$this->assertStringNotContainsString( 'funcionalidad PRO', $this->pintar(), 'con licencia no se avisa' );
+		// El aviso prometía cerrar la PWA y no cerraba nada: manifiesto y service worker se servían
+		// igual. Se fue con la puerta (enroll#188).
+		$this->assertStringNotContainsString( 'funcionalidad PRO', $this->pintar() );
+		$this->assertStringNotContainsString( 'Activa tu licencia', $this->pintar() );
 	}
 }

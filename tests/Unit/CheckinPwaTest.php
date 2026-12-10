@@ -69,16 +69,17 @@ class CheckinPwaTest extends TestCase {
 	}
 
 	/**
-	 * Sin licencia no se engancha nada: el aviso PRO y el comportamiento coinciden (enroll#123).
+	 * Sin licencia **también** se engancha: el manifiesto y el service worker se servían igual, así
+	 * que la puerta no cerraba nada y solo escondía el botón de instalar (enroll#188).
 	 */
-	public function test_sin_licencia_no_engancha_nada(): void {
+	public function test_sin_licencia_tambien_se_engancha(): void {
 		$GLOBALS['convoca_test_pro'] = array();
 
 		Checkin_PWA::init();
 
 		$acciones = (array) ( $GLOBALS['_convoca_acciones'] ?? array() );
-		$this->assertEmpty( $acciones['wp_head'] ?? array(), 'sin licencia no hay etiquetas PWA' );
-		$this->assertEmpty( $acciones['rest_api_init'] ?? array(), 'sin licencia no hay endpoint de cola' );
+		$this->assertNotEmpty( $acciones['wp_head'] ?? array(), 'las etiquetas PWA se pintan siempre' );
+		$this->assertNotEmpty( $acciones['rest_api_init'] ?? array(), 'y el endpoint de la cola también' );
 	}
 
 	/**

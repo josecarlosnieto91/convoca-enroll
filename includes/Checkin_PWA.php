@@ -34,10 +34,9 @@ class Checkin_PWA {
 	 * Initialize PWA hooks.
 	 */
 	public static function init(): void {
-		// El check-in instalable es PRO: sin licencia no se engancha nada (enroll#123).
-		if ( ! \Convoca\Core\License_Manager::has_pro( 'pwa_checkin' ) ) {
-			return;
-		}
+		// Sin puerta de licencia: se comprobó que `manifest.json` y el service worker se servían igual
+		// sin ella (la puerta solo escondía el botón de instalar), así que prometía cerrar algo que
+		// nunca cerró. El check-in instalable es gratis y ahora se dice (enroll#188).
 
 		add_action( 'init', array( __CLASS__, 'register_rewrites' ) );
 		// Priority 1: run before the Checkin_Handler (which fires at 10).

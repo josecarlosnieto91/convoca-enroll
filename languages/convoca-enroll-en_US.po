@@ -3355,3 +3355,35 @@ msgstr "Export financials (CSV)"
 #: admin/class-admin-reports.php:1192
 msgid "Exportar evaluaciones (CSV)"
 msgstr "Export evaluations (CSV)"
+
+#: admin/class-admin-checkin.php:165
+msgid "Abrir escáner"
+msgstr "Open scanner"
+
+#: admin/class-admin-checkin.php:167
+msgid "El escáner abre en una pestaña nueva; desde ahí puedes instalar la app en el móvil."
+msgstr "The scanner opens in a new tab; from there you can install the app on your phone."
+
+#: admin/class-admin-checkin.php:169
+msgid "Elige una actividad y podrás abrir el escáner con ella."
+msgstr "Pick an activity and you will be able to open the scanner with it."
+
+#: admin/class-admin-checkin.php:218
+msgid "Asistidos:"
+msgstr "Checked in:"
+
+#: admin/class-admin-checkin.php:221
+msgid "inscritos"
+msgstr "registered"
+
+#: admin/class-admin-checkin.php:223
+msgid "en espera"
+msgstr "on the waiting list"
+
+#: admin/class-admin-checkin.php:313
+msgid "No tienes actividades asignadas, así que no hay lista que mostrar. Pide a la coordinación que te asigne como responsable de una actividad."
+msgstr "You have no activities assigned, so there is no list to show. Ask the coordinators to assign you as the person in charge of an activity."
+
+#: admin/class-admin-checkin.php:317
+msgid "Selecciona una actividad para ver la lista y marcar la asistencia."
+msgstr "Select an activity to see the list and mark attendance."

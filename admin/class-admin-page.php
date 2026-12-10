@@ -158,10 +158,54 @@ class Admin_Page {
 			array( Admin_Inscripcion_Form::class, 'render' )
 		);
 
+		// Quien entra con rol de monitor aterriza en su herramienta, no en el escritorio (enroll#188):
+		// al hacer login y al pasar por `index.php`. El administrador no se toca.
+		add_filter(
+			'login_redirect',
+			static function ( $destino, $pedido, $usuario ) {
+				unset( $pedido );
+
+				if ( $usuario instanceof \WP_User
+					&& in_array( 'monitor_actividad', (array) $usuario->roles, true )
+					&& ! in_array( 'administrator', (array) $usuario->roles, true )
+				) {
+					return admin_url( 'admin.php?page=conv-checkin' );
+				}
+
+				return (string) $destino;
+			},
+			10,
+			3
+		);
+
+		add_action(
+			'admin_init',
+			static function (): void {
+				global $pagenow;
+
+				if ( 'index.php' !== $pagenow || wp_doing_ajax() ) {
+					return;
+				}
+
+				$usuario = wp_get_current_user();
+				if ( ! $usuario->exists() ) {
+					return;
+				}
+
+				$roles = (array) $usuario->roles;
+				if ( in_array( 'monitor_actividad', $roles, true ) && ! in_array( 'administrator', $roles, true ) ) {
+					wp_safe_redirect( admin_url( 'admin.php?page=conv-checkin' ) );
+					exit;
+				}
+			}
+		);
+
+		// «Asistencia» y no «Check-in»: es el hub desde el que se ve la lista, se marca a mano y se
+		// abre el escáner (enroll#188).
 		add_submenu_page(
 			'convoca-enroll',
-			__( 'Check-in', 'convoca-enroll' ),
-			__( 'Check-in', 'convoca-enroll' ),
+			__( 'Asistencia', 'convoca-enroll' ),
+			__( 'Asistencia', 'convoca-enroll' ),
 			'convoca_manage_checkin',
 			'conv-checkin',
 			array( Admin_Checkin::class, 'render' )

@@ -149,14 +149,26 @@ class Admin_Checkin {
 
 		?>
 		<div class="wrap conv-admin">
-			<h1><?php esc_html_e( 'Check-in de Actividades', 'convoca-enroll' ); ?></h1>
+			<h1><?php esc_html_e( 'Asistencia', 'convoca-enroll' ); ?></h1>
 
-			<?php if ( ! \Convoca\Core\License_Manager::has_pro( 'pwa_checkin' ) ) : ?>
-			<div class="convoca-alert convoca-alert--info" style="display:block;margin-bottom:20px;padding:12px 16px;background:#f0f9ff;border:1px solid #bae6fd;border-radius:8px;">
-				<p style="margin:0;">🔒 <strong>PWA Check-in QR</strong> es una funcionalidad PRO que permite a los participantes registrarse escaneando un código QR con su móvil.
-				<a href="<?php echo esc_url( admin_url( 'admin.php?page=convoca-license' ) ); ?>" style="font-weight:600;">Activa tu licencia</a> para desbloquearla.</p>
-			</div>
-			<?php endif; ?>
+			<?php
+			// El escáner se alcanzaba solo desde un botón pequeño de otra pantalla (enroll#188): aquí es
+			// la acción primaria, con la actividad ya elegida. Desde el propio escáner el navegador
+			// ofrece instalar la app (la PWA se sirve siempre: el aviso de licencia que había aquí
+			// prometía cerrar algo que nunca se cerró).
+			$url_escaner = add_query_arg( 'actividad_id', (int) $actividad_id, home_url( '/checkin/' ) );
+			?>
+			<p class="conv-asistencia-acciones">
+				<?php if ( $actividad_id > 0 ) : ?>
+					<a href="<?php echo esc_url( $url_escaner ); ?>" target="_blank" rel="noopener" class="button button-primary button-hero">
+						<span class="dashicons dashicons-camera" style="vertical-align:middle;"></span>
+						<?php esc_html_e( 'Abrir escáner', 'convoca-enroll' ); ?>
+					</a>
+					<span class="description"><?php esc_html_e( 'El escáner abre en una pestaña nueva; desde ahí puedes instalar la app en el móvil.', 'convoca-enroll' ); ?></span>
+				<?php else : ?>
+					<span class="description"><?php esc_html_e( 'Elige una actividad y podrás abrir el escáner con ella.', 'convoca-enroll' ); ?></span>
+				<?php endif; ?>
+			</p>
 
 			<div class="conv-checkin-filters">
 				<form method="get" action="">
@@ -193,10 +205,23 @@ class Admin_Checkin {
 						}
 					}
 					?>
-					<p>
+					<?php
+					$en_espera = 0;
+					foreach ( $inscripciones as $ins ) {
+						if ( 'lista_espera' === (string) get_post_meta( $ins->ID, '_convoca_estado', true ) ) {
+							++$en_espera;
+						}
+					}
+					?>
+					<p class="conv-asistencia-contadores">
 						<a class="button button-small" href="<?php echo esc_url( admin_url( 'post.php?post=' . (int) $actividad_id . '&action=edit' ) ); ?>"><?php esc_html_e( 'Ver la actividad', 'convoca-enroll' ); ?></a>
-						<strong><?php esc_html_e( 'Asistencia:', 'convoca-enroll' ); ?></strong>
-						<span id="conv-present-count"><?php echo (int) $presentes; ?></span> / <?php echo (int) $total; ?>
+						<strong><?php esc_html_e( 'Asistidos:', 'convoca-enroll' ); ?></strong>
+						<span id="conv-present-count"><?php echo (int) $presentes; ?></span>
+						<?php esc_html_e( 'de', 'convoca-enroll' ); ?> <strong><?php echo (int) $total; ?></strong>
+						<?php esc_html_e( 'inscritos', 'convoca-enroll' ); ?>
+						<?php if ( $en_espera > 0 ) : ?>
+							· <strong><?php echo (int) $en_espera; ?></strong> <?php esc_html_e( 'en espera', 'convoca-enroll' ); ?>
+						<?php endif; ?>
 					</p>
 				</div>
 
@@ -282,7 +307,15 @@ class Admin_Checkin {
 					</tbody>
 				</table>
 			<?php else : ?>
-				<p><?php esc_html_e( 'Selecciona una actividad para comenzar el check-in.', 'convoca-enroll' ); ?></p>
+				<?php if ( empty( $actividades ) ) : ?>
+					<div class="convoca-alert convoca-alert--info" style="display:block;margin:16px 0;padding:12px 16px;">
+						<p style="margin:0;">
+							<?php esc_html_e( 'No tienes actividades asignadas, así que no hay lista que mostrar. Pide a la coordinación que te asigne como responsable de una actividad.', 'convoca-enroll' ); ?>
+						</p>
+					</div>
+				<?php else : ?>
+					<p><?php esc_html_e( 'Selecciona una actividad para ver la lista y marcar la asistencia.', 'convoca-enroll' ); ?></p>
+				<?php endif; ?>
 			<?php endif; ?>
 		</div>
 		<?php

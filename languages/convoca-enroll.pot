@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-10T18:14:42+00:00\n"
-"Project-Id-Version: Convoca Enroll 2.18.6\n"
+"POT-Creation-Date: 2026-12-10T18:21:59+00:00\n"
+"Project-Id-Version: Convoca Enroll 2.18.7\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/convoca-enroll\n"
 "X-Domain: convoca-enroll\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -55,7 +55,7 @@ msgid "Añadir nueva"
 msgstr ""
 
 #: admin/class-admin-actividades.php:112
-#: admin/class-admin-page.php:382
+#: admin/class-admin-page.php:426
 msgid "Gestión de Actividades"
 msgstr ""
 
@@ -260,17 +260,17 @@ msgstr ""
 #: admin/class-admin-actividades.php:513
 #: admin/class-admin-actividades.php:594
 #: admin/class-admin-monitor-crm.php:71
-#: admin/class-admin-page.php:904
-#: admin/class-admin-page.php:953
+#: admin/class-admin-page.php:948
+#: admin/class-admin-page.php:997
 msgid "Nonce inválido."
 msgstr ""
 
 #: admin/class-admin-actividades.php:516
 #: admin/class-admin-actividades.php:597
 #: admin/class-admin-monitor-crm.php:126
-#: admin/class-admin-page.php:907
-#: admin/class-admin-page.php:956
-#: admin/class-admin-page.php:979
+#: admin/class-admin-page.php:951
+#: admin/class-admin-page.php:1000
+#: admin/class-admin-page.php:1023
 #: admin/class-admin-settings.php:266
 msgid "No tienes permisos."
 msgstr ""
@@ -311,105 +311,134 @@ msgid "Acceso denegado"
 msgstr ""
 
 #: admin/class-admin-checkin.php:152
-msgid "Check-in de Actividades"
+#: admin/class-admin-monitor-crm.php:195
+#: admin/class-admin-page.php:207
+#: admin/class-admin-page.php:208
+msgid "Asistencia"
 msgstr ""
 
 #: admin/class-admin-checkin.php:165
-msgid "Seleccionar actividad:"
+msgid "Abrir escáner"
 msgstr ""
 
 #: admin/class-admin-checkin.php:167
-msgid "— Seleccionar —"
+msgid "El escáner abre en una pestaña nueva; desde ahí puedes instalar la app en el móvil."
+msgstr ""
+
+#: admin/class-admin-checkin.php:169
+msgid "Elige una actividad y podrás abrir el escáner con ella."
+msgstr ""
+
+#: admin/class-admin-checkin.php:177
+msgid "Seleccionar actividad:"
 msgstr ""
 
 #: admin/class-admin-checkin.php:179
+msgid "— Seleccionar —"
+msgstr ""
+
+#: admin/class-admin-checkin.php:191
 msgid "Buscar participante..."
 msgstr ""
 
-#: admin/class-admin-checkin.php:180
+#: admin/class-admin-checkin.php:192
 #: admin/class-admin-reports.php:1176
 #: admin/class-email-queue-list.php:203
 msgid "Filtrar"
 msgstr ""
 
-#: admin/class-admin-checkin.php:197
+#: admin/class-admin-checkin.php:217
 msgid "Ver la actividad"
 msgstr ""
 
-#: admin/class-admin-checkin.php:198
-msgid "Asistencia:"
+#: admin/class-admin-checkin.php:218
+msgid "Asistidos:"
 msgstr ""
 
-#: admin/class-admin-checkin.php:206
-#: admin/class-admin-checkin.php:226
+#: admin/class-admin-checkin.php:220
+msgid "de"
+msgstr ""
+
+#: admin/class-admin-checkin.php:221
+msgid "inscritos"
+msgstr ""
+
+#: admin/class-admin-checkin.php:223
+msgid "en espera"
+msgstr ""
+
+#: admin/class-admin-checkin.php:231
+#: admin/class-admin-checkin.php:251
 #: admin/class-admin-monitor-crm.php:564
 #: includes/Checkin_Handler.php:832
 msgid "Participante"
 msgstr ""
 
-#: admin/class-admin-checkin.php:207
-#: admin/class-admin-checkin.php:244
+#: admin/class-admin-checkin.php:232
+#: admin/class-admin-checkin.php:269
 #: admin/class-admin-monitor-crm.php:566
-#: admin/class-admin-page.php:918
+#: admin/class-admin-page.php:962
 #: admin/class-admin-settings.php:70
 #: admin/class-email-queue-list.php:46
 #: includes/plantillas-defecto.php:49
 msgid "Estado"
 msgstr ""
 
-#: admin/class-admin-checkin.php:208
-#: admin/class-admin-checkin.php:249
+#: admin/class-admin-checkin.php:233
+#: admin/class-admin-checkin.php:274
 msgid "Pago"
 msgstr ""
 
-#: admin/class-admin-checkin.php:209
+#: admin/class-admin-checkin.php:234
 #: admin/class-admin-monitor-crm.php:571
-#: admin/class-admin-page.php:163
-#: admin/class-admin-page.php:164
-#: includes/Checkin_PWA.php:91
+#: includes/Checkin_PWA.php:90
 msgid "Check-in"
 msgstr ""
 
-#: admin/class-admin-checkin.php:214
+#: admin/class-admin-checkin.php:239
 msgid "No hay inscripciones para esta actividad."
 msgstr ""
 
-#: admin/class-admin-checkin.php:232
+#: admin/class-admin-checkin.php:257
 msgid "Ver inscripción"
 msgstr ""
 
-#: admin/class-admin-checkin.php:238
+#: admin/class-admin-checkin.php:263
 msgid "Ficha de socio"
 msgstr ""
 
-#: admin/class-admin-checkin.php:260
+#: admin/class-admin-checkin.php:285
 #: admin/class-admin-reports.php:50
 #: includes/CPT_Inscripcion.php:82
 msgid "Lista de espera"
 msgstr ""
 
-#: admin/class-admin-checkin.php:261
+#: admin/class-admin-checkin.php:286
 msgid "Pago pendiente"
 msgstr ""
 
-#: admin/class-admin-checkin.php:262
+#: admin/class-admin-checkin.php:287
 msgid "Sin confirmar"
 msgstr ""
 
-#: admin/class-admin-checkin.php:274
-#: admin/class-admin-page.php:865
+#: admin/class-admin-checkin.php:299
+#: admin/class-admin-page.php:909
 msgid "Registrado"
 msgstr ""
 
-#: admin/class-admin-checkin.php:274
+#: admin/class-admin-checkin.php:299
 #: admin/class-admin-inscripciones.php:144
-#: admin/class-admin-page.php:849
+#: admin/class-admin-page.php:893
 #: includes/CPT_Inscripcion.php:79
 msgid "Pendiente"
 msgstr ""
 
-#: admin/class-admin-checkin.php:285
-msgid "Selecciona una actividad para comenzar el check-in."
+#: admin/class-admin-checkin.php:313
+msgid "No tienes actividades asignadas, así que no hay lista que mostrar. Pide a la coordinación que te asigne como responsable de una actividad."
+msgstr ""
+
+#: admin/class-admin-checkin.php:317
+msgid "Selecciona una actividad para ver la lista y marcar la asistencia."
 msgstr ""
 
 #: admin/class-admin-evaluacion-fields.php:34
@@ -489,13 +518,13 @@ msgid "Error al guardar la evaluación."
 msgstr ""
 
 #: admin/class-admin-evaluaciones-list.php:42
-#: admin/class-admin-page.php:388
+#: admin/class-admin-page.php:432
 msgid "Título"
 msgstr ""
 
 #: admin/class-admin-evaluaciones-list.php:43
 #: admin/class-admin-monitor-crm.php:189
-#: admin/class-admin-page.php:918
+#: admin/class-admin-page.php:962
 #: admin/class-admin-reports.php:1197
 #: includes/CPT_Actividad.php:163
 #: includes/plantillas-defecto.php:33
@@ -521,7 +550,7 @@ msgstr ""
 
 #: admin/class-admin-evaluaciones-list.php:46
 #: admin/class-admin-monitor-crm.php:190
-#: admin/class-admin-page.php:388
+#: admin/class-admin-page.php:432
 #: includes/plantillas-defecto.php:37
 #: includes/plantillas-defecto.php:96
 #: includes/plantillas-defecto.php:122
@@ -579,8 +608,8 @@ msgid "No se ha podido completar la operación. Recarga la página y vuelve a in
 msgstr ""
 
 #: admin/class-admin-inscripcion-form.php:254
-#: admin/class-admin-page.php:836
-#: admin/class-admin-page.php:888
+#: admin/class-admin-page.php:880
+#: admin/class-admin-page.php:932
 msgid "Sin permisos."
 msgstr ""
 
@@ -680,12 +709,12 @@ msgid "No tienes permiso para exportar datos de esta actividad."
 msgstr ""
 
 #: admin/class-admin-monitor-crm.php:191
-#: admin/class-admin-page.php:918
+#: admin/class-admin-page.php:962
 msgid "Nombre"
 msgstr ""
 
 #: admin/class-admin-monitor-crm.php:192
-#: admin/class-admin-page.php:918
+#: admin/class-admin-page.php:962
 msgid "Email"
 msgstr ""
 
@@ -696,10 +725,6 @@ msgstr ""
 
 #: admin/class-admin-monitor-crm.php:194
 msgid "Estado Inscripción"
-msgstr ""
-
-#: admin/class-admin-monitor-crm.php:195
-msgid "Asistencia"
 msgstr ""
 
 #: admin/class-admin-monitor-crm.php:225
@@ -795,7 +820,7 @@ msgid "Confirmar"
 msgstr ""
 
 #: admin/class-admin-monitor-crm.php:534
-#: admin/class-admin-page.php:931
+#: admin/class-admin-page.php:975
 msgid "Listado de Inscripciones"
 msgstr ""
 
@@ -849,13 +874,13 @@ msgid "Aviso: Las plazas disponibles no pueden superar las totales. Se han ajust
 msgstr ""
 
 #: admin/class-admin-page.php:119
-#: admin/class-admin-page.php:281
+#: admin/class-admin-page.php:325
 msgid "Inscripciones Convoca"
 msgstr ""
 
 #: admin/class-admin-page.php:134
 #: admin/class-admin-page.php:135
-#: admin/class-admin-page.php:357
+#: admin/class-admin-page.php:401
 #: admin/class-admin-reports.php:123
 #: includes/CPT_Inscripcion.php:168
 msgid "Inscripciones"
@@ -866,71 +891,71 @@ msgstr ""
 msgid "Delegados"
 msgstr ""
 
-#: admin/class-admin-page.php:177
-#: admin/class-admin-page.php:178
+#: admin/class-admin-page.php:221
+#: admin/class-admin-page.php:222
 #: admin/class-admin-reports.php:53
 #: includes/CPT_Evaluacion.php:32
 #: includes/CPT_Evaluacion.php:34
 msgid "Evaluaciones"
 msgstr ""
 
-#: admin/class-admin-page.php:190
+#: admin/class-admin-page.php:234
 #: admin/class-admin-reports.php:117
 msgid "Informes de actividad"
 msgstr ""
 
-#: admin/class-admin-page.php:191
+#: admin/class-admin-page.php:235
 msgid "Informes"
 msgstr ""
 
-#: admin/class-admin-page.php:199
+#: admin/class-admin-page.php:243
 msgid "Ajustes"
 msgstr ""
 
-#: admin/class-admin-page.php:200
+#: admin/class-admin-page.php:244
 msgid "Configuración"
 msgstr ""
 
-#: admin/class-admin-page.php:226
-#: admin/class-admin-page.php:227
-#: admin/class-admin-page.php:940
+#: admin/class-admin-page.php:270
+#: admin/class-admin-page.php:271
+#: admin/class-admin-page.php:984
 msgid "Cola de Correos"
 msgstr ""
 
-#: admin/class-admin-page.php:286
+#: admin/class-admin-page.php:330
 msgid "El sistema de inscripciones no está activo."
 msgstr ""
 
-#: admin/class-admin-page.php:358
+#: admin/class-admin-page.php:402
 msgid "+ Nueva inscripción"
 msgstr ""
 
-#: admin/class-admin-page.php:359
+#: admin/class-admin-page.php:403
 msgid "Exportar CSV"
 msgstr ""
 
-#: admin/class-admin-page.php:361
+#: admin/class-admin-page.php:405
 msgid "Exportar PDF"
 msgstr ""
 
-#: admin/class-admin-page.php:363
+#: admin/class-admin-page.php:407
 msgid "Exportar PDF (PRO)"
 msgstr ""
 
-#: admin/class-admin-page.php:374
-#: admin/class-admin-page.php:943
+#: admin/class-admin-page.php:418
+#: admin/class-admin-page.php:987
 msgid "Buscar"
 msgstr ""
 
-#: admin/class-admin-page.php:383
+#: admin/class-admin-page.php:427
 msgid "Usa el menú estándar de WordPress para gestionar las actividades o mira el resumen aquí."
 msgstr ""
 
-#: admin/class-admin-page.php:388
+#: admin/class-admin-page.php:432
 msgid "Aforo"
 msgstr ""
 
-#: admin/class-admin-page.php:388
+#: admin/class-admin-page.php:432
 #: includes/CPT_Actividad.php:649
 #: includes/plantillas-defecto.php:45
 #: includes/plantillas-defecto.php:104
@@ -943,31 +968,31 @@ msgstr ""
 msgid "Ubicación"
 msgstr ""
 
-#: admin/class-admin-page.php:411
+#: admin/class-admin-page.php:455
 msgid "No tienes permisos para acceder a esta página."
 msgstr ""
 
-#: admin/class-admin-page.php:434
+#: admin/class-admin-page.php:478
 msgid "Configuración de Delegados"
 msgstr ""
 
-#: admin/class-admin-page.php:460
+#: admin/class-admin-page.php:504
 msgid "Guardar Asignaciones"
 msgstr ""
 
 #. translators: %d: number of confirmed enrollments
-#: admin/class-admin-page.php:564
+#: admin/class-admin-page.php:608
 #, php-format
 msgid "%d inscripciones confirmadas."
 msgstr ""
 
 #. translators: %1$d: skipped due to capacity, %2$d: skipped due to non-confirmable state
-#: admin/class-admin-page.php:571
+#: admin/class-admin-page.php:615
 #, php-format
 msgid "(%1$d saltadas por falta de aforo, %2$d por estado no confirmable)."
 msgstr ""
 
-#: admin/class-admin-page.php:585
+#: admin/class-admin-page.php:629
 #: includes/Checkin.php:182
 #: includes/Motor_Inscripcion.php:602
 #: includes/Motor_Inscripcion.php:1384
@@ -975,53 +1000,53 @@ msgstr ""
 msgid "Inscripción no encontrada."
 msgstr ""
 
-#: admin/class-admin-page.php:716
+#: admin/class-admin-page.php:760
 msgid "Notas internas"
 msgstr ""
 
-#: admin/class-admin-page.php:719
+#: admin/class-admin-page.php:763
 msgid "Guardar nota"
 msgstr ""
 
-#: admin/class-admin-page.php:735
+#: admin/class-admin-page.php:779
 msgid "Guardando..."
 msgstr ""
 
-#: admin/class-admin-page.php:738
+#: admin/class-admin-page.php:782
 msgid "✓ Guardado"
 msgstr ""
 
-#: admin/class-admin-page.php:738
+#: admin/class-admin-page.php:782
 msgid "Error"
 msgstr ""
 
-#: admin/class-admin-page.php:739
+#: admin/class-admin-page.php:783
 msgid "Error de conexión"
 msgstr ""
 
-#: admin/class-admin-page.php:764
+#: admin/class-admin-page.php:808
 msgid "Sin permisos para esta inscripción."
 msgstr ""
 
-#: admin/class-admin-page.php:771
+#: admin/class-admin-page.php:815
 #: includes/Estados.php:97
 msgid "Estado no válido."
 msgstr ""
 
-#: admin/class-admin-page.php:828
-#: admin/class-admin-page.php:880
+#: admin/class-admin-page.php:872
+#: admin/class-admin-page.php:924
 msgid "ID de inscripción no válido."
 msgstr ""
 
-#: admin/class-admin-page.php:896
+#: admin/class-admin-page.php:940
 msgid "Email enviado correctamente."
 msgstr ""
 
-#: admin/class-admin-page.php:898
+#: admin/class-admin-page.php:942
 msgid "Error al enviar el email."
 msgstr ""
 
-#: admin/class-admin-page.php:984
+#: admin/class-admin-page.php:1028
 msgid "Nota guardada."
 msgstr ""
 
@@ -1626,7 +1651,7 @@ msgstr ""
 
 #: includes/Checkin_Handler.php:231
 #: includes/Checkin_Handler.php:389
-#: includes/Checkin_PWA.php:90
+#: includes/Checkin_PWA.php:89
 msgid "Check-in Convoca"
 msgstr ""
 
@@ -1726,15 +1751,15 @@ msgstr ""
 msgid "Asistencia confirmada"
 msgstr ""
 
-#: includes/Checkin_PWA.php:92
+#: includes/Checkin_PWA.php:91
 msgid "Escáner QR de asistencia para monitores de Convoca"
 msgstr ""
 
-#: includes/Checkin_PWA.php:103
+#: includes/Checkin_PWA.php:102
 msgid "Escáner QR"
 msgstr ""
 
-#: includes/Checkin_PWA.php:104
+#: includes/Checkin_PWA.php:103
 msgid "Escanear"
 msgstr ""
 
