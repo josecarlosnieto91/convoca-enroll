@@ -302,27 +302,51 @@ class Poster_Editorial_Renderer {
 		$y  = (int) round( $cfg['titulo'] * ( 'a4' === $formato ? 1 : 1 ) );
 		$y  = (int) round( ( 'a4' === $formato ? 760 : $cfg['titulo'] ) * ( 'a4' === $formato ? $k : 1 ) );
 
-		list( $l1, $l2 ) = $this->partir( (string) ( $d['title'] ?? '' ) );
+		$titulo = (string) ( $d['title'] ?? '' );
+
+		list( $l1, $l2 ) = $this->partir( $titulo );
+		$lineas_titulo  = array();
+		foreach ( array( $l1, $l2 ) as $linea_titulo ) {
+			if ( '' !== trim( $linea_titulo ) ) {
+				$lineas_titulo[] = mb_strtoupper( $linea_titulo );
+			}
+		}
 
 		$tam_titulo = (int) round( ( 'story' === $formato ? 104 : ( 'a4' === $formato ? 132 : 120 ) ) * ( 'a4' === $formato ? $k : 1 ) );
 
-		// El titular se encoge hasta que la línea más larga quepa en el ancho útil: con títulos de
-		// una sola palabra larga («NAVEGANDO LAS NAVIDADES» en una línea) antes se salía del cartel.
-		while ( $tam_titulo > 64 && ( $this->ancho( mb_strtoupper( $l1 ), 'anton', $tam_titulo, -1 ) > $w
-			|| ( '' !== $l2 && $this->ancho( mb_strtoupper( $l2 ), 'anton', $tam_titulo, -1 ) > $w ) ) ) {
+		// Si el reparto en dos líneas no basta (títulos largos: «Navegando las Navidades siendo
+		// pas – 12»), se parte por ancho a este tamaño y aun así se encoge hasta que quepa todo.
+		if ( array() === $lineas_titulo || $this->ancho( $lineas_titulo[0], 'anton', $tam_titulo, -1 ) > $w ) {
+			$lineas_titulo = $this->partir_por_ancho( mb_strtoupper( $titulo ), 'anton', $tam_titulo, $w, -1 );
+		}
+
+		while ( $tam_titulo > 48 && $this->ancho_mas_largo( $lineas_titulo, 'anton', $tam_titulo, -1 ) > $w ) {
 			--$tam_titulo;
 		}
 
-		$paso = (int) round( $tam_titulo * 0.98 );
+		// Presupuesto vertical: el bloque (titular + filete + fecha + lugar + píldora) no puede meterse
+		// en la banda crema. Con tres líneas de titular se comía el pie, así que se encoge hasta caber.
+		$alto_banda = (int) round( ( 'feed' === $formato ? 170 : 190 ) * $k );
+		$limite     = $img->getImageHeight() - $alto_banda - (int) round( 28 * $k );
 
-		$this->linea( $img, mb_strtoupper( $l1 ), $x, $y, 'anton', $tam_titulo, self::BLANCO, $k, -1, true );
-		if ( '' !== $l2 ) {
-			$this->linea( $img, mb_strtoupper( $l2 ), $x, $y + $paso, 'anton', $tam_titulo, self::color( (string) ( $d['color'] ?? '' ) ), $k, -1, true );
+		do {
+			$paso  = (int) round( $tam_titulo * 0.98 );
+			$fondo = $y + $paso * count( $lineas_titulo ) + (int) round( 6 * $k ) + (int) round( 9 * $k )
+				+ (int) round( 46 * $k ) + (int) round( 46 * $k ) + (int) round( 42 * $k ) + (int) round( 58 * $k );
+			if ( $fondo <= $limite || $tam_titulo <= 44 ) {
+				break;
+			}
+			--$tam_titulo;
+		} while ( true );
+
+		foreach ( $lineas_titulo as $i => $linea_titulo ) {
+			$color_linea = ( count( $lineas_titulo ) - 1 === $i ) ? self::color( (string) ( $d['color'] ?? '' ) ) : self::BLANCO;
+			$this->linea( $img, $linea_titulo, $x, $y + $i * $paso, 'anton', $tam_titulo, $color_linea, $k, -1, true );
 		}
 
 		// Filete: justo debajo del titular. Antes iba a 12 px del texto pero la fecha se le echaba
 		// encima; ahora la fecha se separa 46 px del filete, no 33.
-		$fy = $y + $paso * ( '' !== $l2 ? 2 : 1 ) + (int) round( 6 * $k );
+		$fy = $y + $paso * count( $lineas_titulo ) + (int) round( 6 * $k );
 		$lapiz = new \ImagickDraw();
 		$lapiz->setFillColor( new \ImagickPixel( self::secundario_para( $d ) ) );
 		$lapiz->rectangle( $x, $fy, $x + (int) round( 86 * $k ), $fy + (int) round( 9 * $k ) );
@@ -623,6 +647,23 @@ class Poster_Editorial_Renderer {
 		$color = sanitize_hex_color( $color );
 
 		return $color ? $color : self::CELESTE;
+	}
+
+	/**
+	 * Ancho de la línea más larga de una lista.
+	 *
+	 * @param array<int, string> $lineas  Líneas.
+	 * @param string             $fuente  Clave de fuente.
+	 * @param int                $tam     Tamaño.
+	 * @param int                $kerning Tracking.
+	 * @return float
+	 */
+	private function ancho_mas_largo( array $lineas, string $fuente, int $tam, int $kerning ): float {
+		$mayor = 0.0;
+		foreach ( $lineas as $linea ) {
+			$mayor = max( $mayor, $this->ancho( $linea, $fuente, $tam, $kerning ) );
+		}
+		return $mayor;
 	}
 
 	/**

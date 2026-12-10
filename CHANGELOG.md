@@ -1,3 +1,11 @@
+## [2.18.26] — 2026-12-11
+
+### Corregido
+
+- **Titulares de más de dos líneas**: cuando el reparto en dos líneas no basta, el titular se reparte
+  por ancho en las que hagan falta y se encoge hasta que el bloque entero quepa por encima de la banda
+  crema. Antes, un título largo se imprimía cortado por la derecha.
+
 ## [2.18.25] — 2026-12-11
 
 ### Cambiado

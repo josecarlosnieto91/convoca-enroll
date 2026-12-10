@@ -118,6 +118,30 @@ final class CartelEditorialTest extends TestCase {
 	}
 
 	/**
+	 * Un titular que no se parte en dos líneas se reparte por ancho en las que hagan falta.
+	 *
+	 * Regresión: «Navegando las Navidades siendo pas – 12» salía en una sola línea y se cortaba por
+	 * el borde derecho del cartel.
+	 */
+	public function test_el_titular_largo_se_reparte_por_ancho(): void {
+		$r = new \ReflectionClass( Poster_Editorial_Renderer::class );
+
+		$partir = $r->getMethod( 'partir_por_ancho' );
+		$partir->setAccessible( true );
+		$ancho = $r->getMethod( 'ancho' );
+		$ancho->setAccessible( true );
+
+		$objeto = $r->newInstanceWithoutConstructor();
+		$texto  = mb_strtoupper( 'Navegando las Navidades siendo pas – 12' );
+		$lineas = $partir->invoke( $objeto, $texto, 'anton', 120, 936, -1 );
+
+		$this->assertGreaterThan( 1, count( $lineas ) );
+		foreach ( $lineas as $linea ) {
+			$this->assertLessThanOrEqual( 936, $ancho->invoke( $objeto, $linea, 'anton', 120, -1 ), 'línea fuera del cartel: ' . $linea );
+		}
+	}
+
+	/**
 	 * El QR del cartel entra en la banda sin pisar el contacto.
 	 */
 	public function test_el_qr_entra_en_la_banda(): void {
