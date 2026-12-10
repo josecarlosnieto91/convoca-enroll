@@ -295,8 +295,8 @@ class Poster_Engine {
 		$image_id = $image_id ?: self::first_image_id( $id );
 
 		$dimensions = self::format_dimensions( $format );
-		// Logo del sitio: el del tema y, si no hay, el icono del sitio (Lugg no tiene «custom_logo»
-		// pero sí icono). Sin ninguno, la banda pinta solo el nombre.
+		// Logo del sitio: el del tema y, si no hay, el icono del sitio (hay sitios sin «custom_logo»
+		// pero con icono). Sin ninguno, la banda pinta solo el nombre.
 		$logo_id = absint( get_theme_mod( 'custom_logo' ) );
 		if ( 0 === $logo_id ) {
 			$logo_id = absint( get_option( 'site_icon' ) );
