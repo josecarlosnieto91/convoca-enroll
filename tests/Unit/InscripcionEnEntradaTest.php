@@ -271,4 +271,88 @@ class InscripcionEnEntradaTest extends TestCase {
 		$this->assertArrayNotHasKey( '_convoca_plazas_disponibles', (array) ( $GLOBALS['_wp_stores']['post_meta'][80] ?? array() ) );
 		$this->assertArrayNotHasKey( '_convoca_plazas_disponibles', (array) ( $GLOBALS['_wp_stores']['post_meta'][81] ?? array() ) );
 	}
+
+	/** El puente se engancha al guardado de una entrada. */
+	public function test_el_puente_se_engancha_al_guardado(): void {
+		$GLOBALS['_convoca_acciones'] = array();
+		Inscripcion_Entrada::enlazar();
+
+		$this->assertArrayHasKey( 'save_post', $GLOBALS['_convoca_acciones'] );
+		$this->assertContains( array( Inscripcion_Entrada::class, 'al_guardar' ), $GLOBALS['_convoca_acciones']['save_post'] );
+	}
+
+	/**
+	 * La sección del formulario: cerrada no pinta, y un tema o un filtro pueden quitarla.
+	 *
+	 * @return void
+	 */
+	public function test_la_seccion_del_formulario(): void {
+		$this->sembrar( 90, 'actividad', array( '_convoca_fecha_inicio' => gmdate( 'Y-m-d H:i:s', time() - 3600 ) ) );
+
+		$this->assertSame( '', Inscripcion_Entrada::seccion( 90, false ), 'cerrada y sin CPT: nada' );
+
+		$this->sembrar( 91, 'actividad', array( '_convoca_fecha_inicio' => gmdate( 'Y-m-d H:i:s', time() + 3600 ) ) );
+		add_shortcode( 'convoca_inscripcion_actual', static fn(): string => 'FORM' );
+
+		add_filter( 'convoca_enroll_form_en_ficha', '__return_false' );
+		$this->assertSame( '', Inscripcion_Entrada::seccion( 91, true ), 'el filtro manda' );
+		$GLOBALS['_wp_filters'] = array();
+
+		$GLOBALS['convoca_test_query']['tema_soporta'] = true;
+		$this->assertSame( '', Inscripcion_Entrada::seccion( 91, true ), 'un tema que lo pinta se queda el relevo' );
+		$GLOBALS['convoca_test_query']['tema_soporta'] = false;
+
+		$this->assertSame( 'FORM', Inscripcion_Entrada::seccion( 91, true ) );
+	}
+
+	/**
+	 * El aforo se copia a la tabla de Core al guardar una entrada inscribible.
+	 *
+	 * El arnés no trae el plugin hermano: se dobla la primitiva con el mismo contrato.
+	 *
+	 * @return void
+	 */
+	public function test_el_aforo_se_sincroniza_con_la_tabla(): void {
+		if ( ! class_exists( '\Convoca\Core\Plazas' ) ) {
+			eval( 'namespace Convoca\Core; class Plazas { public static function aforo( $t, $o ) { return 0; } public static function fijar_aforo( $t, $o, $a ) { return true; } public static function libres( $t, $o ) { return 5; } }' );
+		}
+
+		$this->sembrar(
+			100,
+			'post',
+			array(
+				'_convoca_has_event'          => '1',
+				'_convoca_event_registration' => '1',
+				'_convoca_event_places'       => '5',
+			)
+		);
+
+		Inscripcion_Entrada::al_guardar( 100, get_post( 100 ) );
+
+		// El aforo se fija en la tabla con las plazas de la caja; el espejo del panel lo prueba
+		// PlazasEnrollTest, aquí lo que se acredita es que el guardado llegue a la primitiva.
+		$this->assertSame( 5, \Convoca\Core\Plazas::$fijados[100] ?? null );
+	}
+
+	/** Detalles de lectura: fin propio, precio propio y fecha ilegible. */
+	public function test_las_lecturas_de_la_fuente(): void {
+		$this->sembrar( 110, 'actividad', array( '_convoca_fecha_fin' => '2027-01-10 12:00:00' ) );
+		$this->sembrar( 111, 'actividad', array( '_convoca_precio_socio_dia' => '9.50' ) );
+		$this->sembrar( 112, 'post', array( '_convoca_event_start_date' => 'un día de mayo' ) );
+		$this->sembrar( 113, 'post', array( '_convoca_has_event' => '1' ) );
+
+		$this->assertSame( '2027-01-10 12:00:00', Actividades_Fuente::fin( 110 ), 'la fecha de fin propia manda' );
+		$this->assertSame( 9.5, Actividades_Fuente::precio( 111 ), 'el precio propio manda' );
+		$this->assertSame( 'un día de mayo', Actividades_Fuente::inicio( 112 ), 'una fecha ilegible no se pierde' );
+		$this->assertSame( 0, Actividades_Fuente::plazas( 113 ) );
+		$this->assertSame( '', ( new \ReflectionMethod( Actividades_Fuente::class, 'normalizar' ) )->invoke( null, '' ) );
+	}
+
+	/** La ficha de una entrada sin evento no se toca. */
+	public function test_rellenar_meta_no_toca_lo_que_no_es_entrada(): void {
+		$this->sembrar( 120, 'actividad', array( '_convoca_plazas_totales' => '8' ) );
+		$meta = array( 'plazas_totales' => '8' );
+
+		$this->assertSame( $meta, Inscripcion_Entrada::rellenar_meta( $meta, 120 ) );
+	}
 }

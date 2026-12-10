@@ -20,6 +20,31 @@ namespace Convoca\Core {
 			/** @var array<int, int> Aforo por actividad. */
 			public static $aforos = array();
 
+			/** @var array<int, int> Aforo fijado por la última llamada. */
+			public static $fijados = array();
+
+			/** @var bool Fuerza que `fijar_aforo()` devuelva un error. */
+			public static $error_fijar = false;
+
+			/**
+			 * Doble de `Plazas::fijar_aforo()`.
+			 *
+			 * @param string $tipo   Tipo.
+			 * @param int    $objeto Id.
+			 * @param int    $aforo  Aforo.
+			 * @return true|\WP_Error
+			 */
+			public static function fijar_aforo( string $tipo, int $objeto, int $aforo ) {
+				if ( self::$error_fijar ) {
+					return new \WP_Error( 'aforo_por_debajo', 'Hay plazas ocupadas.' );
+				}
+
+				self::$fijados[ $objeto ] = $aforo;
+				self::$aforos[ $objeto ]  = $aforo;
+
+				return true;
+			}
+
 			/** @var array<string, mixed> Última reserva pedida. */
 			public static $ultima_reserva = array();
 
