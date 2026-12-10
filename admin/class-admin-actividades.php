@@ -647,6 +647,7 @@ class Admin_Actividades_List extends \WP_List_Table {
 	public function get_columns(): array {
 		return array(
 			'titulo'        => 'Actividad',
+			'origen'        => __( 'Origen', 'convoca-enroll' ),
 			'fecha'         => 'Fecha',
 			'ubicacion'     => 'Ubicación',
 			'plazas'        => 'Plazas',
@@ -662,30 +663,32 @@ class Admin_Actividades_List extends \WP_List_Table {
 
 		$search = stripslashes( sanitize_text_field( wp_unslash( $_GET['s'] ?? '' ) ) );
 
+		// El front unifica CPT + entradas con evento (`Actividades_Fuente`), pero el panel consultaba
+		// solo el CPT: una entrada inscribible existía para el visitante y no para quien gestiona
+		// (enroll#193). Se consultan las dos y se unen por id.
+		$permitidas = CPT_Actividad::get_allowed_activities_ids();
+
+		$ids = $this->ids_de_ambas_fuentes( $search, $permitidas );
+		if ( array() === $ids ) {
+			$this->items = array();
+			$this->set_pagination_args(
+				array(
+					'total_items' => 0,
+					'per_page'    => 20,
+				)
+			);
+			return;
+		}
+
 		$args = array(
-			'post_type'      => 'actividad',
+			'post_type'      => array( 'actividad', 'post' ),
+			'post__in'       => $ids,
 			'posts_per_page' => 20,
 			'paged'          => $this->get_pagenum(),
 			'post_status'    => array( 'publish', 'draft', 'private', 'future' ),
+			'orderby'        => 'date',
+			'order'          => 'DESC',
 		);
-
-		// Order by date; use meta order only when not searching (meta_key + s.
-		// produces an INNER JOIN that breaks the search JOIN).
-		if ( $search ) {
-			$args['orderby'] = 'date';
-			$args['order']   = 'DESC';
-			$args['s']       = $search;
-		} else {
-			$args['meta_key'] = '_convoca_fecha_inicio';
-			$args['orderby']  = 'meta_value';
-			$args['order']    = 'DESC';
-		}
-
-		// Filter by monitor if not admin.
-		$allowed_ids = CPT_Actividad::get_allowed_activities_ids();
-		if ( null !== $allowed_ids ) {
-			$args['post__in'] = $allowed_ids;
-		}
 
 		$query       = new \WP_Query( $args );
 		$this->items = (array) $query->posts;
@@ -697,8 +700,67 @@ class Admin_Actividades_List extends \WP_List_Table {
 		);
 	}
 
+	/**
+	 * Ids de las dos fuentes: el CPT y las entradas con evento e inscripción.
+	 *
+	 * La regla de qué entrada cuenta es la del front (`Actividades_Fuente`): tiene evento y admite
+	 * inscripción. Se aplican los mismos filtros de búsqueda y de actividades permitidas.
+	 *
+	 * @param string              $search      Búsqueda libre.
+	 * @param array<mixed>|null $permitidas Ids permitidos al usuario, o null si ve todas.
+	 * @return array<int,int>
+	 */
+	private function ids_de_ambas_fuentes( string $search, ?array $permitidas ): array {
+		$comun = array(
+			'posts_per_page' => 200,
+			'fields'         => 'ids',
+			'post_status'    => array( 'publish', 'draft', 'private', 'future' ),
+			'no_found_rows'  => true,
+		);
+
+		if ( '' !== $search ) {
+			$comun['s'] = $search;
+		}
+
+		if ( null !== $permitidas ) {
+			$comun['post__in'] = $permitidas;
+		}
+
+		$cpt = get_posts( $comun + array( 'post_type' => 'actividad' ) );
+
+		$entradas = get_posts(
+			$comun + array(
+				'post_type'  => 'post',
+				// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- las entradas inscribibles, por sus metas de evento.
+				'meta_query' => array(
+					array(
+						'key'   => '_convoca_has_event',
+						'value' => '1',
+					),
+					array(
+						'key'     => '_convoca_event_registration',
+						'value'   => '1',
+						'compare' => '=',
+					),
+				),
+			)
+		);
+
+		return array_values( array_unique( array_merge( array_map( 'intval', $cpt ), array_map( 'intval', $entradas ) ) ) );
+	}
+
+	protected function column_origen( mixed $item ): string {
+		return 'actividad' === $item->post_type
+			? '<span class="convoca-badge">' . esc_html__( 'Actividad', 'convoca-enroll' ) . '</span>'
+			: '<span class="convoca-badge" style="background:#2271b1;color:#fff;">' . esc_html__( 'Entrada', 'convoca-enroll' ) . '</span>';
+	}
+
 	protected function column_titulo( mixed $item ): string {
-		$edit    = admin_url( 'admin.php?page=convoca-enroll-actividad-editor&id=' . $item->ID );
+		// El editor propio es del CPT: una entrada se edita en el suyo, o «Gestionar» llevaría a un
+		// formulario de actividad vacío (enroll#193).
+		$edit    = 'actividad' === $item->post_type
+			? admin_url( 'admin.php?page=convoca-enroll-actividad-editor&id=' . $item->ID )
+			: admin_url( 'post.php?post=' . $item->ID . '&action=edit' );
 		$externa = get_post_meta( $item->ID, '_convoca_actividad_externa', true );
 		$badge   = $externa === '1' ? ' <span class="convoca-badge convoca-badge--externa" style="background:#00a32a;color:#fff;">🌐</span>' : '';
 
@@ -714,6 +776,10 @@ class Admin_Actividades_List extends \WP_List_Table {
 
 	protected function column_fecha( mixed $item ): string {
 		$fecha = get_post_meta( $item->ID, '_convoca_fecha_inicio', true );
+		if ( '' === (string) $fecha ) {
+			// La clave canónica del evento en Core (una entrada no tiene `_convoca_fecha_inicio`).
+			$fecha = get_post_meta( $item->ID, '_convoca_event_start_date', true );
+		}
 		return $fecha ? esc_html( \Convoca\Core\Utils::format_date( $fecha, 'd/m/Y H:i' ) ) : '—';
 	}
 

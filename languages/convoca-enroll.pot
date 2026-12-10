@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-10T18:21:59+00:00\n"
-"Project-Id-Version: Convoca Enroll 2.18.7\n"
+"POT-Creation-Date: 2026-12-10T18:42:51+00:00\n"
+"Project-Id-Version: Convoca Enroll 2.18.8\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/convoca-enroll\n"
 "X-Domain: convoca-enroll\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -290,7 +290,34 @@ msgstr ""
 msgid "Error al duplicar la actividad."
 msgstr ""
 
-#: admin/class-admin-actividades.php:765
+#: admin/class-admin-actividades.php:650
+msgid "Origen"
+msgstr ""
+
+#: admin/class-admin-actividades.php:754
+#: admin/class-admin-evaluaciones-list.php:43
+#: admin/class-admin-monitor-crm.php:189
+#: admin/class-admin-page.php:962
+#: admin/class-admin-reports.php:1197
+#: includes/CPT_Actividad.php:163
+#: includes/plantillas-defecto.php:33
+#: includes/plantillas-defecto.php:73
+#: includes/plantillas-defecto.php:92
+#: includes/plantillas-defecto.php:118
+#: includes/plantillas-defecto.php:155
+#: includes/plantillas-defecto.php:178
+#: includes/plantillas-defecto.php:208
+#: includes/plantillas-defecto.php:235
+#: media/class-poster-engine.php:439
+#: media/class-poster-engine.php:583
+msgid "Actividad"
+msgstr ""
+
+#: admin/class-admin-actividades.php:755
+msgid "Entrada"
+msgstr ""
+
+#: admin/class-admin-actividades.php:831
 msgid "Crear anuncio"
 msgstr ""
 
@@ -520,24 +547,6 @@ msgstr ""
 #: admin/class-admin-evaluaciones-list.php:42
 #: admin/class-admin-page.php:432
 msgid "Título"
-msgstr ""
-
-#: admin/class-admin-evaluaciones-list.php:43
-#: admin/class-admin-monitor-crm.php:189
-#: admin/class-admin-page.php:962
-#: admin/class-admin-reports.php:1197
-#: includes/CPT_Actividad.php:163
-#: includes/plantillas-defecto.php:33
-#: includes/plantillas-defecto.php:73
-#: includes/plantillas-defecto.php:92
-#: includes/plantillas-defecto.php:118
-#: includes/plantillas-defecto.php:155
-#: includes/plantillas-defecto.php:178
-#: includes/plantillas-defecto.php:208
-#: includes/plantillas-defecto.php:235
-#: media/class-poster-engine.php:439
-#: media/class-poster-engine.php:583
-msgid "Actividad"
 msgstr ""
 
 #: admin/class-admin-evaluaciones-list.php:44

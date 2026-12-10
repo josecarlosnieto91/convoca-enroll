@@ -1,3 +1,22 @@
+## [2.18.8] — 2026-12-11
+
+### Corregido
+
+- **Las entradas con evento e inscripción aparecen en Enroll › Actividades** (enroll#193). El front ya
+  unificaba las dos fuentes (`Actividades_Fuente`: CPT + entradas con evento), pero el panel consultaba
+  **solo el CPT**: una entrada inscribible existía para el visitante y no para quien gestiona. Ahora el
+  listado recoge los ids de las dos fuentes —con la misma regla del front: `_convoca_has_event` y
+  `_convoca_event_registration`— y une por id.
+- **Columna «Origen»** (Actividad / Entrada) para saber qué se está mirando.
+- **«Gestionar» no pierde el contexto**: el editor propio es del CPT; una entrada abre su editor de
+  entrada (`post.php?post=N&action=edit`), no un formulario de actividad vacío.
+- La columna de fecha lee `_convoca_event_start_date` cuando el elemento es una entrada.
+
+### Pruebas
+
+- Contrato del listado actualizado: las dos fuentes, la regla del front en la consulta y la unión por
+  id.
+
 ## [2.18.7] — 2026-12-11
 
 ### Cambiado

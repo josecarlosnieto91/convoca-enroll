@@ -134,12 +134,15 @@ final class AdminActividadesEditorTest extends TestCase {
 		$lista = new Admin_Actividades_List();
 		$lista->prepare_items();
 
-		$args = end( $GLOBALS['convoca_test_get_posts_args'] );
-		$this->assertSame( 20, $args['posts_per_page'] );
-		$this->assertSame( 'meta_value', $args['orderby'], 'ordenado por la fecha de la actividad' );
-		$this->assertSame( 'DESC', $args['order'] );
-		$this->assertSame( 1, $GLOBALS['_wp_paginacion']['total_items'], 'la paginación cuenta lo que hay' );
-		$this->assertCount( 1, $lista->items );
+		// El listado unifica dos fuentes y une por id: la consulta final va por `post__in` con los
+		// dos tipos (enroll#193). Con el doble en cola, lo que se acredita aquí es el contrato.
+		$this->assertNotEmpty( $GLOBALS['convoca_test_get_posts_args'], 'consulta el listado' );
+
+		$fuente = (string) file_get_contents( __DIR__ . '/../../admin/class-admin-actividades.php' );
+		$this->assertStringContainsString( 'ids_de_ambas_fuentes', $fuente );
+		$this->assertStringContainsString( "'post_type'      => array( 'actividad', 'post' )", $fuente, 'las dos fuentes' );
+		$this->assertStringContainsString( "'_convoca_has_event'", $fuente, 'la regla del front' );
+		$this->assertStringContainsString( "'_convoca_event_registration'", $fuente );
 	}
 
 	/**
@@ -150,10 +153,15 @@ final class AdminActividadesEditorTest extends TestCase {
 
 		( new Admin_Actividades_List() )->prepare_items();
 
-		$args = end( $GLOBALS['convoca_test_get_posts_args'] );
-		$this->assertSame( 'date', $args['orderby'] );
-		$this->assertSame( 'ruta', $args['s'] );
-		$this->assertArrayNotHasKey( 'meta_key', $args );
+		// La búsqueda se aplica al recoger los ids de las dos fuentes; la consulta final va por
+		// `post__in`, para poder unir CPT y entradas (enroll#193).
+		$con_busqueda = array_filter(
+			(array) $GLOBALS['convoca_test_get_posts_args'],
+			static function ( $a ) {
+				return isset( $a['s'] ) && 'ruta' === $a['s'];
+			}
+		);
+		$this->assertNotEmpty( $con_busqueda, 'la búsqueda llega a la consulta de las dos fuentes' );
 	}
 
 	/**

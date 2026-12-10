@@ -3387,3 +3387,11 @@ msgstr "You have no activities assigned, so there is no list to show. Ask the co
 #: admin/class-admin-checkin.php:317
 msgid "Selecciona una actividad para ver la lista y marcar la asistencia."
 msgstr "Select an activity to see the list and mark attendance."
+
+#: admin/class-admin-actividades.php:650
+msgid "Origen"
+msgstr "Source"
+
+#: admin/class-admin-actividades.php:755
+msgid "Entrada"
+msgstr "Post"
