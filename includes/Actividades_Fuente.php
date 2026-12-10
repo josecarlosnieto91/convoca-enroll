@@ -79,13 +79,14 @@ final class Actividades_Fuente {
 	 * (enroll#194). Antes cada cron consultaba solo el CPT y una entrada-evento no recibía ni un
 	 * correo.
 	 *
+	 * @param array<int,string> $estados Estados a incluir; por defecto, solo publicadas.
 	 * @return array<int,int>
 	 */
-	public static function ids_inscribibles(): array {
+	public static function ids_inscribibles( array $estados = array( 'publish' ) ): array {
 		$cpt = get_posts(
 			array(
 				'post_type'      => self::CPT,
-				'post_status'    => 'publish',
+				'post_status'    => $estados,
 				'posts_per_page' => -1,
 				'fields'         => 'ids',
 				'no_found_rows'  => true,
@@ -95,7 +96,7 @@ final class Actividades_Fuente {
 		$entradas = get_posts(
 			array(
 				'post_type'      => 'post',
-				'post_status'    => 'publish',
+				'post_status'    => $estados,
 				'posts_per_page' => -1,
 				'fields'         => 'ids',
 				'no_found_rows'  => true,
@@ -114,7 +115,13 @@ final class Actividades_Fuente {
 			)
 		);
 
-		return array_values( array_unique( array_merge( array_map( 'intval', (array) $cpt ), array_map( 'intval', (array) $entradas ) ) ) );
+		// `fields => 'ids'` devuelve ids, pero un filtro de terceros puede colar objetos: se acepta
+		// cualquiera de las dos formas antes de unir.
+		$a_id = static function ( $elemento ): int {
+			return (int) ( is_object( $elemento ) ? ( $elemento->ID ?? 0 ) : $elemento );
+		};
+
+		return array_values( array_unique( array_merge( array_map( $a_id, (array) $cpt ), array_map( $a_id, (array) $entradas ) ) ) );
 	}
 
 	/**

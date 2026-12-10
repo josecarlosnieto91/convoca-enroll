@@ -70,6 +70,34 @@ class Metabox_Recordatorios_Entrada {
 				esc_html( (string) $etiqueta )
 			);
 		}
+
+		// Responsables: sin ellos, solo un administrador puede validar el QR de la entrada
+		// (enroll#195). Es el mismo meta que lee `CPT_Actividad::is_user_responsible()`.
+		$actuales = array_map( 'trim', explode( ',', (string) get_post_meta( (int) $post->ID, '_convoca_responsables', true ) ) );
+		$usuarios = get_users(
+			array(
+				'role__in' => array( 'administrator', 'editor', 'author', 'monitor_actividad' ),
+				'orderby'  => 'display_name',
+				'order'    => 'ASC',
+			)
+		);
+
+		echo '<hr><p><label for="convoca_responsables"><strong>' . esc_html__( 'Monitores / Responsables', 'convoca-enroll' ) . '</strong></label></p>';
+		echo '<select id="convoca_responsables" name="convoca_responsables[]" multiple style="width:100%;height:110px">';
+		foreach ( (array) $usuarios as $usuario ) {
+			printf(
+				'<option value="%1$d" %2$s>%3$s (%4$s)</option>',
+				(int) $usuario->ID,
+				in_array( (string) $usuario->ID, $actuales, true ) ? 'selected' : '',
+				esc_html( (string) $usuario->display_name ),
+				esc_html( (string) $usuario->user_email )
+			);
+		}
+		echo '</select>';
+
+		if ( array( '' ) === $actuales || array() === array_filter( $actuales ) ) {
+			echo '<p class="description" style="color:#b32d2e">' . esc_html__( 'Sin responsables: solo un administrador podrá validar el QR de esta entrada.', 'convoca-enroll' ) . '</p>';
+		}
 	}
 
 	/**
@@ -105,6 +133,11 @@ class Metabox_Recordatorios_Entrada {
 		}
 
 		$enviadas = is_array( $_POST['convoca_reminder'] ?? null ) ? array_map( 'sanitize_key', (array) wp_unslash( $_POST['convoca_reminder'] ) ) : array();
+
+		$responsables = is_array( $_POST['convoca_responsables'] ?? null )
+			? array_filter( array_map( 'absint', (array) wp_unslash( $_POST['convoca_responsables'] ) ) )
+			: array();
+		update_post_meta( $post_id, '_convoca_responsables', implode( ',', $responsables ) );
 
 		foreach ( array_keys( CPT_Actividad::reminder_types() ) as $slug ) {
 			// Se guarda explícito también el «no»: si solo se guardara el «sí», apagar un aviso no

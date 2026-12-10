@@ -1,3 +1,23 @@
+## [2.18.10] — 2026-12-11
+
+### Corregido
+
+- **El check-in cubre las entradas con evento** (enroll#195). El selector del panel consultaba solo el
+  CPT `actividad` mientras la entrada-evento generaba su `_convoca_checkin_token` y su QR por correo:
+  el QR existía y no había quien lo validase salvo un administrador. Ahora el selector pide las dos
+  fuentes (`Actividades_Fuente::ids_inscribibles()` con los estados del panel) y ordena por la fecha
+  real de cada tipo.
+- **Responsables en la entrada**: la misma caja de la entrada incluye «Monitores / Responsables»,
+  guardando `_convoca_responsables` — el meta que ya lee `CPT_Actividad::is_user_responsible()`, así
+  que el permiso funciona sin tocar el modelo.
+- **Aviso en vez de silencio**: si una entrada con evento no tiene responsables, el panel lo dice antes
+  de abrir el escáner (solo un administrador podrá validar).
+
+### Pruebas
+
+- `CheckinEntradasTest`: selector con las dos fuentes, responsables en la caja y el aviso.
+- Las pruebas del panel de asistencia siembran la consulta nueva (CPT, entradas-evento y panel).
+
 ## [2.18.9] — 2026-12-11
 
 ### Corregido

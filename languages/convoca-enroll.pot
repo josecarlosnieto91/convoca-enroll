@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-10T18:58:29+00:00\n"
-"Project-Id-Version: Convoca Enroll 2.18.9\n"
+"POT-Creation-Date: 2026-12-10T19:07:47+00:00\n"
+"Project-Id-Version: Convoca Enroll 2.18.10\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/convoca-enroll\n"
 "X-Domain: convoca-enroll\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -131,6 +131,7 @@ msgstr ""
 
 #: admin/class-admin-actividades.php:265
 #: includes/CPT_Actividad.php:293
+#: includes/Metabox_Recordatorios_Entrada.php:85
 msgid "Monitores / Responsables"
 msgstr ""
 
@@ -325,84 +326,88 @@ msgstr ""
 msgid "No tienes permisos para hacer check-in."
 msgstr ""
 
-#: admin/class-admin-checkin.php:99
+#: admin/class-admin-checkin.php:106
 msgid "No tienes permiso para ver inscripciones de esta actividad."
 msgstr ""
 
-#: admin/class-admin-checkin.php:101
+#: admin/class-admin-checkin.php:108
 msgid "Volver al listado"
 msgstr ""
 
-#: admin/class-admin-checkin.php:102
+#: admin/class-admin-checkin.php:109
 msgid "Acceso denegado"
 msgstr ""
 
-#: admin/class-admin-checkin.php:152
+#: admin/class-admin-checkin.php:159
 #: admin/class-admin-monitor-crm.php:195
 #: admin/class-admin-page.php:207
 #: admin/class-admin-page.php:208
 msgid "Asistencia"
 msgstr ""
 
-#: admin/class-admin-checkin.php:165
+#: admin/class-admin-checkin.php:172
 msgid "Abrir escáner"
 msgstr ""
 
-#: admin/class-admin-checkin.php:167
+#: admin/class-admin-checkin.php:174
 msgid "El escáner abre en una pestaña nueva; desde ahí puedes instalar la app en el móvil."
 msgstr ""
 
-#: admin/class-admin-checkin.php:169
+#: admin/class-admin-checkin.php:176
 msgid "Elige una actividad y podrás abrir el escáner con ella."
 msgstr ""
 
-#: admin/class-admin-checkin.php:177
+#: admin/class-admin-checkin.php:188
+msgid "Esta entrada no tiene responsables asignados: solo un administrador podrá validar su QR. Asígnalos en «Monitores / Responsables», dentro de la entrada."
+msgstr ""
+
+#: admin/class-admin-checkin.php:199
 msgid "Seleccionar actividad:"
 msgstr ""
 
-#: admin/class-admin-checkin.php:179
+#: admin/class-admin-checkin.php:201
 msgid "— Seleccionar —"
 msgstr ""
 
-#: admin/class-admin-checkin.php:191
+#: admin/class-admin-checkin.php:213
 msgid "Buscar participante..."
 msgstr ""
 
-#: admin/class-admin-checkin.php:192
+#: admin/class-admin-checkin.php:214
 #: admin/class-admin-reports.php:1176
 #: admin/class-email-queue-list.php:203
 msgid "Filtrar"
 msgstr ""
 
-#: admin/class-admin-checkin.php:217
+#: admin/class-admin-checkin.php:239
 msgid "Ver la actividad"
 msgstr ""
 
-#: admin/class-admin-checkin.php:218
+#: admin/class-admin-checkin.php:240
 msgid "Asistidos:"
 msgstr ""
 
-#: admin/class-admin-checkin.php:220
+#: admin/class-admin-checkin.php:242
 msgid "de"
 msgstr ""
 
-#: admin/class-admin-checkin.php:221
+#: admin/class-admin-checkin.php:243
 msgid "inscritos"
 msgstr ""
 
-#: admin/class-admin-checkin.php:223
+#: admin/class-admin-checkin.php:245
 msgid "en espera"
 msgstr ""
 
-#: admin/class-admin-checkin.php:231
-#: admin/class-admin-checkin.php:251
+#: admin/class-admin-checkin.php:253
+#: admin/class-admin-checkin.php:273
 #: admin/class-admin-monitor-crm.php:564
 #: includes/Checkin_Handler.php:832
 msgid "Participante"
 msgstr ""
 
-#: admin/class-admin-checkin.php:232
-#: admin/class-admin-checkin.php:269
+#: admin/class-admin-checkin.php:254
+#: admin/class-admin-checkin.php:291
 #: admin/class-admin-monitor-crm.php:566
 #: admin/class-admin-page.php:962
 #: admin/class-admin-settings.php:70
@@ -411,60 +416,60 @@ msgstr ""
 msgid "Estado"
 msgstr ""
 
-#: admin/class-admin-checkin.php:233
-#: admin/class-admin-checkin.php:274
+#: admin/class-admin-checkin.php:255
+#: admin/class-admin-checkin.php:296
 msgid "Pago"
 msgstr ""
 
-#: admin/class-admin-checkin.php:234
+#: admin/class-admin-checkin.php:256
 #: admin/class-admin-monitor-crm.php:571
 #: includes/Checkin_PWA.php:90
 msgid "Check-in"
 msgstr ""
 
-#: admin/class-admin-checkin.php:239
+#: admin/class-admin-checkin.php:261
 msgid "No hay inscripciones para esta actividad."
 msgstr ""
 
-#: admin/class-admin-checkin.php:257
+#: admin/class-admin-checkin.php:279
 msgid "Ver inscripción"
 msgstr ""
 
-#: admin/class-admin-checkin.php:263
+#: admin/class-admin-checkin.php:285
 msgid "Ficha de socio"
 msgstr ""
 
-#: admin/class-admin-checkin.php:285
+#: admin/class-admin-checkin.php:307
 #: admin/class-admin-reports.php:50
 #: includes/CPT_Inscripcion.php:82
 msgid "Lista de espera"
 msgstr ""
 
-#: admin/class-admin-checkin.php:286
+#: admin/class-admin-checkin.php:308
 msgid "Pago pendiente"
 msgstr ""
 
-#: admin/class-admin-checkin.php:287
+#: admin/class-admin-checkin.php:309
 msgid "Sin confirmar"
 msgstr ""
 
-#: admin/class-admin-checkin.php:299
+#: admin/class-admin-checkin.php:321
 #: admin/class-admin-page.php:909
 msgid "Registrado"
 msgstr ""
 
-#: admin/class-admin-checkin.php:299
+#: admin/class-admin-checkin.php:321
 #: admin/class-admin-inscripciones.php:144
 #: admin/class-admin-page.php:893
 #: includes/CPT_Inscripcion.php:79
 msgid "Pendiente"
 msgstr ""
 
-#: admin/class-admin-checkin.php:313
+#: admin/class-admin-checkin.php:335
 msgid "No tienes actividades asignadas, así que no hay lista que mostrar. Pide a la coordinación que te asigne como responsable de una actividad."
 msgstr ""
 
-#: admin/class-admin-checkin.php:317
+#: admin/class-admin-checkin.php:339
 msgid "Selecciona una actividad para ver la lista y marcar la asistencia."
 msgstr ""
 
@@ -2048,6 +2053,10 @@ msgstr ""
 
 #: includes/Metabox_Recordatorios_Entrada.php:63
 msgid "Si no tocas nada, se envían todos. Desmarca los que no quieras para esta entrada."
+msgstr ""
+
+#: includes/Metabox_Recordatorios_Entrada.php:99
+msgid "Sin responsables: solo un administrador podrá validar el QR de esta entrada."
 msgstr ""
 
 #: includes/Motor_Inscripcion.php:185

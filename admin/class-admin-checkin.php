@@ -42,17 +42,22 @@ class Admin_Checkin {
 		$search       = sanitize_text_field( $_GET['s'] ?? '' );
 
 		// Get upcoming and recent activities for the dropdown, filtered by monitor assignment.
-		$allowed_ids      = CPT_Actividad::get_allowed_activities_ids();
+		$allowed_ids = CPT_Actividad::get_allowed_activities_ids();
+		// El selector lista las dos fuentes: una entrada con evento e inscripción tiene QR y hay que
+		// poder validarlo desde el móvil (enroll#195).
+		$inscribibles     = Actividades_Fuente::ids_inscribibles( array( 'publish', 'future', 'draft', 'private' ) );
 		$actividades_args = array(
-			'post_type'      => 'actividad',
+			'post_type'      => array( Actividades_Fuente::CPT, 'post' ),
+			'post__in'       => null === $allowed_ids
+				? $inscribibles
+				: array_values( array_intersect( array_map( 'intval', $inscribibles ), array_map( 'intval', $allowed_ids ) ) ),
 			'posts_per_page' => 50,
 			'post_status'    => array( 'publish', 'future', 'draft', 'private' ),
-			'orderby'        => 'meta_value',
-			'meta_key'       => '_convoca_fecha_inicio',
+			'orderby'        => 'date',
 			'order'          => 'DESC',
 		);
-		if ( null !== $allowed_ids ) {
-			$actividades_args['post__in'] = $allowed_ids;
+		if ( array() === $actividades_args['post__in'] ) {
+			$actividades_args['post__in'] = array( 0 );
 		}
 		$actividades = get_posts( $actividades_args );
 
@@ -64,8 +69,10 @@ class Admin_Checkin {
 		usort(
 			$actividades,
 			function ( $a, $b ) use ( $hoy ) {
-				$a_fecha  = (string) get_post_meta( $a->ID, '_convoca_fecha_inicio', true );
-				$b_fecha  = (string) get_post_meta( $b->ID, '_convoca_fecha_inicio', true );
+				$a_ts     = Actividades_Fuente::inicio_ts( (int) $a->ID );
+				$b_ts     = Actividades_Fuente::inicio_ts( (int) $b->ID );
+				$a_fecha  = $a_ts > 0 ? (string) wp_date( 'Y-m-d', $a_ts ) : '';
+				$b_fecha  = $b_ts > 0 ? (string) wp_date( 'Y-m-d', $b_ts ) : '';
 				$a_pasada = ( $a_fecha < $hoy );
 				$b_pasada = ( $b_fecha < $hoy );
 
@@ -169,6 +176,21 @@ class Admin_Checkin {
 					<span class="description"><?php esc_html_e( 'Elige una actividad y podrás abrir el escáner con ella.', 'convoca-enroll' ); ?></span>
 				<?php endif; ?>
 			</p>
+			<?php
+			// Una entrada sin responsables deja el QR sin quien lo valide, y antes fallaba en
+			// silencio (enroll#195): se dice aquí, antes de abrir el escáner.
+			if ( $actividad_id > 0 ) :
+				$sin_responsables = '' === trim( (string) get_post_meta( (int) $actividad_id, '_convoca_responsables', true ) );
+				$es_entrada       = Actividades_Fuente::es_entrada_con_evento( (int) $actividad_id );
+				if ( $sin_responsables && $es_entrada && ! current_user_can( 'manage_options' ) ) :
+					?>
+					<div class="notice notice-warning inline">
+						<p><?php esc_html_e( 'Esta entrada no tiene responsables asignados: solo un administrador podrá validar su QR. Asígnalos en «Monitores / Responsables», dentro de la entrada.', 'convoca-enroll' ); ?></p>
+					</div>
+					<?php
+				endif;
+			endif;
+			?>
 
 			<div class="conv-checkin-filters">
 				<form method="get" action="">

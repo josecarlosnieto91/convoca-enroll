@@ -133,7 +133,7 @@ final class AdminCheckinTest extends TestCase {
 		$futura  = $this->actividad( 2, $manana, 'La de mañana' );
 		$vieja   = $this->actividad( 3, $pasada, 'La de la semana pasada' );
 
-		$GLOBALS['convoca_test_get_posts_cola'] = array( array( $futura, $deHoy, $vieja ), array() );
+		$GLOBALS['convoca_test_get_posts_cola'] = array( array( $futura, $deHoy, $vieja ), array(), array( $futura, $deHoy, $vieja ) );
 
 		$html = $this->pintar();
 
@@ -151,7 +151,7 @@ final class AdminCheckinTest extends TestCase {
 		$cercana  = $this->actividad( 5, $manana, 'Mañana' );
 		$lejana   = $this->actividad( 6, $masTarde, 'En diez días' );
 
-		$GLOBALS['convoca_test_get_posts_cola'] = array( array( $lejana, $cercana ), array() );
+		$GLOBALS['convoca_test_get_posts_cola'] = array( array( $lejana, $cercana ), array(), array( $lejana, $cercana ) );
 
 		$html = $this->pintar();
 
@@ -168,7 +168,7 @@ final class AdminCheckinTest extends TestCase {
 		$reciente = $this->actividad( 7, $ayer, 'Ayer' );
 		$vieja    = $this->actividad( 8, $antier, 'Hace tres días' );
 
-		$GLOBALS['convoca_test_get_posts_cola'] = array( array( $vieja, $reciente ), array() );
+		$GLOBALS['convoca_test_get_posts_cola'] = array( array( $vieja, $reciente ), array(), array( $vieja, $reciente ) );
 
 		$html = $this->pintar();
 
@@ -204,7 +204,7 @@ final class AdminCheckinTest extends TestCase {
 		$luis = $this->inscripcion( 21, 'Luis', 'luis@example.test' );
 
 		$_GET['actividad_id'] = '11';
-		$GLOBALS['convoca_test_get_posts_cola'] = array( array( $GLOBALS['_wp_stores']['posts'][11] ), array( $ana, $luis ) );
+		$GLOBALS['convoca_test_get_posts_cola'] = array( array( $GLOBALS['_wp_stores']['posts'][11] ), array(), array( $GLOBALS['_wp_stores']['posts'][11] ), array( $ana, $luis ) );
 
 		$html = $this->pintar();
 
@@ -224,7 +224,7 @@ final class AdminCheckinTest extends TestCase {
 		$GLOBALS['_wp_stores']['post_meta'][32]['_convoca_estado'] = 'pendiente_pago';
 
 		$_GET['actividad_id'] = '14';
-		$GLOBALS['convoca_test_get_posts_cola'] = array( array( $GLOBALS['_wp_stores']['posts'][14] ), array( $ana, $eva, $pablo ) );
+		$GLOBALS['convoca_test_get_posts_cola'] = array( array( $GLOBALS['_wp_stores']['posts'][14] ), array(), array( $GLOBALS['_wp_stores']['posts'][14] ), array( $ana, $eva, $pablo ) );
 
 		$html = $this->pintar();
 
@@ -241,7 +241,7 @@ final class AdminCheckinTest extends TestCase {
 		$this->actividad( 13, current_time( 'Y-m-d' ) );
 		$_GET['actividad_id'] = '13';
 		$_GET['s']            = 'ana';
-		$GLOBALS['convoca_test_get_posts_cola'] = array( array( $GLOBALS['_wp_stores']['posts'][13] ), array() );
+		$GLOBALS['convoca_test_get_posts_cola'] = array( array( $GLOBALS['_wp_stores']['posts'][13] ), array(), array( $GLOBALS['_wp_stores']['posts'][13] ) );
 
 		$this->pintar();
 
@@ -259,7 +259,7 @@ final class AdminCheckinTest extends TestCase {
 	 */
 	public function test_no_hay_aviso_de_licencia(): void {
 		$this->actividad( 12, current_time( 'Y-m-d' ) );
-		$GLOBALS['convoca_test_get_posts_cola'] = array( array( $GLOBALS['_wp_stores']['posts'][12] ), array() );
+		$GLOBALS['convoca_test_get_posts_cola'] = array( array( $GLOBALS['_wp_stores']['posts'][12] ), array(), array( $GLOBALS['_wp_stores']['posts'][12] ) );
 
 		// El aviso prometía cerrar la PWA y no cerraba nada: manifiesto y service worker se servían
 		// igual. Se fue con la puerta (enroll#188).

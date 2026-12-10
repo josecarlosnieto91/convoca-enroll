@@ -3403,3 +3403,11 @@ msgstr "Convoca · Registration reminders"
 #: includes/Metabox_Recordatorios_Entrada.php:63
 msgid "Si no tocas nada, se envían todos. Desmarca los que no quieras para esta entrada."
 msgstr "If you leave it alone, all are sent. Untick the ones you do not want for this post."
+
+#: admin/class-admin-checkin.php:188
+msgid "Esta entrada no tiene responsables asignados: solo un administrador podrá validar su QR. Asígnalos en «Monitores / Responsables», dentro de la entrada."
+msgstr "This post has no responsables assigned: only an administrator will be able to validate its QR. Assign them under «Monitores / Responsables» inside the post."
+
+#: includes/Metabox_Recordatorios_Entrada.php:99
+msgid "Sin responsables: solo un administrador podrá validar el QR de esta entrada."
+msgstr "No responsables: only an administrator will be able to validate this post's QR."
