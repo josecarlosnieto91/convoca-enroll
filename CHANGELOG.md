@@ -1,3 +1,23 @@
+## [2.18.15] — 2026-12-11
+
+### Añadido
+
+- **Pantalla de medios de la actividad** (enroll#197). El motor y la API existían desde meses y solo se
+  podían usar por REST a mano: ni en demo, ni en Lugg, ni en Biodevas se había generado nunca un cartel
+  desde el panel. Ahora hay una pantalla —sin entrada de menú: se llega desde la actividad— con:
+  - **Cartel**: plantilla (las de `Template_Manager`, no una lista copiada), formato cuadrado o story,
+    generar, previsualizar, descargar, y aviso de las filas que no cupieron (`omitidas`).
+  - **Entrada de anuncio**: botón que la crea y casilla —marcada por defecto— para enlazar la ficha
+    (`_convoca_entrada_relacionada`), de modo que quede una sola URL pública.
+  - **QR de check-in**: previsualización y descarga.
+  - Acción **«Medios»** en el listado de actividades, solo con `convoca_manage_media`.
+- `POST /media/blog/create` acepta `link_activity` y devuelve `linked`.
+
+### Pruebas
+
+- `PantallaMediosTest`: registro con la capacidad del módulo y sin menú, plantillas del gestor real, cada
+  ruta del JS con su botón en la pantalla, acción en el listado con permiso y el enlace de la ficha.
+
 ## [2.18.14] — 2026-12-11
 
 ### Corregido

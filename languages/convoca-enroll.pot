@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-10T19:41:48+00:00\n"
-"Project-Id-Version: Convoca Enroll 2.18.14\n"
+"POT-Creation-Date: 2026-12-10T19:47:26+00:00\n"
+"Project-Id-Version: Convoca Enroll 2.18.15\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/convoca-enroll\n"
 "X-Domain: convoca-enroll\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -332,6 +332,14 @@ msgstr ""
 
 #: admin/class-admin-actividades.php:853
 msgid "Crear anuncio"
+msgstr ""
+
+#: admin/class-admin-actividades.php:861
+msgid "Cartel, entrada de anuncio y QR"
+msgstr ""
+
+#: admin/class-admin-actividades.php:862
+msgid "Medios"
 msgstr ""
 
 #: admin/class-admin-checkin.php:38
@@ -710,6 +718,123 @@ msgstr ""
 
 #: admin/class-admin-logs.php:87
 msgid "Borrar logs de Enroll"
+msgstr ""
+
+#: admin/class-admin-medios.php:54
+#: admin/class-admin-medios.php:55
+#: admin/class-admin-medios.php:125
+msgid "Medios de la actividad"
+msgstr ""
+
+#: admin/class-admin-medios.php:88
+msgid "Generando cartel…"
+msgstr ""
+
+#: admin/class-admin-medios.php:89
+msgid "Cartel generado."
+msgstr ""
+
+#: admin/class-admin-medios.php:90
+msgid "No se pudo generar el cartel."
+msgstr ""
+
+#: admin/class-admin-medios.php:91
+msgid "Filas que no cupieron en el cartel:"
+msgstr ""
+
+#: admin/class-admin-medios.php:92
+msgid "Creando la entrada…"
+msgstr ""
+
+#: admin/class-admin-medios.php:93
+msgid "Entrada creada."
+msgstr ""
+
+#: admin/class-admin-medios.php:94
+msgid "Ya existe una entrada de anuncio para esta actividad."
+msgstr ""
+
+#: admin/class-admin-medios.php:95
+msgid "Genera primero un cartel."
+msgstr ""
+
+#: admin/class-admin-medios.php:118
+msgid "No tienes permiso para gestionar los medios de esta actividad."
+msgstr ""
+
+#: admin/class-admin-medios.php:126
+msgid "Elige una actividad para ver sus medios."
+msgstr ""
+
+#. translators: %s: activity title
+#: admin/class-admin-medios.php:134
+#, php-format
+msgid "Medios · %s"
+msgstr ""
+
+#: admin/class-admin-medios.php:138
+msgid "Volver a la actividad"
+msgstr ""
+
+#: admin/class-admin-medios.php:145
+msgid "Cartel"
+msgstr ""
+
+#: admin/class-admin-medios.php:148
+msgid "Plantilla"
+msgstr ""
+
+#: admin/class-admin-medios.php:159
+msgid "Formato"
+msgstr ""
+
+#: admin/class-admin-medios.php:163
+msgid "Cuadrado 1080×1080"
+msgstr ""
+
+#: admin/class-admin-medios.php:163
+msgid "Story 1080×1920"
+msgstr ""
+
+#: admin/class-admin-medios.php:171
+msgid "Generar cartel"
+msgstr ""
+
+#: admin/class-admin-medios.php:180
+msgid "Cartel de la actividad"
+msgstr ""
+
+#: admin/class-admin-medios.php:181
+msgid "Descargar"
+msgstr ""
+
+#: admin/class-admin-medios.php:187
+msgid "Entrada de anuncio"
+msgstr ""
+
+#: admin/class-admin-medios.php:189
+msgid "Crea una entrada del sitio a partir de esta actividad. Si marcas la casilla, la ficha de la actividad redirige a la entrada y queda una sola URL pública."
+msgstr ""
+
+#: admin/class-admin-medios.php:194
+msgid "Enlazar la ficha con la entrada creada"
+msgstr ""
+
+#: admin/class-admin-medios.php:199
+msgid "Crear entrada a partir de la actividad"
+msgstr ""
+
+#: admin/class-admin-medios.php:205
+#: admin/class-admin-medios.php:212
+msgid "QR de check-in"
+msgstr ""
+
+#: admin/class-admin-medios.php:213
+msgid "Descargar QR"
+msgstr ""
+
+#: admin/class-admin-medios.php:215
+msgid "No se pudo generar el QR."
 msgstr ""
 
 #: admin/class-admin-monitor-crm.php:45
@@ -1661,11 +1786,11 @@ msgstr ""
 msgid "<!-- wp:shortcode -->[convoca_panel_reservas]<!-- /wp:shortcode -->"
 msgstr ""
 
-#: convoca-enroll.php:307
+#: convoca-enroll.php:308
 msgid "Cada minuto"
 msgstr ""
 
-#: convoca-enroll.php:313
+#: convoca-enroll.php:314
 msgid "Cada 7 días"
 msgstr ""
 
@@ -2617,7 +2742,7 @@ msgstr ""
 msgid "Especial"
 msgstr ""
 
-#: media/class-media-rest-api.php:172
+#: media/class-media-rest-api.php:176
 msgid "Template not found"
 msgstr ""
 

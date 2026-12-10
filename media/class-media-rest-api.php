@@ -23,6 +23,8 @@
 
 namespace Convoca\Enroll\Media;
 
+use Convoca\Enroll\CPT_Actividad;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -74,8 +76,10 @@ class Media_Rest_API {
 			'callback'            => array( $this, 'create_blog_post' ),
 			'permission_callback' => array( $this, 'can_manage_media' ),
 			'args'                => array(
-				'actividad_id' => array( 'required' => true, 'validate_callback' => 'absint' ),
-				'status'       => array( 'required' => false, 'default' => 'draft' ),
+				'actividad_id'  => array( 'required' => true, 'validate_callback' => 'absint' ),
+				'status'        => array( 'required' => false, 'default' => 'draft' ),
+				// Enlazar la ficha con la entrada creada deja una sola URL pública (enroll#192/#197).
+				'link_activity' => array( 'required' => false, 'default' => false ),
 			),
 		) );
 	}
@@ -186,10 +190,17 @@ class Media_Rest_API {
 			return new \WP_REST_Response( array( 'error' => $post_id->get_error_message() ), 400 );
 		}
 
+		$enlazada = false;
+		if ( $request->get_param( 'link_activity' ) ) {
+			update_post_meta( $actividad_id, CPT_Actividad::META_ENTRADA, (int) $post_id );
+			$enlazada = true;
+		}
+
 		return new \WP_REST_Response( array(
-			'post_id'  => $post_id,
-			'edit_url' => get_edit_post_link( $post_id, 'raw' ),
-			'status'   => get_post_status( $post_id ),
+			'post_id'    => $post_id,
+			'edit_url'   => get_edit_post_link( $post_id, 'raw' ),
+			'status'     => get_post_status( $post_id ),
+			'linked'     => $enlazada,
 		), 200 );
 	}
 

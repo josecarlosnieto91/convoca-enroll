@@ -853,6 +853,16 @@ class Admin_Actividades_List extends \WP_List_Table {
 		$actions[] = sprintf( '<a href="%s">%s</a>', esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=convoca_enroll_crear_anuncio&id=' . $item->ID ), 'convoca_enroll_anuncio_' . $item->ID ) ), esc_html__( 'Crear anuncio', 'convoca-enroll' ) );
 		$actions[] = sprintf( '<a href="%s">%s</a>', esc_url( admin_url( 'admin.php?page=convoca-enroll&actividad_filter=' . $item->ID ) ), 'Inscripciones' );
 
+		// Cartel, entrada de anuncio y QR en una pantalla (enroll#197): hasta ahora solo por REST.
+		if ( current_user_can( Admin_Medios::CAP ) ) {
+			$actions[] = sprintf(
+				'<a href="%s" title="%s">%s</a>',
+				esc_url( Admin_Medios::url( (int) $item->ID ) ),
+				esc_attr__( 'Cartel, entrada de anuncio y QR', 'convoca-enroll' ),
+				esc_html__( 'Medios', 'convoca-enroll' )
+			);
+		}
+
 		return implode( ' | ', $actions );
 	}
 }
