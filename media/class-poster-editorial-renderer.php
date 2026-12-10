@@ -1,0 +1,508 @@
+<?php
+/**
+ * Cartel editorial con Imagick.
+ *
+ * Lo que en el diseño es CSS aquí se dibuja con lo que hay en cualquier servidor con PHP: Imagick y
+ * fuentes TTF. Foto a sangre, velo navy degradado, titular Anton a dos líneas, filete y píldora
+ * amarilla y banda crema (enroll#199).
+ *
+ * Nada de navegador headless: el cartel tiene que salir en un hosting normal.
+ *
+ * @package Convoca\Enroll\Media
+ */
+
+namespace Convoca\Enroll\Media;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * Renderizador del cartel editorial.
+ */
+class Poster_Editorial_Renderer {
+
+	/** Navy del velo y el fondo. */
+	public const NAVY = '#0a1a29';
+
+	/** Crema de la banda inferior. */
+	public const CREMA = '#f7f4ed';
+
+	/** Amarillo del filete, la hora y la píldora. */
+	public const AMARILLO = '#ffab00';
+
+	/** Blanco del titular. */
+	public const BLANCO = '#ffffff';
+
+	/** Celeste por defecto de la segunda línea. */
+	public const CELESTE = '#8fc4ee';
+
+	/**
+	 * Lienzo y escala de cada formato.
+	 *
+	 * `k` es el factor de todas las medidas: el A4 se dibuja al doble, no se escala al final, para que
+	 * el texto salga nítido.
+	 */
+	public const FORMATOS = array(
+		'feed'  => array( 'w' => 1080, 'h' => 1350, 'k' => 1.0, 'titulo' => 536 ),
+		'story' => array( 'w' => 1080, 'h' => 1920, 'k' => 1.0, 'titulo' => 860 ),
+		'a4'    => array( 'w' => 2480, 'h' => 3508, 'k' => 2.0, 'titulo' => 1520 ),
+	);
+
+	/**
+	 * ¿Se puede dibujar? Imagick con fuentes TTF y un PNG de destino.
+	 *
+	 * @return bool
+	 */
+	public static function disponible(): bool {
+		if ( ! extension_loaded( 'imagick' ) || ! class_exists( '\Imagick' ) ) {
+			return false;
+		}
+
+		return is_readable( self::fuente( 'anton' ) );
+	}
+
+	/**
+	 * Ruta de una fuente del plugin.
+	 *
+	 * @param string $nombre anton|barlow-700|barlow-600|inter-400|inter-600.
+	 * @return string
+	 */
+	public static function fuente( string $nombre ): string {
+		$mapa = array(
+			'anton'     => 'anton-400.ttf',
+			'barlow-700' => 'barlow-condensed-700.ttf',
+			'barlow-600' => 'barlow-condensed-600.ttf',
+			'inter-400'  => 'inter-400.ttf',
+			'inter-600'  => 'inter-600.ttf',
+		);
+
+		return CONVOCA_ENROLL_DIR . 'assets/fonts/' . ( $mapa[ $nombre ] ?? 'anton-400.ttf' );
+	}
+
+	/**
+	 * Dibuja el cartel.
+	 *
+	 * @param array<string, mixed> $d       Datos de la actividad.
+	 * @param string               $formato feed|story|a4.
+	 * @param string               $destino Ruta del PNG.
+	 * @return string|\WP_Error
+	 */
+	public function render( array $d, string $formato, string $destino ) {
+		if ( ! self::disponible() ) {
+			return new \WP_Error( 'poster_renderer_missing', __( 'El servidor no tiene Imagick con las fuentes del cartel.', 'convoca-enroll' ) );
+		}
+
+		$cfg = self::FORMATOS[ $formato ] ?? self::FORMATOS['feed'];
+		$k   = (float) $cfg['k'];
+		$w   = (int) $cfg['w'];
+		$h   = (int) $cfg['h'];
+
+		try {
+			$img = new \Imagick();
+			$img->newImage( $w, $h, new \ImagickPixel( self::NAVY ) );
+			$img->setImageFormat( 'png' );
+
+			$this->foto( $img, (string) ( $d['image_path'] ?? '' ), $w, $h );
+			$this->velo( $img, $w, $h );
+			$this->textos( $img, $d, $cfg, $k, $formato );
+			$this->banda( $img, $d, $w, $h, $k );
+
+			$img->setImageFormat( 'png' );
+			if ( ! wp_mkdir_p( dirname( $destino ) ) ) {
+				return new \WP_Error( 'poster_write', __( 'No se pudo preparar la carpeta del cartel.', 'convoca-enroll' ) );
+			}
+			$img->writeImage( $destino );
+			$img->clear();
+			$img->destroy();
+		} catch ( \Throwable $e ) {
+			return new \WP_Error( 'poster_render', $e->getMessage() );
+		}
+
+		return $destino;
+	}
+
+	/**
+	 * Foto a sangre: cubre el lienzo y recorta el sobrante por el centro.
+	 *
+	 * @param \Imagick $img   Lienzo.
+	 * @param string   $ruta  Fichero de la foto.
+	 * @param int      $w     Ancho.
+	 * @param int      $h     Alto.
+	 * @return void
+	 */
+	private function foto( \Imagick $img, string $ruta, int $w, int $h ): void {
+		if ( '' === $ruta || ! is_readable( $ruta ) ) {
+			// Sin foto, un degradado del navy al verde del campo: nunca un hueco blanco.
+			$fondo = new \Imagick();
+			$fondo->newPseudoImage( 1, $h, 'gradient:#2b4a3f-#0a1a29' );
+			$fondo->setImageFormat( 'png' );
+			$fondo->resizeImage( $w, $h, \Imagick::FILTER_LANCZOS, 1 );
+			$img->compositeImage( $fondo, \Imagick::COMPOSITE_OVER, 0, 0 );
+			$fondo->clear();
+			$fondo->destroy();
+
+			// Un círculo tenue del acento ocupa el hueco que dejaría la foto.
+			$radio = (int) round( min( $w, $h ) * 0.22 );
+			$circulo = new \ImagickDraw();
+			$circulo->setFillColor( new \ImagickPixel( Poster_Palette::rgba( self::AMARILLO, 0.10 ) ) );
+			$circulo->circle( (int) round( $w * 0.62 ), (int) round( $h * 0.22 ), (int) round( $w * 0.62 ) + $radio, (int) round( $h * 0.22 ) );
+			$img->drawImage( $circulo );
+
+			return;
+		}
+
+		$foto = new \Imagick( $ruta );
+		$foto->setImageOrientation( \Imagick::ORIENTATION_TOPLEFT );
+		$foto->autoOrient();
+
+		$fw = $foto->getImageWidth();
+		$fh = $foto->getImageHeight();
+		$ratio = max( $w / $fw, $h / $fh );
+		$foto->resizeImage( (int) ceil( $fw * $ratio ), (int) ceil( $fh * $ratio ), \Imagick::FILTER_LANCZOS, 1 );
+		$foto->cropImage( $w, $h, (int) max( 0, ( $foto->getImageWidth() - $w ) / 2 ), 0 );
+
+		$img->compositeImage( $foto, \Imagick::COMPOSITE_OVER, 0, 0 );
+		$foto->clear();
+		$foto->destroy();
+	}
+
+	/**
+	 * Velo navy de abajo arriba, con las paradas del diseño.
+	 *
+	 * Se construye una columna de 1 px de ancho con el alfa interpolado y se estira: ImageMagick no
+	 * tiene degradados de varias paradas.
+	 *
+	 * @param \Imagick $img Lienzo.
+	 * @param int      $w   Ancho.
+	 * @param int      $h   Alto.
+	 * @return void
+	 */
+	private function velo( \Imagick $img, int $w, int $h ): void {
+		$paradas = array(
+			array( 0.00, 0.98 ),
+			array( 0.34, 0.94 ),
+			array( 0.52, 0.72 ),
+			array( 0.70, 0.30 ),
+			array( 0.86, 0.00 ),
+		);
+
+		$columna = new \Imagick();
+		$columna->newImage( 1, $h, new \ImagickPixel( self::NAVY ) );
+
+		$iter = $columna->getPixelIterator();
+		foreach ( $iter as $y => $fila ) {
+			// 0 abajo, 1 arriba: el velo es más denso abajo.
+			$pos   = (float) $y / (float) max( 1, $h - 1 );
+			$desde = 1.0 - $pos;
+			$alfa  = $this->alfa( $desde, $paradas );
+
+			foreach ( $fila as $pixel ) {
+				$pixel->setColor( self::NAVY );
+				$pixel->setColorValue( \Imagick::COLOR_ALPHA, $alfa );
+			}
+			$iter->syncIterator();
+		}
+		$columna->setImageFormat( 'png' );
+
+		$velo = new \Imagick();
+		$velo->newImage( $w, $h, new \ImagickPixel( 'transparent' ) );
+		$velo->compositeImage( $columna, \Imagick::COMPOSITE_OVER, 0, 0 );
+		$velo->resizeImage( $w, $h, \Imagick::FILTER_LANCZOS, 1 );
+		$velo->setImageFormat( 'png' );
+
+		$img->compositeImage( $velo, \Imagick::COMPOSITE_OVER, 0, 0 );
+		$velo->clear();
+		$velo->destroy();
+		$columna->clear();
+		$columna->destroy();
+	}
+
+	/**
+	 * Alfa interpolado entre las paradas.
+	 *
+	 * @param float                       $pos    Posición 0..1.
+	 * @param array<int, array{0:float,1:float}> $paradas Paradas.
+	 * @return float
+	 */
+	private function alfa( float $pos, array $paradas ): float {
+		$anterior = $paradas[0];
+		foreach ( $paradas as $parada ) {
+			if ( $pos <= $parada[0] ) {
+				$rango = max( 0.0001, $parada[0] - $anterior[0] );
+				$t     = ( $pos - $anterior[0] ) / $rango;
+
+				return $anterior[1] + ( $parada[1] - $anterior[1] ) * max( 0.0, min( 1.0, $t ) );
+			}
+			$anterior = $parada;
+		}
+
+		return $paradas[ count( $paradas ) - 1 ][1];
+	}
+
+	/**
+	 * Titular, filete, fecha, sublínea, píldora y nota.
+	 *
+	 * @param \Imagick             $img     Lienzo.
+	 * @param array<string, mixed> $d       Datos.
+	 * @param array<string, mixed> $cfg     Formato.
+	 * @param float                $k       Escala.
+	 * @param string               $formato Formato.
+	 * @return void
+	 */
+	private function textos( \Imagick $img, array $d, array $cfg, float $k, string $formato ): void {
+		$x  = (int) round( ( 'a4' === $formato ? 84 : 72 ) * $k );
+		$w  = (int) ( $img->getImageWidth() - 2 * $x );
+		$y  = (int) round( $cfg['titulo'] * ( 'a4' === $formato ? 1 : 1 ) );
+		$y  = (int) round( ( 'a4' === $formato ? 760 : $cfg['titulo'] ) * ( 'a4' === $formato ? $k : 1 ) );
+
+		list( $l1, $l2 ) = $this->partir( (string) ( $d['title'] ?? '' ) );
+
+		$tam_titulo = (int) round( ( 'story' === $formato ? 104 : ( 'a4' === $formato ? 132 : 120 ) ) * ( 'a4' === $formato ? $k : 1 ) );
+		$paso       = (int) round( $tam_titulo * 0.98 );
+
+		$this->linea( $img, mb_strtoupper( $l1 ), $x, $y, 'anton', $tam_titulo, self::BLANCO, $k, -1 );
+		if ( '' !== $l2 ) {
+			$this->linea( $img, mb_strtoupper( $l2 ), $x, $y + $paso, 'anton', $tam_titulo, self::color( (string) ( $d['color'] ?? '' ) ), $k, -1 );
+		}
+
+		// Filete.
+		$fy = $y + $paso * ( '' !== $l2 ? 2 : 1 ) + (int) round( 26 * $k );
+		$lapiz = new \ImagickDraw();
+		$lapiz->setFillColor( new \ImagickPixel( self::AMARILLO ) );
+		$lapiz->rectangle( $x, $fy, $x + (int) round( 86 * $k ), $fy + (int) round( 9 * $k ) );
+		$img->drawImage( $lapiz );
+
+		// Fecha y hora, dos tiradas para pintar la hora en amarillo.
+		$fy += (int) round( 48 * $k );
+		$tam_fecha = (int) round( 40 * $k );
+		$fecha     = mb_strtoupper( (string) ( $d['date'] ?? '' ) ) . ' · ';
+		$hora      = mb_strtoupper( str_replace( array( ' – ', ' - ' ), ' a ', (string) ( $d['time'] ?? '' ) ) ) . ' H';
+
+		$ancho_fecha = $this->ancho( $fecha, 'barlow-700', $tam_fecha, 1 );
+		$this->linea( $img, $fecha, $x, $fy, 'barlow-700', $tam_fecha, self::BLANCO, $k, 1 );
+		$this->linea( $img, $hora, $x + (int) round( $ancho_fecha ), $fy, 'barlow-700', $tam_fecha, self::AMARILLO, $k, 1 );
+
+		// Sublínea en versalitas espaciadas.
+		$fy += (int) round( 62 * $k );
+		$this->linea( $img, mb_strtoupper( (string) ( $d['location'] ?? '' ) ), $x, $fy, 'barlow-600', (int) round( 27 * $k ), '#ffffff', $k * 0.86, (int) round( 5 * $k ) );
+
+		// Píldora amarilla con aportación y plazas.
+		$fy += (int) round( 60 * $k );
+		$texto_pildora = (string) ( $d['pildora'] ?? '' );
+		$tam_pildora   = (int) round( 31 * $k );
+		$ancho_texto   = $this->ancho( $texto_pildora, 'barlow-700', $tam_pildora, 0 );
+		$pad_x         = (int) round( 26 * $k );
+		$alto_pildora  = (int) round( 58 * $k );
+
+		$pildora = new \ImagickDraw();
+		$pildora->setFillColor( new \ImagickPixel( self::AMARILLO ) );
+		$pildora->roundRectangle(
+			$x,
+			$fy,
+			$x + $ancho_texto + 2 * $pad_x,
+			$fy + $alto_pildora,
+			(int) round( 8 * $k ),
+			(int) round( 8 * $k )
+		);
+		$img->drawImage( $pildora );
+
+		$metricas_pildora = $this->metricas( $texto_pildora, 'barlow-700', $tam_pildora, 0 );
+		$base_pildora     = $fy + (int) round( $alto_pildora / 2 + ( $metricas_pildora['ascender'] + $metricas_pildora['descender'] ) / 2 );
+		$this->linea( $img, $texto_pildora, $x + $pad_x, $base_pildora, 'barlow-700', $tam_pildora, self::NAVY, $k, 0 );
+
+		// Nota.
+		$fy += (int) round( 92 * $k );
+		$nota = (string) ( $d['nota'] ?? '' );
+		if ( '' !== $nota ) {
+			$this->linea( $img, $nota, $x, $fy, 'inter-400', (int) round( 23 * $k ), '#ffffff', $k, 0 );
+		}
+	}
+
+	/**
+	 * Banda crema con entidad, localidad y contacto.
+	 *
+	 * @param \Imagick             $img Lienzo.
+	 * @param array<string, mixed> $d   Datos.
+	 * @param int                  $w   Ancho.
+	 * @param int                  $h   Alto.
+	 * @param float                $k   Escala.
+	 * @return void
+	 */
+	private function banda( \Imagick $img, array $d, int $w, int $h, float $k ): void {
+		$alto = (int) round( ( 'feed' === ( $d['formato'] ?? 'feed' ) ? 170 : 190 ) * $k );
+		$y    = $h - $alto;
+
+		$fondo = new \ImagickDraw();
+		$fondo->setFillColor( new \ImagickPixel( self::CREMA ) );
+		$fondo->rectangle( 0, $y, $w, $h );
+		$img->drawImage( $fondo );
+
+		$x = (int) round( ( 'a4' === ( $d['formato'] ?? '' ) ? 84 : 72 ) * $k );
+
+		// Logo, si lo hay.
+		$texto_x = $x;
+		$logo    = (string) ( $d['logo_path'] ?? '' );
+		if ( '' !== $logo && is_readable( $logo ) ) {
+			$logo_img = new \Imagick( $logo );
+			$alto_logo = (int) round( 92 * $k );
+			$logo_img->resizeImage( 0, $alto_logo, \Imagick::FILTER_LANCZOS, 1 );
+			$img->compositeImage( $logo_img, \Imagick::COMPOSITE_OVER, $x, $y + (int) ( ( $alto - $logo_img->getImageHeight() ) / 2 ) );
+			$texto_x = $x + $logo_img->getImageWidth() + (int) round( 22 * $k );
+			$logo_img->clear();
+			$logo_img->destroy();
+		}
+
+		$base = $y + (int) round( $alto / 2 ) - (int) round( 20 * $k );
+		$this->linea( $img, mb_strtoupper( (string) ( $d['entidad_1'] ?? '' ) ), $texto_x, $base, 'barlow-700', (int) round( 34 * $k ), self::NAVY, $k, 0 );
+		$base += (int) round( 38 * $k );
+		$this->linea( $img, (string) ( $d['localidad'] ?? '' ), $texto_x, $base, 'inter-400', (int) round( 20 * $k ), '#0a1a29', $k, 0 );
+
+		// Contacto, alineado a la derecha y en tres líneas.
+		$derecha = $w - $x;
+		$lineas  = array(
+			(string) ( $d['contacto_1'] ?? '' ),
+			(string) ( $d['contacto_2'] ?? '' ),
+			(string) ( $d['contacto_3'] ?? '' ),
+		);
+		$base_txt = $y + (int) round( $alto / 2 ) - (int) round( 30 * $k );
+		foreach ( $lineas as $i => $linea ) {
+			if ( '' === $linea ) {
+				continue;
+			}
+			$ancho = $this->ancho( $linea, 0 === $i ? 'inter-600' : 'inter-400', (int) round( 20 * $k ), 0 );
+			$this->linea( $img, $linea, $derecha - (int) round( $ancho ), $base_txt + $i * (int) round( 30 * $k ), 0 === $i ? 'inter-600' : 'inter-400', (int) round( 20 * $k ), self::NAVY, $k, 0 );
+		}
+	}
+
+	/**
+	 * Dibuja una línea de texto con su tipografía y su tracking.
+	 *
+	 * @param \Imagick $img     Lienzo.
+	 * @param string   $texto   Texto.
+	 * @param int      $x       X.
+	 * @param int      $y       Y (base de la primera línea).
+	 * @param string   $fuente  Clave de fuente.
+	 * @param int      $tam     Tamaño.
+	 * @param string   $color   Hex.
+	 * @param float    $k       Escala del formato.
+	 * @param int      $kerning Tracking en píxeles.
+	 * @return void
+	 */
+	private function linea( \Imagick $img, string $texto, int $x, int $y, string $fuente, int $tam, string $color, float $k, int $kerning ): void {
+		if ( '' === trim( $texto ) ) {
+			return;
+		}
+
+		$lapiz = new \ImagickDraw();
+		$lapiz->setFont( self::fuente( $fuente ) );
+		$lapiz->setFontSize( max( 8, $tam ) );
+		$lapiz->setFillColor( new \ImagickPixel( $color ) );
+		if ( 0 !== $kerning ) {
+			$lapiz->setTextKerning( (float) $kerning );
+		}
+		$lapiz->setTextAntialias( true );
+
+		$img->annotateImage( $lapiz, $x, $y, 0, $texto );
+	}
+
+	/**
+	 * Ancho de un texto, para alinear sin adivinar.
+	 *
+	 * @param string $texto   Texto.
+	 * @param string $fuente  Clave de fuente.
+	 * @param int    $tam     Tamaño.
+	 * @param int    $kerning Tracking.
+	 * @return float
+	 */
+	private function ancho( string $texto, string $fuente, int $tam, int $kerning ): float {
+		return (float) $this->metricas( $texto, $fuente, $tam, $kerning )['textWidth'];
+	}
+
+	/**
+	 * Métricas de un texto con su tipografía.
+	 *
+	 * Sirve para centrar y alinear sin números a ojo: el `descender` viene negativo, así que el centro
+	 * óptico de una línea es la base menos la mitad de `ascender + descender`.
+	 *
+	 * @param string $texto   Texto.
+	 * @param string $fuente  Clave de fuente.
+	 * @param int    $tam     Tamaño.
+	 * @param int    $kerning Tracking.
+	 * @return array<string, float>
+	 */
+	private function metricas( string $texto, string $fuente, int $tam, int $kerning ): array {
+		$img = new \Imagick();
+		$img->newImage( 4, 4, new \ImagickPixel( 'transparent' ) );
+
+		$lapiz = new \ImagickDraw();
+		$lapiz->setFont( self::fuente( $fuente ) );
+		$lapiz->setFontSize( max( 8, $tam ) );
+		if ( 0 !== $kerning ) {
+			$lapiz->setTextKerning( (float) $kerning );
+		}
+
+		$m = $img->queryFontMetrics( $lapiz, $texto );
+		$img->clear();
+		$img->destroy();
+
+		return array(
+			'textWidth'  => (float) $m['textWidth'],
+			'ascender'   => (float) $m['ascender'],
+			'descender'  => (float) $m['descender'],
+			'textHeight' => (float) $m['textHeight'],
+		);
+	}
+
+	/**
+	 * Color de la segunda línea del titular.
+	 *
+	 * @param string $color Hex pedido o vacío.
+	 * @return string
+	 */
+	public static function color( string $color = '' ): string {
+		if ( '' === $color ) {
+			$ajustes = (array) get_option( 'convoca_enroll_settings', array() );
+			$color   = (string) ( $ajustes['poster_color'] ?? '' );
+		}
+
+		$color = (string) apply_filters( 'convoca_poster_color', $color );
+		$color = sanitize_hex_color( $color );
+
+		return $color ? $color : self::CELESTE;
+	}
+
+	/**
+	 * Parte el título en dos líneas sin cortar palabras.
+	 *
+	 * @param string $titulo Título.
+	 * @return array{0:string,1:string}
+	 */
+	public function partir( string $titulo ): array {
+		$titulo = trim( (string) preg_replace( '/\s+/', ' ', $titulo ) );
+		if ( '' === $titulo ) {
+			return array( '', '' );
+		}
+
+		// Reparto equilibrado: cortar por la primera línea que quepa deja «LA» colgando al final
+		// («RUTA GUIADA POR LA» / «SENDA DEL NORA»). Se elige el corte que más iguala las dos líneas.
+		$palabras = explode( ' ', $titulo );
+		$mejor    = null;
+
+		for ( $i = 1; $i < count( $palabras ); $i++ ) {
+			$l1 = implode( ' ', array_slice( $palabras, 0, $i ) );
+			$l2 = implode( ' ', array_slice( $palabras, $i ) );
+
+			if ( mb_strlen( $l1 ) > 22 || mb_strlen( $l2 ) > 22 || '' === $l2 ) {
+				continue;
+			}
+
+			$diferencia = abs( mb_strlen( $l1 ) - mb_strlen( $l2 ) );
+			if ( null === $mejor || $diferencia < $mejor[0] ) {
+				$mejor = array( $diferencia, $l1, $l2 );
+			}
+		}
+
+		return null === $mejor ? array( $titulo, '' ) : array( $mejor[1], $mejor[2] );
+	}
+}

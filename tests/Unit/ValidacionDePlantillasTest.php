@@ -26,7 +26,7 @@ class ValidacionDePlantillasTest extends TestCase {
 	 */
 	public function test_las_plantillas_de_fabrica_pasan_el_validador(): void {
 		$plantillas = Template_Defaults::get_defaults();
-		$this->assertGreaterThanOrEqual( 3, count( $plantillas ) );
+		$this->assertGreaterThanOrEqual( 1, count( $plantillas ) );
 
 		foreach ( $plantillas as $plantilla ) {
 			$config = is_string( $plantilla['config'] )

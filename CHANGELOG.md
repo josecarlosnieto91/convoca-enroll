@@ -1,3 +1,27 @@
+## [2.18.18] — 2026-12-11
+
+### Cambiado
+
+- **El cartel editorial se dibuja con Imagick**, sin navegador headless (enroll#199). Lo que en el
+  diseño era CSS aquí es PHP: foto a sangre con recorte por el centro, velo navy con las paradas del
+  diseño, titular Anton a dos líneas con tracking y reparto equilibrado, filete, fecha con la hora en
+  amarillo, sublínea espaciada, píldora redondeada (texto centrado con métricas reales), nota y banda
+  crema con entidad y contacto.
+  - Tres formatos: **4:5 1080×1350**, **story 1080×1920** y **A4 2480×3508** (se dibuja al doble, no se
+    escala: el texto sale nítido).
+  - Fuentes **TTF en el plugin** (Anton, Barlow Condensed, Inter, OFL).
+  - **Color de la segunda línea elegible** desde Ajustes y desde la propia pantalla de medios.
+  - Datos de la banda configurables: localidad, teléfono, web, dirección y nota.
+  - Sin foto se dibuja un degradado y un círculo tenue del acento: nunca un hueco blanco.
+- **Fuera el renderizador HTML y su servicio**: no hay Chromium en ningún sitio ni hace falta.
+- Fuera las ocho plantillas del motor GD: queda **una**, la editorial, y la actualización borra las
+  del sistema que ya no existen (las hechas a mano en un sitio no se tocan).
+
+### Pruebas
+
+- `CartelEditorialTest`: reparto del titular, color elegible, disponibilidad declarada y **dibujo real
+  de los tres formatos** con su tamaño exacto.
+
 ## [2.18.17] — 2026-12-11
 
 ### Añadido

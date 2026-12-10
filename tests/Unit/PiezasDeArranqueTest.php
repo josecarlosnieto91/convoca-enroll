@@ -185,6 +185,7 @@ class PiezasDeArranqueTest extends TestCase {
 		$this->assertStringContainsString( 'convoca_media_templates', (string) $inserts[0]['tabla'] );
 
 		// La versión del esquema la apunta `install()` (bloqueada por el `require` de wp-admin), no la siembra.
-		$this->assertGreaterThanOrEqual( 5, count( $inserts ), 'siembra el catálogo de plantillas de ejemplo' );
+		// Y una sola plantilla: las del motor GD se retiraron por decisión de producto (enroll#199).
+		$this->assertCount( 1, $inserts, 'siembra la plantilla editorial' );
 	}
 }

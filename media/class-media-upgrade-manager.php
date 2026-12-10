@@ -40,6 +40,29 @@ class Media_Upgrade_Manager {
 		$current = get_option( Media_Installer::DB_VERSION_OPTION, '0.0.0' );
 		if ( version_compare( $current, Media_Installer::DB_VERSION, '<' ) ) {
 			Media_Installer::install();
+			$this->retirar_plantillas_antiguas();
 		}
+	}
+	/**
+	 * Retira las plantillas de fábrica que ya no se ofrecen.
+	 *
+	 * Se quedó solo el cartel editorial (enroll#199): las demás eran del motor GD y no tenían puerta en
+	 * la pantalla. Solo se tocan las del sistema (`is_system = 1`): una plantilla hecha a mano en un
+	 * sitio no se borra.
+	 *
+	 * @return void
+	 */
+	private function retirar_plantillas_antiguas(): void {
+		global $wpdb;
+
+		$tabla = $wpdb->prefix . 'convoca_media_templates';
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- limpieza puntual de una actualización.
+		$wpdb->query(
+			$wpdb->prepare(
+				"DELETE FROM {$tabla} WHERE is_system = 1 AND slug <> %s",
+				'actividad'
+			)
+		);
 	}
 }

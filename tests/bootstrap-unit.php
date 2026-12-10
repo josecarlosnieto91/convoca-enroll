@@ -948,6 +948,9 @@ if (!function_exists('wp_remote_post')) {
         return array('response' => array('code' => (int) ($r['code'] ?? 200)), 'body' => (string) ($r['body'] ?? '{}'));
     }
 }
+if (!function_exists('sanitize_hex_color')) {
+    function sanitize_hex_color($color) { return preg_match('/^#([A-Fa-f0-9]{3}){1,2}$/', (string) $color) ? (string) $color : null; }
+}
 if (!function_exists('wp_remote_head')) {
     // `convoca_test_head_codigo` permite simular un archivo redirigido (3xx) en el diagnóstico.
     function wp_remote_head($url, $args = array()) { $c = (int) ($GLOBALS['convoca_test_head_codigo'] ?? 200); return array( 'response' => array( 'code' => $c ), 'headers' => array( 'location' => (string) ($GLOBALS['convoca_test_head_location'] ?? '') ) ); }

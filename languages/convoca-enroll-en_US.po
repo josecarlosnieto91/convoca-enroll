@@ -3594,3 +3594,67 @@ msgstr "The poster service returned %d."
 #: media/class-poster-html-renderer.php:274
 msgid "No se pudo guardar el cartel."
 msgstr "The poster could not be saved."
+
+#: admin/class-admin-medios.php:157
+msgid "Este servidor no tiene Imagick con las fuentes del cartel: no se pueden generar carteles aquí."
+msgstr "This server has no Imagick with the poster fonts: posters cannot be generated here."
+
+#: admin/class-admin-medios.php:175
+msgid "sin Imagick en este servidor"
+msgstr "no Imagick on this server"
+
+#: admin/class-admin-medios.php:196
+msgid "Color de la segunda línea"
+msgstr "Second line colour"
+
+#: admin/traits/trait-admin-settings-general.php:80
+msgid "Color del cartel"
+msgstr "Poster colour"
+
+#: admin/traits/trait-admin-settings-general.php:82
+msgid "Color de la segunda línea del titular. La primera va en blanco y el resto del cartel usa la paleta fija (navy, crema y amarillo)."
+msgstr "Colour of the title's second line. The first is white and the rest of the poster uses the fixed palette (navy, cream and yellow)."
+
+#: admin/traits/trait-admin-settings-general.php:86
+msgid "Localidad de la entidad (banda del cartel)"
+msgstr "Entity town (poster band)"
+
+#: admin/traits/trait-admin-settings-general.php:91
+msgid "Contacto del cartel · teléfono"
+msgstr "Poster contact · phone"
+
+#: admin/traits/trait-admin-settings-general.php:96
+msgid "Contacto del cartel · web"
+msgstr "Poster contact · website"
+
+#: admin/traits/trait-admin-settings-general.php:101
+msgid "Contacto del cartel · dirección"
+msgstr "Poster contact · address"
+
+#: admin/traits/trait-admin-settings-general.php:106
+msgid "Nota al pie del cartel"
+msgstr "Poster footnote"
+
+#: admin/traits/trait-admin-settings-general.php:107
+#: media/class-poster-engine.php:373
+msgid "Inscripción en la web"
+msgstr "Sign up on the website"
+
+#: admin/traits/trait-admin-settings-general.php:108
+msgid "Una línea. Vacío = «Inscripción en la web»."
+msgstr "One line. Empty = «Inscripción en la web»."
+
+#: media/class-poster-editorial-renderer.php:93
+msgid "El servidor no tiene Imagick con las fuentes del cartel."
+msgstr "The server has no Imagick with the poster fonts."
+
+#. translators: %s: price
+#: media/class-poster-engine.php:351
+#, php-format
+msgid "Aportación %s €"
+msgstr "Contribution %s €"
+
+#. translators: %s: price
+#: media/class-poster-engine.php:352
+msgid "Actividad gratuita"
+msgstr "Free activity"

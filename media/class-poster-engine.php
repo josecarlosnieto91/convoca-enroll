@@ -119,12 +119,12 @@ class Poster_Engine {
 			}
 
 			// La familia editorial se rasteriza del HTML: tipografías, velo y píldora no salen bien en GD
-			// (enroll#199). Sin Chromium devuelve error explícito y el resto de plantillas siguen.
+			// (enroll#199). Sin Imagick devuelve error explícito y el resto de plantillas siguen.
 			$result = 'actividad' === $template_slug
 				? ( static function ( array $d, string $destino, string $formato ) {
-					$mapa = array( 'portrait' => 'feed', 'story' => 'story', 'a4' => 'a4' );
-					$render = new Poster_Html_Renderer();
-					$png    = $render->render( Poster_Html_Renderer::marcadores( $d ), $mapa[ $formato ] ?? 'feed', $destino );
+					$mapa   = array( 'portrait' => 'feed', 'story' => 'story', 'a4' => 'a4' );
+					$render = new Poster_Editorial_Renderer();
+					$png    = $render->render( $d, $mapa[ $formato ] ?? 'feed', $destino );
 
 					return is_wp_error( $png ) ? $png : array( 'omitidas' => 0 );
 				} )( $data, $path, $format )
@@ -322,7 +322,67 @@ class Poster_Engine {
 			'qr_path'    => $qr_path && file_exists( $qr_path ) ? $qr_path : '',
 			'logo_path'  => $logo_path && file_exists( $logo_path ) ? $logo_path : '',
 			'palette'    => Poster_Palette::para( $template_slug, $style['color'] ),
+			'color'      => (string) ( $overrides['color'] ?? '' ),
+			'formato'    => $format,
+			'pildora'    => self::pildora( $id, $format ),
+			'nota'       => self::nota( $id ),
+			'entidad_1'  => get_bloginfo( 'name' ),
+			'localidad'  => self::dato_editorial( 'poster_localidad' ),
+			'contacto_1' => self::dato_editorial( 'poster_contacto_1' ),
+			'contacto_2' => self::dato_editorial( 'poster_contacto_2' ),
+			'contacto_3' => self::dato_editorial( 'poster_contacto_3' ),
 		);
+	}
+
+	/**
+	 * Texto de la píldora: aportación y plazas.
+	 *
+	 * @param int    $id     Actividad o entrada.
+	 * @param string $formato Formato.
+	 * @return string
+	 */
+	private static function pildora( int $id, string $formato ): string {
+		unset( $formato );
+
+		$precio = Actividades_Fuente::precio( $id );
+		$plazas = absint( self::meta_first( $id, array( '_convoca_plazas_totales', 'plazas_totales', '_convoca_event_places' ) ) );
+
+		$texto = $precio > 0.0
+			? sprintf( /* translators: %s: price */ __( 'Aportación %s €', 'convoca-enroll' ), number_format( $precio, 2, ',', '.' ) )
+			: __( 'Actividad gratuita', 'convoca-enroll' );
+
+		if ( $plazas > 0 ) {
+			/* translators: %d: places */
+			$texto .= ' · ' . sprintf( _n( '%d plaza', '%d plazas', $plazas, 'convoca-enroll' ), $plazas );
+		}
+
+		return $texto;
+	}
+
+	/**
+	 * Nota de una línea al pie del bloque de datos.
+	 *
+	 * @param int $id Actividad.
+	 * @return string
+	 */
+	private static function nota( int $id ): string {
+		unset( $id );
+
+		$propia = self::dato_editorial( 'poster_nota' );
+
+		return '' !== $propia ? $propia : __( 'Inscripción en la web', 'convoca-enroll' );
+	}
+
+	/**
+	 * Un dato editorial de Ajustes.
+	 *
+	 * @param string $clave Clave del ajuste.
+	 * @return string
+	 */
+	private static function dato_editorial( string $clave ): string {
+		$ajustes = (array) get_option( 'convoca_enroll_settings', array() );
+
+		return (string) ( $ajustes[ $clave ] ?? '' );
 	}
 
 	/**

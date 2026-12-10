@@ -33,7 +33,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 class Media_Installer {
 
 	const DB_VERSION_OPTION = 'convoca_media_db_version';
-	const DB_VERSION        = '1.1.0';
+	const DB_VERSION        = '1.2.0';
 
 	/**
 	 * Run on plugin activation / version check.

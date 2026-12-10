@@ -11,8 +11,8 @@
 
 namespace Convoca\Enroll;
 
+use Convoca\Enroll\Media\Poster_Editorial_Renderer;
 use Convoca\Enroll\Media\Poster_Engine;
-use Convoca\Enroll\Media\Poster_Html_Renderer;
 use Convoca\Enroll\Media\QR_Generator;
 use Convoca\Enroll\Media\Template_Manager;
 
@@ -137,10 +137,10 @@ class Admin_Medios {
 
 		$plantillas = Template_Manager::get_all();
 
-		// Sin Chromium la familia editorial no se puede rasterizar: se avisa antes de que alguien pulse
+		// Sin Imagick ni las fuentes del cartel no se puede dibujar: se avisa antes de que alguien pulse
 		// y se marca la opción, en vez de dejar que falle al generar (enroll#199).
-		$render_html  = new Poster_Html_Renderer();
-		$sin_chromium = ! $render_html->disponible();
+		$sin_chromium = ! Poster_Editorial_Renderer::disponible();
+		$color_cartel = Poster_Editorial_Renderer::color();
 		$ultimo       = (string) get_post_meta( $actividad_id, '_convoca_poster_url', true );
 		?>
 		<div class="wrap conv-admin">
@@ -154,7 +154,7 @@ class Admin_Medios {
 
 			<?php if ( $sin_chromium ) : ?>
 				<div class="notice notice-warning inline">
-					<p><?php esc_html_e( 'Este servidor no tiene Chromium: la plantilla «Actividad (cartel editorial)» no puede generar carteles aquí. Las demás plantillas siguen funcionando.', 'convoca-enroll' ); ?></p>
+					<p><?php esc_html_e( 'Este servidor no tiene Imagick con las fuentes del cartel: no se pueden generar carteles aquí.', 'convoca-enroll' ); ?></p>
 				</div>
 			<?php endif; ?>
 
@@ -172,7 +172,7 @@ class Admin_Medios {
 								$bloqueada = $sin_chromium && 'actividad' === $slug_p;
 								?>
 								<option value="<?php echo esc_attr( $slug_p ); ?>" <?php disabled( $bloqueada ); ?>>
-									<?php echo esc_html( (string) ( $plantilla['name'] ?? '' ) . ( $bloqueada ? ' — ' . __( 'necesita Chromium', 'convoca-enroll' ) : '' ) ); ?>
+									<?php echo esc_html( (string) ( $plantilla['name'] ?? '' ) . ( $bloqueada ? ' — ' . __( 'sin Imagick en este servidor', 'convoca-enroll' ) : '' ) ); ?>
 								</option>
 							<?php endforeach; ?>
 						</select>
@@ -190,6 +190,11 @@ class Admin_Medios {
 								</option>
 							<?php endforeach; ?>
 						</select>
+					</p>
+
+					<p>
+						<label for="conv-medios-color"><?php esc_html_e( 'Color de la segunda línea', 'convoca-enroll' ); ?></label><br>
+						<input type="color" id="conv-medios-color" value="<?php echo esc_attr( $color_cartel ); ?>">
 					</p>
 
 					<p>

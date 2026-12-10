@@ -1,0 +1,118 @@
+<?php
+/**
+ * Cartel editorial con Imagick (enroll#199).
+ *
+ * Lo que en el diseño es CSS aquí se dibuja con PHP e Imagick: foto a sangre, velo, Anton a dos
+ * líneas, píldora amarilla y banda crema. Sin navegador headless.
+ *
+ * @package Convoca\Enroll
+ */
+
+namespace Convoca\Enroll\Tests;
+
+use Convoca\Enroll\Media\Poster_Editorial_Renderer;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * Renderizador del cartel editorial.
+ */
+final class CartelEditorialTest extends TestCase {
+
+	/**
+	 * Renderizador.
+	 *
+	 * @return Poster_Editorial_Renderer
+	 */
+	private function render(): Poster_Editorial_Renderer {
+		return new Poster_Editorial_Renderer();
+	}
+
+	/**
+	 * Datos de ejemplo: la ruta guiada del issue.
+	 *
+	 * @param string $color Color de la segunda línea.
+	 * @return array<string, mixed>
+	 */
+	private function datos( string $color = '' ): array {
+		return array(
+			'title'      => 'Ruta guiada por la senda del Nora',
+			'date'       => 'sábado 20 dic',
+			'time'       => '10:00 – 13:30',
+			'location'   => 'Senda del Nora · Noreña',
+			'places'     => 25,
+			'price'      => '',
+			'pildora'    => 'Actividad gratuita · 25 plazas',
+			'nota'       => 'Inscripción en biodevas.org',
+			'entidad_1'  => 'Biodevas',
+			'localidad'  => 'Oviedo',
+			'contacto_1' => '642 868 359',
+			'contacto_2' => 'biodevas.org',
+			'contacto_3' => 'C/ Ejemplo 1, Oviedo',
+			'image_path' => '',
+			'logo_path'  => '',
+			'color'      => $color,
+			'formato'    => 'feed',
+		);
+	}
+
+	/**
+	 * El título se parte en dos líneas sin cortar palabras.
+	 */
+	public function test_el_titulo_se_parte_en_dos_lineas(): void {
+		list( $l1, $l2 ) = $this->render()->partir( 'Ruta guiada por la senda del Nora' );
+
+		$this->assertLessThanOrEqual( 18, mb_strlen( $l1 ) );
+		$this->assertSame( 'Ruta guiada por la senda del Nora', trim( $l1 . ' ' . $l2 ) );
+	}
+
+	/**
+	 * El color de la segunda línea se elige; sin elección, el celeste de la familia.
+	 */
+	public function test_el_color_se_elige(): void {
+		$this->assertSame( '#ff500a', Poster_Editorial_Renderer::color( '#ff500a' ) );
+		$this->assertSame( Poster_Editorial_Renderer::CELESTE, Poster_Editorial_Renderer::color( 'no-es-un-color' ) );
+		$this->assertSame( Poster_Editorial_Renderer::CELESTE, Poster_Editorial_Renderer::color( '' ) );
+	}
+
+	/**
+	 * Sin Imagick o sin fuentes, se dice; no se genera un cartel a medias.
+	 */
+	public function test_la_disponibilidad_se_declara(): void {
+		$disponible = Poster_Editorial_Renderer::disponible();
+
+		$this->assertTrue( $disponible, 'en este entorno hay Imagick y las fuentes del plugin' );
+		$this->assertFileExists( Poster_Editorial_Renderer::fuente( 'anton' ) );
+	}
+
+	/**
+	 * Y dibuja los tres formatos con su tamaño exacto.
+	 */
+	public function test_dibuja_los_tres_formatos(): void {
+		if ( ! Poster_Editorial_Renderer::disponible() ) {
+			$this->markTestSkipped( 'sin Imagick en este entorno' );
+		}
+
+		$esperados = array(
+			'feed'  => array( 1080, 1350 ),
+			'story' => array( 1080, 1920 ),
+			'a4'    => array( 2480, 3508 ),
+		);
+
+		foreach ( $esperados as $formato => $medidas ) {
+			$salida = sys_get_temp_dir() . '/convoca-cartel-' . $formato . '-' . wp_rand( 1000, 9999 ) . '.png';
+			$png    = $this->render()->render( $this->datos( '#ff500a' ), $formato, $salida );
+
+			if ( function_exists( 'is_wp_error' ) && is_wp_error( $png ) ) {
+				$this->fail( 'error al dibujar ' . $formato . ': ' . $png->get_error_message() );
+			}
+			$this->assertFileExists( (string) $png );
+
+			$info = getimagesize( (string) $png );
+			$this->assertSame( $medidas[0], $info[0], "ancho de {$formato}" );
+			$this->assertSame( $medidas[1], $info[1], "alto de {$formato}" );
+			$this->assertGreaterThan( 40000, (int) filesize( (string) $png ), 'el PNG tiene contenido' );
+
+			unlink( (string) $png );
+		}
+	}
+}

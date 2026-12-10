@@ -53,7 +53,8 @@ class Media_Rest_API {
 			'permission_callback' => array( $this, 'can_manage_media' ),
 			'args'                => array(
 				'actividad_id' => array( 'required' => true, 'validate_callback' => 'absint' ),
-				'template'     => array( 'required' => false, 'default' => 'naturaleza' ),
+				'color'        => array( 'required' => false, 'sanitize_callback' => 'sanitize_hex_color' ),
+				'template'     => array( 'required' => false, 'default' => 'actividad' ),
 			),
 		) );
 
@@ -216,8 +217,9 @@ class Media_Rest_API {
 	private function poster_args(): array {
 		return array(
 			'actividad_id' => array( 'required' => true, 'validate_callback' => 'absint' ),
-			'template'     => array( 'required' => false, 'default' => 'naturaleza' ),
-			'format'       => array( 'required' => false, 'default' => 'square' ),
+			'template'     => array( 'required' => false, 'default' => 'actividad' ),
+			'format'       => array( 'required' => false, 'default' => 'portrait' ),
+			'color'        => array( 'required' => false, 'sanitize_callback' => 'sanitize_hex_color' ),
 			'image_id'     => array( 'required' => false, 'validate_callback' => 'absint' ),
 			'force'        => array( 'required' => false, 'default' => false ),
 			'export'       => array( 'required' => false, 'default' => 'png' ),

@@ -77,6 +77,38 @@ trait Admin_Settings_General {
 		</div>
 
 		<div class="convoca-field">
+			<label for="poster_color"><?php esc_html_e( 'Color del cartel', 'convoca-enroll' ); ?></label>
+			<input type="color" id="poster_color" name="conv[poster_color]" value="<?php echo esc_attr( $s['poster_color'] ?? '#8fc4ee' ); ?>">
+			<small class="convoca-small"><?php esc_html_e( 'Color de la segunda línea del titular. La primera va en blanco y el resto del cartel usa la paleta fija (navy, crema y amarillo).', 'convoca-enroll' ); ?></small>
+		</div>
+
+		<div class="convoca-field">
+			<label for="poster_localidad"><?php esc_html_e( 'Localidad de la entidad (banda del cartel)', 'convoca-enroll' ); ?></label>
+			<input type="text" id="poster_localidad" name="conv[poster_localidad]" value="<?php echo esc_attr( $s['poster_localidad'] ?? '' ); ?>">
+		</div>
+
+		<div class="convoca-field">
+			<label for="poster_contacto_1"><?php esc_html_e( 'Contacto del cartel · teléfono', 'convoca-enroll' ); ?></label>
+			<input type="text" id="poster_contacto_1" name="conv[poster_contacto_1]" value="<?php echo esc_attr( $s['poster_contacto_1'] ?? '' ); ?>">
+		</div>
+
+		<div class="convoca-field">
+			<label for="poster_contacto_2"><?php esc_html_e( 'Contacto del cartel · web', 'convoca-enroll' ); ?></label>
+			<input type="text" id="poster_contacto_2" name="conv[poster_contacto_2]" value="<?php echo esc_attr( $s['poster_contacto_2'] ?? '' ); ?>">
+		</div>
+
+		<div class="convoca-field">
+			<label for="poster_contacto_3"><?php esc_html_e( 'Contacto del cartel · dirección', 'convoca-enroll' ); ?></label>
+			<input type="text" id="poster_contacto_3" name="conv[poster_contacto_3]" value="<?php echo esc_attr( $s['poster_contacto_3'] ?? '' ); ?>">
+		</div>
+
+		<div class="convoca-field">
+			<label for="poster_nota"><?php esc_html_e( 'Nota al pie del cartel', 'convoca-enroll' ); ?></label>
+			<input type="text" id="poster_nota" name="conv[poster_nota]" value="<?php echo esc_attr( $s['poster_nota'] ?? '' ); ?>" placeholder="<?php esc_attr_e( 'Inscripción en la web', 'convoca-enroll' ); ?>">
+			<small class="convoca-small"><?php esc_html_e( 'Una línea. Vacío = «Inscripción en la web».', 'convoca-enroll' ); ?></small>
+		</div>
+
+		<div class="convoca-field">
 			<label for="poster_renderer_url"><?php esc_html_e( 'Servicio de carteles (Chromium)', 'convoca-enroll' ); ?></label>
 			<input type="url" id="poster_renderer_url" name="conv[poster_renderer_url]"
 				value="<?php echo esc_attr( $s['poster_renderer_url'] ?? '' ); ?>" placeholder="http://127.0.0.1:8099">
