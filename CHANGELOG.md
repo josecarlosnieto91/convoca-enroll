@@ -1,3 +1,11 @@
+## [2.18.28] — 2026-12-11
+
+### Corregido
+
+- **El velo cubre también la línea del lugar**. Con la banda a 510 px, «CENTRO SOCIAL …» quedaba sobre
+  la foto sin velo y en una foto clara se perdía igual que el titular. Ahora la banda baja hasta el pie
+  (620 px) y la medición de contraste llega hasta esa línea.
+
 ## [2.18.27] — 2026-12-11
 
 ### Corregido

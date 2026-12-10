@@ -251,7 +251,7 @@ class Poster_Editorial_Renderer {
 		// La rampa nace por ENCIMA de las mayúsculas (alto de Anton 120 ≈ 86 px) para que la primera
 		// línea caiga ya en la meseta del velo.
 		$y0   = max( 0, (int) round( $arriba - 150 * $k ) );
-		$alto = (int) round( 510 * $k );
+		$alto = (int) round( 620 * $k );
 		$y1   = min( $h, $y0 + $alto );
 		$alto = max( 1, $y1 - $y0 );
 
@@ -314,7 +314,8 @@ class Poster_Editorial_Renderer {
 		// incluiría foto sin velo y daría un contraste falso.
 		$x0 = (int) round( 72 * $k );
 		$y0 = (int) round( ( $arriba - 85 * $k ) );
-		$y1 = (int) round( ( $arriba + 220 * $k ) );
+		// Hasta la línea del lugar: en una foto clara también se perdía, y es el mismo defecto.
+		$y1 = (int) round( ( $arriba + 300 * $k ) );
 		$ancho = max( 1, $w - 2 * $x0 );
 		$alto  = max( 1, $y1 - $y0 );
 
