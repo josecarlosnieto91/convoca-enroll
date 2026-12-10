@@ -1,3 +1,17 @@
+## [2.18.5] — 2026-12-11
+
+### Cambiado
+
+- **Los registros se ven en la pantalla única de Core** (core#144). La de este plugin era un subconjunto
+  de la consolidada, con su propio borrado y la fecha en otro formato (`10/12/2026 19:16` frente a
+  `2026-12-10 17:54:41`). Sale del menú; `convoca_enroll-logs` **redirige** a la consolidada con el
+  origen `Enroll` puesto.
+
+### Pruebas
+
+- `LogsUnicosTest` y el contrato del menú actualizado (`AdminPagePiezasTest`, `AdminMenuTest`: el
+  destino `conv-logs-central` es de Core, como los demás enlaces entre plugins).
+
 ## [2.18.4] — 2026-12-11
 
 ### Corregido

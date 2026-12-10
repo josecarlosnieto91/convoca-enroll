@@ -203,13 +203,22 @@ class Admin_Page {
 			array( Admin_Settings::class, 'render' )
 		);
 
-		add_submenu_page(
-			'convoca-enroll',
-			__( 'Logs', 'convoca-enroll' ),
-			__( 'Logs', 'convoca-enroll' ),
-			'manage_convoca_logs',
-			'convoca_enroll-logs',
-			array( Admin_Logs::class, 'render' )
+		// Los registros se ven en la pantalla consolidada de Core, con filtro por origen y una sola
+		// purga (core#144): esta era un subconjunto con su propio borrado y otra fecha. El menú ya no
+		// la ofrece; la URL vieja redirige con el origen puesto.
+		// La URL vieja no se registra como página: se intercepta en `admin_init` (que corre antes de
+		// que WordPress compruebe si la página existe) y se manda a la consolidada. Registrar una
+		// página oculta con `null` de padre obliga a un `phpstan-ignore` por un stub más estricto que
+		// WordPress; esto es más simple y hace lo mismo.
+		add_action(
+			'admin_init',
+			static function (): void {
+				$pagina = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
+				if ( 'convoca_enroll-logs' === $pagina ) {
+					wp_safe_redirect( admin_url( 'admin.php?page=conv-logs-central&filter_context=Enroll' ) );
+					exit;
+				}
+			}
 		);
 
 		add_submenu_page(

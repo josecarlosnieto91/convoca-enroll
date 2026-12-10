@@ -168,7 +168,7 @@ class AdminMenuTest extends TestCase
 		}
 
 		// Slugs de OTROS plugins que este plugin enlaza a propósito.
-		$ajenos = array( 'convoca-license', 'convoca-core', 'convoca-enroll-actividad-editor', 'conv-nueva-inscripcion', 'conv-email-queue', 'conv-checkin' );
+		$ajenos = array( 'convoca-license', 'convoca-core', 'convoca-enroll-actividad-editor', 'conv-nueva-inscripcion', 'conv-email-queue', 'conv-checkin', 'conv-logs-central' );
 
 		$this->assertNotEmpty( $usados );
 		foreach ( $usados as $slug => $origen ) {

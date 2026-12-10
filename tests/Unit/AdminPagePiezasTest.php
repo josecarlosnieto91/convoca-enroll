@@ -171,7 +171,7 @@ final class AdminPagePiezasTest extends TestCase {
 			$submenus[ $sub[4] ] = $sub;
 		}
 
-		foreach ( array( 'convoca-enroll', 'convoca-enroll-delegados', 'conv-nueva-inscripcion', 'conv-checkin', 'conv-informes', 'conv-ajustes', 'convoca_enroll-logs', 'conv-email-queue' ) as $slug ) {
+		foreach ( array( 'convoca-enroll', 'convoca-enroll-delegados', 'conv-nueva-inscripcion', 'conv-checkin', 'conv-informes', 'conv-ajustes', 'conv-email-queue' ) as $slug ) {
 			$this->assertArrayHasKey( $slug, $submenus, 'submenú: ' . $slug );
 		}
 
@@ -179,7 +179,8 @@ final class AdminPagePiezasTest extends TestCase {
 		$this->assertSame( 'manage_options', $submenus['conv-ajustes'][3], 'los ajustes son de administración' );
 		$this->assertSame( 'convoca_manage_checkin', $submenus['conv-checkin'][3], 'el check-in tiene su capacidad' );
 		$this->assertSame( 'manage_inscripciones', $submenus['conv-informes'][3], 'quien gestiona inscripciones ve informes' );
-		$this->assertSame( 'manage_convoca_logs', $submenus['convoca_enroll-logs'][3] );
+		// Los registros viven en la pantalla consolidada de Core (core#144): aquí solo redirige.
+		$this->assertArrayNotHasKey( 'convoca_enroll-logs', $submenus, 'sin segunda pantalla de logs' );
 	}
 
 	/**
