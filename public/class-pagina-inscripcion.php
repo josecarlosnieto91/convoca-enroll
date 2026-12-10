@@ -61,8 +61,33 @@ class Pagina_Inscripcion {
 			<h2 class="conv-titulo-actividades"><?php esc_html_e( 'Actividades Disponibles', 'convoca-enroll' ); ?></h2>
 
 			<?php
-			// Use the theme's custom pattern for upcoming activities.
-			echo wp_kses_post( do_blocks( '<!-- wp:pattern {"slug":"convoca/proximas-actividades"} /-->' ) );
+			if ( ! empty( $actividades ) ) {
+				// Hay actividades que se pueden inscribir: se listan aquí y no se delega en el patrón del tema,
+				// que solo sabe consultar el CPT `actividad`. Se reutilizan las clases de tarjeta del tema para
+				// que la presentación siga siendo suya (enroll#185).
+				foreach ( $actividades as $actividad ) {
+					$id     = (int) $actividad->ID;
+					$enlace = get_permalink( $id );
+					$inicio = Actividades_Fuente::inicio( $id );
+					$lugar  = Actividades_Fuente::lugar( $id );
+					$cuando = '' !== $inicio ? date_i18n( 'j \d\e F \d\e Y, H:i', strtotime( $inicio ) ) : '';
+					?>
+					<div class="wp-block-group is-style-card conv-actividad-card">
+						<h3 class="wp-block-heading"><a href="<?php echo esc_url( (string) $enlace ); ?>"><?php echo esc_html( get_the_title( $id ) ); ?></a></h3>
+						<?php if ( '' !== $cuando ) : ?>
+							<p class="convoca-card-meta"><span class="dashicons dashicons-calendar-alt" aria-hidden="true"></span> <?php echo esc_html( $cuando ); ?></p>
+						<?php endif; ?>
+						<?php if ( '' !== $lugar ) : ?>
+							<p class="convoca-card-meta"><span class="dashicons dashicons-location" aria-hidden="true"></span> <?php echo esc_html( $lugar ); ?></p>
+						<?php endif; ?>
+						<p><a class="conv-btn conv-btn--primary" href="<?php echo esc_url( (string) $enlace ); ?>"><?php esc_html_e( 'Ver e inscribirme', 'convoca-enroll' ); ?></a></p>
+					</div>
+					<?php
+				}
+			} else {
+				// Sin actividades propias ni entradas con evento, se mantiene el patrón del tema.
+				echo wp_kses_post( do_blocks( '<!-- wp:pattern {"slug":"convoca/proximas-actividades"} /-->' ) );
+			}
 			?>
 		</div>
 		<?php

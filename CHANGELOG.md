@@ -1,3 +1,13 @@
+## [2.17.51] — 2026-12-10
+
+### Corregido
+
+- **La página de inscripción lista las actividades aunque no sean del CPT** (enroll#185). El listado se
+  pintaba con el patrón del tema, que solo consulta el CPT `actividad`: en un sitio con las actividades
+  publicadas como entradas, la página decía «Ahora mismo no hay actividades programadas» con diecisiete
+  actividades abiertas. Ahora, si la fuente devuelve actividades, se listan con las clases de tarjeta del
+  tema; si no hay ninguna, se mantiene el patrón como estaba.
+
 ## [2.17.50] — 2026-12-10
 
 ### Corregido
