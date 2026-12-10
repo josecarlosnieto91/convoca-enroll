@@ -186,3 +186,49 @@
         break-inside: avoid;
     }
 }
+
+/* ── Modo oscuro del tema Convoca (enroll#191) ────────────────────────────────
+   Estas cajas fijan fondo claro y el tema pone el texto casi blanco en `dark-mode`, así que el
+   contenido quedaba ilegible (medido: rgb(244,246,248) sobre rgb(250,248,246)). Se usa la paleta
+   oscura del tema con respaldo, y sólo dentro de `dark-mode`: en claro no cambia nada. */
+.dark-mode .conv-enroll-wrapper .convoca-box,
+.dark-mode .conv-enroll-wrapper .conv-intro-text,
+.dark-mode .convoca-ficha-form .convoca-box,
+.dark-mode .convoca-box-warning.conv-compromiso-section,
+.dark-mode .convoca-success-screen {
+	background: var(--dark-surface, #241019);
+	color: var(--dark-text, #F4F6F8);
+	border-color: rgba(244, 246, 248, 0.18);
+}
+
+.dark-mode .convoca-box-warning.conv-compromiso-section,
+.dark-mode .convoca-success-screen {
+	background: var(--dark-elevated, #2E1520);
+}
+
+/* Avisos: variantes oscuras con contraste alto sobre su propio fondo. */
+.dark-mode .convoca-alert--info {
+	background: #14243A;
+	color: #D9E6FB;
+	border-color: #24466F;
+}
+
+.dark-mode .convoca-alert--warning {
+	background: #3A2A10;
+	color: #FFE9C2;
+	border-color: #6B4E1C;
+}
+
+.dark-mode .convoca-alert--error,
+.dark-mode .convoca-alert--danger {
+	background: #3A1220;
+	color: #FFD7E2;
+	border-color: #6E2439;
+}
+
+/* Los textos hijos que el tema tiñe de gris oscuro dentro de las cajas oscuras. */
+.dark-mode .convoca-box-warning.conv-compromiso-section *,
+.dark-mode .convoca-success-screen *,
+.dark-mode .conv-intro-text * {
+	color: inherit;
+}

@@ -1,3 +1,18 @@
+## [2.18.6] — 2026-12-11
+
+### Corregido
+
+- **El formulario de inscripción se lee en modo oscuro** (enroll#191): el aviso previo, el bloque
+  «Compromiso de Acción Voluntaria» y la pantalla de confirmación fijaban fondo claro mientras el tema
+  ponía el texto casi blanco (`#f4f6f8` sobre `rgb(250,248,246)`). Ahora tienen variante oscura con la
+  paleta del tema y respaldo, y los avisos (info/aviso/error) sus tres tonos oscuros. Todo dentro de
+  `.dark-mode`: en claro no cambia nada.
+
+### Pruebas
+
+- `ModoOscuroFormularioTest`: variantes de los cuatro bloques, de los tres avisos, y que el modo claro
+  queda intacto.
+
 ## [2.18.5] — 2026-12-11
 
 ### Cambiado
