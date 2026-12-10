@@ -14,6 +14,7 @@ namespace Convoca\Enroll\Tests\Unit;
 use Convoca\Enroll\Actividades_Fuente;
 use Convoca\Enroll\CPT_Actividad;
 use Convoca\Enroll\Form_Inscripcion;
+use Convoca\Enroll\Inscripcion_Entrada;
 use Convoca\Enroll\Motor_Inscripcion;
 use PHPUnit\Framework\TestCase;
 
@@ -229,5 +230,45 @@ class InscripcionEnEntradaTest extends TestCase {
 		$salida = ( new Form_Inscripcion() )->shortcode( array() );
 
 		$this->assertStringContainsString( 'Aquí no hay ninguna actividad', $salida );
+	}
+
+	/**
+	 * La vista decide el tipo de ficha: CPT, entrada con la casilla abierta o nada.
+	 *
+	 * @return void
+	 */
+	public function test_el_tipo_de_ficha(): void {
+		$this->sembrar( 70, 'actividad' );
+		$this->sembrar( 71, 'post', array( '_convoca_has_event' => '1', '_convoca_event_registration' => '1' ) );
+		$this->sembrar( 72, 'post', array( '_convoca_has_event' => '1' ) );
+		$this->sembrar( 73, 'page' );
+
+		$GLOBALS['convoca_test_query']['es_singular'] = false;
+		$this->assertSame( '', Inscripcion_Entrada::tipo_ficha( 70 ), 'fuera de una ficha, nada' );
+
+		$GLOBALS['convoca_test_query']['es_singular'] = true;
+		$this->assertSame( 'actividad', Inscripcion_Entrada::tipo_ficha( 70 ) );
+		$this->assertSame( 'post', Inscripcion_Entrada::tipo_ficha( 71 ), 'entrada con inscripción abierta' );
+		$this->assertSame( '', Inscripcion_Entrada::tipo_ficha( 72 ), 'un anuncio no lleva formulario' );
+		$this->assertSame( '', Inscripcion_Entrada::tipo_ficha( 73 ), 'una página no' );
+		$this->assertSame( '', Inscripcion_Entrada::tipo_ficha( 0 ) );
+	}
+
+	/**
+	 * El aforo solo se sincroniza al guardar una entrada inscribible, nunca en una revisión ni en
+	 * otro tipo de contenido.
+	 *
+	 * @return void
+	 */
+	public function test_el_aforo_no_se_toca_fuera_de_una_entrada(): void {
+		$this->sembrar( 80, 'page', array( '_convoca_has_event' => '1', '_convoca_event_registration' => '1' ) );
+		Inscripcion_Entrada::al_guardar( 80, get_post( 80 ) );
+
+		$this->sembrar( 81, 'post', array( '_convoca_has_event' => '1', '_convoca_event_registration' => '1' ) );
+		$GLOBALS['_wp_stores']['revisiones'] = array( 81 );
+		Inscripcion_Entrada::al_guardar( 81, get_post( 81 ) );
+
+		$this->assertArrayNotHasKey( '_convoca_plazas_disponibles', (array) ( $GLOBALS['_wp_stores']['post_meta'][80] ?? array() ) );
+		$this->assertArrayNotHasKey( '_convoca_plazas_disponibles', (array) ( $GLOBALS['_wp_stores']['post_meta'][81] ?? array() ) );
 	}
 }

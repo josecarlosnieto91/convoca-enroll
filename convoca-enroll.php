@@ -205,7 +205,7 @@ add_action(
 		// Con la primitiva de plazas de Core, la promoción de la cola la dispara Core: aquí se recoge.
 		Plazas_Enroll::enlazar_promociones();
 		// Y el aforo de una entrada con inscripción se copia a la tabla al guardarla.
-		Plazas_Enroll::enlazar_aforos();
+		Inscripcion_Entrada::enlazar();
 
 		// Upgrade Manager (checks for DB version upgrades on admin_init).
 		new Enroll_Upgrade_Manager();

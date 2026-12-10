@@ -214,7 +214,31 @@ final class Actividades_Fuente {
 	public static function proximas( int $limite = 100 ): array {
 		$ahora = current_time( 'Y-m-d H:i:s' );
 
-		$propias = get_posts(
+		$propias = self::actividades_propias( $limite );
+
+		$entradas = get_posts(
+			array(
+				'post_type'      => 'post',
+				'post_status'    => 'publish',
+				'posts_per_page' => $limite,
+				'meta_key'       => self::META_INICIO, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
+				'orderby'        => 'meta_value',
+				'order'          => 'ASC',
+				'meta_query'     => self::meta_query_entrada( $ahora ), // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
+			)
+		);
+
+		return self::mezclar( (array) $propias, (array) $entradas, $limite );
+	}
+
+	/**
+	 * Actividades del CPT que todavía no han empezado.
+	 *
+	 * @param int $limite Máximo de resultados.
+	 * @return array<int, \WP_Post>
+	 */
+	private static function actividades_propias( int $limite ): array {
+		return (array) get_posts(
 			array(
 				'post_type'      => self::CPT,
 				'post_status'    => 'publish',
@@ -232,38 +256,46 @@ final class Actividades_Fuente {
 				),
 			)
 		);
+	}
 
-		$entradas = get_posts(
+	/**
+	 * Filtro de las entradas que se pueden inscribir: evento, casilla abierta y fecha futura.
+	 *
+	 * @param string $ahora Fecha actual del sitio.
+	 * @return array<int, array<string, mixed>>
+	 */
+	private static function meta_query_entrada( string $ahora ): array {
+		return array(
 			array(
-				'post_type'      => 'post',
-				'post_status'    => 'publish',
-				'posts_per_page' => $limite,
-				'meta_key'       => self::META_INICIO, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
-				'orderby'        => 'meta_value',
-				'order'          => 'ASC',
-				'meta_query'     => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
-					array(
-						'key'     => self::META_EVENTO,
-						'value'   => '1',
-						'compare' => '=',
-					),
-					// Solo las que tienen la inscripción abierta: listar un anuncio que no admite
-					// inscripción es mandar a la persona a una ficha sin formulario (enroll#185).
-					array(
-						'key'     => self::META_INSCRIPCION,
-						'value'   => '1',
-						'compare' => '=',
-					),
-					array(
-						'key'     => self::META_INICIO,
-						'value'   => $ahora,
-						'compare' => '>=',
-						'type'    => 'DATETIME',
-					),
-				),
-			)
+				'key'     => self::META_EVENTO,
+				'value'   => '1',
+				'compare' => '=',
+			),
+			// Solo las que tienen la inscripción abierta: listar un anuncio que no admite
+			// inscripción es mandar a la persona a una ficha sin formulario (enroll#185).
+			array(
+				'key'     => self::META_INSCRIPCION,
+				'value'   => '1',
+				'compare' => '=',
+			),
+			array(
+				'key'     => self::META_INICIO,
+				'value'   => $ahora,
+				'compare' => '>=',
+				'type'    => 'DATETIME',
+			),
 		);
+	}
 
+	/**
+	 * Une las dos fuentes sin repetidos y en orden de fecha.
+	 *
+	 * @param array<int, \WP_Post> $propias  Actividades del CPT.
+	 * @param array<int, \WP_Post> $entradas Entradas con evento.
+	 * @param int                  $limite   Máximo de resultados.
+	 * @return array<int, \WP_Post>
+	 */
+	private static function mezclar( array $propias, array $entradas, int $limite ): array {
 		$posts  = array();
 		$vistos = array();
 

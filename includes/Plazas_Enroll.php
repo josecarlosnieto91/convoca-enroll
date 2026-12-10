@@ -243,62 +243,6 @@ class Plazas_Enroll {
 	}
 
 	/**
-	 * Enlaza el alta/edición de una entrada con el aforo de la tabla.
-	 *
-	 * La caja de evento de Core guarda las plazas en `save_post`; a esta prioridad ya están
-	 * escritas. Sin esto, una entrada con 20 plazas se quedaría sin aforo en la tabla y el motor
-	 * mandaría a la lista de espera a la primera persona.
-	 *
-	 * @return void
-	 */
-	public static function enlazar_aforos(): void {
-		add_action( 'save_post', array( self::class, 'sincronizar_aforo' ), 20, 2 );
-	}
-
-	/**
-	 * Copia las plazas de la entrada al aforo de la tabla.
-	 *
-	 * @param int          $post_id Entrada guardada.
-	 * @param \WP_Post|null $post    Objeto de la entrada.
-	 * @return void
-	 */
-	public static function sincronizar_aforo( int $post_id, $post = null ): void {
-		if ( ! $post instanceof \WP_Post || 'post' !== $post->post_type ) {
-			return;
-		}
-
-		if ( wp_is_post_revision( $post_id ) || ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) ) {
-			return;
-		}
-
-		if ( ! self::disponible() || ! Actividades_Fuente::es_entrada_con_evento( $post_id ) ) {
-			return;
-		}
-
-		if ( ! Actividades_Fuente::admite_inscripcion( $post_id ) ) {
-			return;
-		}
-
-		$plazas    = Actividades_Fuente::plazas( $post_id );
-		$resultado = self::fijar_aforo( $post_id, $plazas );
-
-		if ( is_wp_error( $resultado ) ) {
-			// No se toca la tabla: sigue el aforo anterior, que es el que respeta lo ya ocupado.
-			\Convoca\Core\Logger::warning(
-				sprintf( 'No se pudo fijar el aforo de la entrada #%1$d: %2$s', $post_id, $resultado->get_error_message() ),
-				'Enroll/Plazas',
-				$post_id
-			);
-
-			return;
-		}
-
-		if ( $plazas > 0 ) {
-			self::espejo( $post_id, $plazas );
-		}
-	}
-
-	/**
 	 * Aforo tal y como lo conoce `enroll` hoy.
 	 *
 	 * Se prefiere el total (propio del CPT o de la caja de evento de Core); si no está, se

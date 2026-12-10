@@ -857,6 +857,12 @@ if (!function_exists('shortcode_atts')) {
 }
 if (!function_exists('in_the_loop')) { function in_the_loop() { return (bool) $GLOBALS['convoca_test_query']['en_loop']; } }
 if (!function_exists('is_main_query')) { function is_main_query() { return (bool) $GLOBALS['convoca_test_query']['principal']; } }
+if (!function_exists('wp_is_post_revision')) {
+    function wp_is_post_revision($post) {
+        $id = is_object($post) ? (int) $post->ID : (int) $post;
+        return in_array($id, (array) ($GLOBALS['_wp_stores']['revisiones'] ?? array()), true) ? $id : false;
+    }
+}
 if (!function_exists('get_queried_object_id')) { function get_queried_object_id() { return (int) $GLOBALS['convoca_test_query']['queried_id']; } }
 if (!function_exists('current_theme_supports')) { function current_theme_supports($f = '') { return (bool) $GLOBALS['convoca_test_query']['tema_soporta']; } }
 
