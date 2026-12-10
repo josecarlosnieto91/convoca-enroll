@@ -3298,3 +3298,21 @@ msgstr "view"
 #~ msgstr ""
 #~ "This block will render dynamically on the frontend based on the user's "
 #~ "permissions."
+
+#: includes/Motor_Inscripcion.php:185
+#: public/class-form-inscripcion.php:267
+msgid "La inscripción a esta actividad está cerrada."
+msgstr "Registration for this activity is closed."
+
+#: public/class-form-inscripcion.php:268
+msgid "Si crees que es un error, escríbenos y lo miramos."
+msgstr "If you think this is a mistake, write to us and we will look into it."
+
+#: public/class-form-inscripcion.php:271
+msgid "Para quien administra: abre esta entrada y marca «Abrir inscripción» en la caja del evento; si está marcada, revisa la fecha límite de inscripción."
+msgstr "For administrators: open this post and tick \"Open registration\" in the event box; if it is already ticked, check the registration deadline."
+
+#: templates/form-inscripcion.php:131
+#: templates/form-inscripcion.php:132
+msgid "Plazas sin límite"
+msgstr "Unlimited places"

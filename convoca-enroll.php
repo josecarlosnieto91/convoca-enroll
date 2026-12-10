@@ -3,7 +3,7 @@
  * Plugin Name:       Convoca Enroll
  * Plugin URI:        https://getconvoca.app
  * Description:       Centralized activity enrollment system.
- * Version:           2.17.51
+ * Version:           2.18.0
  * Requires at least: 6.4
  * Requires PHP:      8.4
  * Tested up to:      7.1.3
@@ -204,6 +204,8 @@ add_action(
 
 		// Con la primitiva de plazas de Core, la promoción de la cola la dispara Core: aquí se recoge.
 		Plazas_Enroll::enlazar_promociones();
+		// Y el aforo de una entrada con inscripción se copia a la tabla al guardarla.
+		Plazas_Enroll::enlazar_aforos();
 
 		// Upgrade Manager (checks for DB version upgrades on admin_init).
 		new Enroll_Upgrade_Manager();

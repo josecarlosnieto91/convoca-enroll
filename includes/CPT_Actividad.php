@@ -134,17 +134,39 @@ class CPT_Actividad {
 	 * @return string
 	 */
 	public function append_registration_form( $content ) {
-		if ( ! is_singular( 'actividad' ) || ! in_the_loop() || ! is_main_query() ) {
+		if ( ! in_the_loop() || ! is_main_query() ) {
+			return $content;
+		}
+
+		if ( ! is_singular() ) {
 			return $content;
 		}
 
 		$actividad_id = (int) get_queried_object_id();
+		$tipo         = (string) get_post_type( $actividad_id );
+		$es_cpt       = 'actividad' === $tipo;
+		$es_entrada   = 'post' === $tipo;
 
-		// Una actividad ya empezada no debe ofrecer un formulario que siempre va a fallar:
-		// el visitante lo rellena entero y recibe «ya ha finalizado». Ni formulario ni
-		// silencio: se explica, con el mismo aviso que da el shortcode.
+		if ( ! $es_cpt && ! $es_entrada ) {
+			return $content;
+		}
+
+		// Una entrada es un anuncio hasta que su caja de evento dice lo contrario: sin la casilla de
+		// inscripción no se toca el contenido. Es el interruptor por entrada de la opción C.
+		if ( $es_entrada && ! Actividades_Fuente::admite_inscripcion( $actividad_id ) ) {
+			return $content;
+		}
+
+		// Si el contenido ya trae el formulario, no se duplica.
+		if ( has_shortcode( $content, 'convoca_inscripcion_actual' ) || has_shortcode( $content, 'convoca_form_inscripcion' ) ) {
+			return $content;
+		}
+
+		// Una actividad ya empezada o con el plazo de inscripción vencido no debe ofrecer un
+		// formulario que siempre va a fallar: el visitante lo rellena entero y recibe «ya ha
+		// finalizado». Ni formulario ni silencio: se explica, con el mismo aviso del shortcode.
 		if ( ! Motor_Inscripcion::esta_abierta( $actividad_id ) ) {
-			$aviso = do_shortcode( '[convoca_inscripcion_actual]' );
+			$aviso = $es_cpt ? do_shortcode( '[convoca_inscripcion_actual]' ) : '';
 
 			return '' === trim( $aviso ) ? $content : $content . '<div class="convoca-ficha-form">' . $aviso . '</div>';
 		}
@@ -153,10 +175,6 @@ class CPT_Actividad {
 			return $content;
 		}
 		if ( current_theme_supports( 'convoca-actividad-form' ) ) {
-			return $content;
-		}
-		// Si el contenido de la actividad ya trae el formulario, no se duplica.
-		if ( has_shortcode( $content, 'convoca_inscripcion_actual' ) || has_shortcode( $content, 'convoca_form_inscripcion' ) ) {
 			return $content;
 		}
 		if ( ! shortcode_exists( 'convoca_inscripcion_actual' ) ) {
@@ -528,6 +546,39 @@ class CPT_Actividad {
 
 		if ( '' === (string) ( $data['ubicacion'] ?? '' ) ) {
 			$data['ubicacion'] = Actividades_Fuente::lugar( $post_id );
+		}
+
+		// Una entrada con evento guarda sus plazas y su precio en la caja de Core (inscripción en
+		// entradas, opción C). Se rellenan aquí para que la ficha, el correo y el panel enseñen lo
+		// mismo que el motor va a usar, sin que nadie tenga que duplicar el dato.
+		if ( Actividades_Fuente::es_entrada_con_evento( $post_id ) ) {
+			$plazas = Actividades_Fuente::plazas( $post_id );
+
+			if ( '' === (string) ( $data['plazas_totales'] ?? '' ) || 0 === (int) ( $data['plazas_totales'] ?? 0 ) ) {
+				$data['plazas_totales'] = $plazas;
+			}
+
+			// Sin plazas es «sin límite», no «agotada»: la ficha lo dice y el motor no manda a nadie
+			// a la lista de espera. En el CPT este indicador no se pone y todo sigue como siempre.
+			$data['sin_limite'] = $plazas <= 0;
+
+			if ( $plazas > 0 && '' === (string) ( $data['plazas_disponibles'] ?? '' ) ) {
+				$data['plazas_disponibles'] = $plazas;
+			}
+
+			$precio = Actividades_Fuente::precio( $post_id );
+
+			if ( $precio > 0.0 ) {
+				$data['requiere_pago'] = '1';
+
+				if ( '' === (string) ( $data['precio_socio'] ?? '' ) ) {
+					$data['precio_socio'] = number_format( $precio, 2, '.', '' );
+				}
+
+				if ( '' === (string) ( $data['precio_socio_dia'] ?? '' ) ) {
+					$data['precio_socio_dia'] = number_format( $precio, 2, '.', '' );
+				}
+			}
 		}
 
 		return $data;
@@ -1026,14 +1077,19 @@ class CPT_Actividad {
 	 * Render the enroll form for the current actividad (singular context).
 	 */
 	public function shortcode_inscripcion_actual(): string {
-		if ( ! is_singular( 'actividad' ) ) {
+		$id         = (int) get_queried_object_id();
+		$tipo       = is_singular() ? (string) get_post_type( $id ) : '';
+		$es_cpt     = 'actividad' === $tipo;
+		$es_entrada = 'post' === $tipo && Actividades_Fuente::admite_inscripcion( $id );
+
+		if ( ! $es_cpt && ! $es_entrada ) {
 			if ( current_user_can( 'manage_options' ) ) {
 				return '<div class="convoca-alert convoca-alert--info" style="display:block;padding:15px;margin:10px 0;">' . esc_html__( '💡 Este shortcode debe usarse en la página de una actividad.', 'convoca-enroll' ) . '</div>';
 			}
 			return '';
 		}
-		$id = get_queried_object_id();
-		if ( ! $id || $id <= 0 || get_post_type( $id ) !== 'actividad' ) {
+
+		if ( ! $id || $id <= 0 ) {
 			return '';
 		}
 

@@ -1,3 +1,29 @@
+## [2.18.0] — 2026-12-11
+
+### Añadido
+
+- **La inscripción de una entrada vive en su caja de evento de Core** (opción C, decidida por JC el
+  10/12/2026). `convoca-enroll` lee de Core la casilla «Abrir inscripción», las plazas, el precio y la
+  fecha límite; el formulario aparece al final de la entrada sin pegar shortcodes ni ids, y
+  `[convoca_form_inscripcion]` sin `id` resuelve la entrada que se está viendo.
+- **El listado solo enseña lo que admite inscripción**: una entrada sin la casilla (un anuncio) o con el
+  plazo vencido ya no aparece.
+- **Plazas de Core = aforo de la tabla**: al guardar una entrada con inscripción abierta se fija el aforo
+  (`Plazas::fijar_aforo`), que es idempotente y no deja bajarlo por debajo de lo ocupado.
+- **Sin plazas es «sin límite»**: la ficha lo dice y el motor no manda a nadie a la lista de espera.
+- **El plazo vencido cierra** el formulario y el motor, y un POST directo a una entrada sin inscripción se
+  rechaza con `registration_closed`.
+
+### Corregido
+
+- **El shortcode de la ficha funciona en entradas con evento** (`[convoca_inscripcion_actual]` y el añadido
+  automático al contenido), sin duplicar el formulario si ya está en el texto.
+
+### Pruebas
+
+- Ocho pruebas nuevas: admisión por la casilla, plazas/precio/plazo desde Core, la ficha rellenada desde
+  Core, «sin límite» con y sin plazas, el plazo vencido y la resolución del shortcode sin `id`.
+
 ## [2.17.51] — 2026-12-10
 
 ### Corregido

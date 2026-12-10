@@ -120,6 +120,10 @@ class Form_Inscripcion {
 
 	/**
 	 * Shortcode handler.
+	 *
+	 * Sin `id` resuelve el contenido que se está viendo: una entrada con la inscripción abierta en
+	 * su caja de evento (opción C) o la ficha de una actividad. Así nadie tiene que pegar un número
+	 * en cada anuncio, que era la causa de que el módulo no tuviera por dónde entrar (enroll#185).
 	 */
 	public function shortcode( mixed $atts ): string {
 		$atts = shortcode_atts(
@@ -132,7 +136,17 @@ class Form_Inscripcion {
 			'convoca_inscripcion'
 		);
 
-		return $this->render_form( (int) $atts['id'], $atts );
+		$actividad_id = (int) $atts['id'];
+
+		if ( ! $actividad_id ) {
+			$actual = (int) get_the_ID();
+
+			if ( $actual > 0 && Actividades_Fuente::admite_inscripcion( $actual ) ) {
+				$actividad_id = $actual;
+			}
+		}
+
+		return $this->render_form( $actividad_id, $atts );
 	}
 
 	/**
@@ -148,6 +162,16 @@ class Form_Inscripcion {
 		$actividad = get_post( $actividad_id );
 		if ( ! Actividades_Fuente::es_actividad( (int) $actividad_id ) ) {
 			return $this->aviso_sin_actividad();
+		}
+
+		// Una actividad que no admite inscripción (una entrada sin la casilla de Core, o con el plazo
+		// vencido) no pinta formulario: se explica por qué, en vez de dejar un hueco.
+		if ( ! Actividades_Fuente::admite_inscripcion( (int) $actividad_id ) ) {
+			return $this->aviso_cerrado();
+		}
+
+		if ( ! Motor_Inscripcion::esta_abierta( (int) $actividad_id ) ) {
+			return $this->aviso_cerrado();
 		}
 
 		$meta = CPT_Actividad::get_meta( $actividad_id );
@@ -228,6 +252,23 @@ class Form_Inscripcion {
 		// Quien puede editar ve la causa y el arreglo; el visitante, no.
 		if ( current_user_can( 'edit_posts' ) ) {
 			$salida .= '<p class="description">' . esc_html__( 'Para quien administra: esta página no tiene actividad asignada. Abre la ficha de la actividad que quieras y pega en ella el bloque o el shortcode con su id, por ejemplo [convoca_form_inscripcion id="123"]. Para listar todas las inscripciones abiertas, usa [convoca_inscripcion_page].', 'convoca-enroll' ) . '</p>';
+		}
+
+		return $salida . '</div>';
+	}
+
+	/**
+	 * Aviso cuando la actividad existe pero su inscripción no está abierta.
+	 *
+	 * @return string HTML del aviso.
+	 */
+	public function aviso_cerrado(): string {
+		$salida  = '<div class="convoca-alert convoca-alert--info" role="status">';
+		$salida .= '<p>' . esc_html__( 'La inscripción a esta actividad está cerrada.', 'convoca-enroll' ) . '</p>';
+		$salida .= '<p>' . esc_html__( 'Si crees que es un error, escríbenos y lo miramos.', 'convoca-enroll' ) . '</p>';
+
+		if ( current_user_can( 'edit_posts' ) ) {
+			$salida .= '<p class="description">' . esc_html__( 'Para quien administra: abre esta entrada y marca «Abrir inscripción» en la caja del evento; si está marcada, revisa la fecha límite de inscripción.', 'convoca-enroll' ) . '</p>';
 		}
 
 		return $salida . '</div>';

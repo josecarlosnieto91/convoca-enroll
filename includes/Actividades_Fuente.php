@@ -36,6 +36,104 @@ final class Actividades_Fuente {
 	/** Dirección del evento en Core. */
 	public const META_DIRECCION = '_convoca_event_address';
 
+	/** Casilla de inscripción de la entrada, en la caja de evento de Core (opción C). */
+	public const META_INSCRIPCION = '_convoca_event_registration';
+
+	/** Plazas de la inscripción en Core. Ausente = sin límite. */
+	public const META_PLAZAS = '_convoca_event_places';
+
+	/** Fecha límite de inscripción en Core. */
+	public const META_LIMITE = '_convoca_event_deadline';
+
+	/** Precio por persona del evento, en Core. */
+	public const META_PRECIO = '_convoca_event_price';
+
+	/**
+	 * ¿Es una entrada que Core marcó como evento?
+	 *
+	 * @param int $id Id del objeto.
+	 * @return bool
+	 */
+	public static function es_entrada_con_evento( int $id ): bool {
+		$post = get_post( $id );
+
+		return $post instanceof \WP_Post
+			&& 'post' === $post->post_type
+			&& '1' === (string) get_post_meta( $id, self::META_EVENTO, true );
+	}
+
+	/**
+	 * ¿Admite inscripción ahora mismo?
+	 *
+	 * El CPT siempre (es su razón de ser). Una entrada, solo si Core la marcó como evento y su
+	 * casilla de inscripción está abierta: un anuncio no debe llevar formulario. El plazo caducado
+	 * lo corta `Motor_Inscripcion::esta_abierta()`.
+	 *
+	 * @param int $id Id del objeto.
+	 * @return bool
+	 */
+	public static function admite_inscripcion( int $id ): bool {
+		$post = get_post( $id );
+
+		if ( ! $post instanceof \WP_Post ) {
+			return false;
+		}
+
+		if ( self::CPT === $post->post_type ) {
+			return true;
+		}
+
+		if ( ! self::es_entrada_con_evento( $id ) ) {
+			return false;
+		}
+
+		return '1' === (string) get_post_meta( $id, self::META_INSCRIPCION, true );
+	}
+
+	/**
+	 * Plazas totales de una actividad.
+	 *
+	 * Manda el meta propio del CPT; si no está, las plazas de la caja de Core. 0 = sin límite.
+	 *
+	 * @param int $id Id del objeto.
+	 * @return int
+	 */
+	public static function plazas( int $id ): int {
+		$propias = (int) get_post_meta( $id, CPT_Actividad::META_PREFIX . 'plazas_totales', true );
+
+		if ( $propias > 0 ) {
+			return $propias;
+		}
+
+		return max( 0, (int) get_post_meta( $id, self::META_PLAZAS, true ) );
+	}
+
+	/**
+	 * Fecha límite de inscripción (vacío si no tiene).
+	 *
+	 * @param int $id Id del objeto.
+	 * @return string
+	 */
+	public static function limite( int $id ): string {
+		return (string) get_post_meta( $id, self::META_LIMITE, true );
+	}
+
+	/**
+	 * Precio por persona (0 si es gratuito).
+	 *
+	 * @param int $id Id del objeto.
+	 * @return float
+	 */
+	public static function precio( int $id ): float {
+		$propio = (string) get_post_meta( $id, CPT_Actividad::META_PREFIX . 'precio_socio_dia', true );
+
+		if ( '' !== $propio ) {
+			return max( 0.0, (float) $propio );
+		}
+
+		return max( 0.0, (float) get_post_meta( $id, self::META_PRECIO, true ) );
+	}
+
 	/**
 	 * ¿Se puede inscribir a alguien en este objeto?
 	 *
@@ -146,6 +244,13 @@ final class Actividades_Fuente {
 				'meta_query'     => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
 					array(
 						'key'     => self::META_EVENTO,
+						'value'   => '1',
+						'compare' => '=',
+					),
+					// Solo las que tienen la inscripción abierta: listar un anuncio que no admite
+					// inscripción es mandar a la persona a una ficha sin formulario (enroll#185).
+					array(
+						'key'     => self::META_INSCRIPCION,
 						'value'   => '1',
 						'compare' => '=',
 					),

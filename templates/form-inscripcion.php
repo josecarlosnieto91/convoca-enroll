@@ -60,7 +60,8 @@ $precio_s         = $meta['precio_socio'] ?? 0;
 $precio_sd        = $meta['precio_socio_dia'] ?? 0;
 $requiere_pago    = ! empty( $meta['requiere_pago'] );
 $is_externa       = ! empty( $meta['actividad_externa'] );
-$agotada          = $plazas <= 0;
+$sin_limite       = ! empty( $meta['sin_limite'] );
+$agotada          = ! $sin_limite && $plazas <= 0;
 $has_socio_dia    = (float) $precio_sd > 0;
 $permitir_menores = $settings['permitir_menores'] ?? true;
 $url_privacidad   = $settings['url_privacidad'] ?? home_url( '/politica-de-privacidad/' );
@@ -126,11 +127,17 @@ $normas_html = $settings['normas_inscripcion'] ?? '';
 				<span aria-label="<?php esc_attr_e( 'Ubicación', 'convoca-enroll' ); ?>">📍 <?php echo esc_html( $ubicacion ); ?></span>
 			<?php endif; ?>
 			<?php if ( $show_plazas ) : ?>
-				<span id="conv-plazas-badge"
-					class="<?php echo $agotada ? 'conv-plazas--agotada' : 'conv-plazas--disponible'; ?>"
-					aria-label="<?php echo $agotada ? esc_attr__( 'Plazas agotadas', 'convoca-enroll' ) : esc_attr( sprintf( /* translators: 1: plazas disponibles, 2: total plazas */ __( '%1$d de %2$d plazas disponibles', 'convoca-enroll' ), (int) $plazas, (int) $total ) ); ?>">
-					🎫 <?php echo $agotada ? esc_html__( 'Plazas agotadas', 'convoca-enroll' ) : esc_html( sprintf( /* translators: 1: plazas ocupadas, 2: total plazas */ __( '%1$d/%2$d plazas', 'convoca-enroll' ), (int) $plazas, (int) $total ) ); ?>
-				</span>
+				<?php if ( $sin_limite ) : ?>
+					<span id="conv-plazas-badge" class="conv-plazas--disponible" aria-label="<?php esc_attr_e( 'Plazas sin límite', 'convoca-enroll' ); ?>">
+						🎫 <?php esc_html_e( 'Plazas sin límite', 'convoca-enroll' ); ?>
+					</span>
+				<?php else : ?>
+					<span id="conv-plazas-badge"
+						class="<?php echo $agotada ? 'conv-plazas--agotada' : 'conv-plazas--disponible'; ?>"
+						aria-label="<?php echo $agotada ? esc_attr__( 'Plazas agotadas', 'convoca-enroll' ) : esc_attr( sprintf( /* translators: 1: plazas disponibles, 2: total plazas */ __( '%1$d de %2$d plazas disponibles', 'convoca-enroll' ), (int) $plazas, (int) $total ) ); ?>">
+						🎫 <?php echo $agotada ? esc_html__( 'Plazas agotadas', 'convoca-enroll' ) : esc_html( sprintf( /* translators: 1: plazas ocupadas, 2: total plazas */ __( '%1$d/%2$d plazas', 'convoca-enroll' ), (int) $plazas, (int) $total ) ); ?>
+					</span>
+				<?php endif; ?>
 			<?php endif; ?>
 		</div>
 		<?php if ( $show_precios && $requiere_pago ) : ?>

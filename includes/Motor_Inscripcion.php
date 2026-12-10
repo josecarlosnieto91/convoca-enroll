@@ -64,6 +64,18 @@ class Motor_Inscripcion {
 	 * @return bool
 	 */
 	public static function esta_abierta( int $actividad_id ): bool {
+		// El plazo de inscripción manda sobre la fecha del evento: se puede anunciar una actividad
+		// para enero y cerrar las inscripciones el 20 de diciembre.
+		$limite = Actividades_Fuente::limite( $actividad_id );
+
+		if ( '' !== $limite ) {
+			$fin_plazo = Fechas::instante( $limite );
+
+			if ( null !== $fin_plazo && $fin_plazo < time() ) {
+				return false;
+			}
+		}
+
 		$fecha_inicio = Actividades_Fuente::inicio( $actividad_id );
 
 		if ( empty( $fecha_inicio ) ) {
@@ -165,6 +177,12 @@ class Motor_Inscripcion {
 		// encontrada» aunque estuvieran anunciadas y abiertas (enroll#185).
 		if ( ! $actividad instanceof \WP_Post || ! Actividades_Fuente::es_actividad( $actividad_id ) ) {
 			return new \WP_Error( 'invalid_activity', __( 'Actividad no encontrada.', 'convoca-enroll' ) );
+		}
+
+		// Una entrada con evento pero sin la casilla de inscripción no admite altas, aunque llegue un
+		// POST a mano: el formulario no se pinta, pero el endpoint es público.
+		if ( ! Actividades_Fuente::admite_inscripcion( $actividad_id ) ) {
+			return new \WP_Error( 'registration_closed', __( 'La inscripción a esta actividad está cerrada.', 'convoca-enroll' ) );
 		}
 
 		// Un borrador o una actividad privada no se puede inscribir por un POST directo (#116).
@@ -445,6 +463,10 @@ class Motor_Inscripcion {
 				// primitiva sin aforo fijado mandaría a lista de espera las actividades ilimitadas.
 				if ( Plazas_Enroll::inicializada( $actividad_id ) ) {
 					$por_plazas = true;
+				} elseif ( ! empty( $meta_actividad['sin_limite'] ) ) {
+					// Sin tope: no hay contador que descontar ni cola que abrir. Es el «aforo 0 =
+					// sin límite» de la primitiva (core#142), aplicado a las entradas con evento.
+					$plaza_consumida = '0';
 				} else {
 					$plazas_disponibles = (int) ( $meta_actividad['plazas_disponibles'] ?? 0 );
 

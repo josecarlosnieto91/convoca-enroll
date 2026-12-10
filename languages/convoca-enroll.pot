@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-10T11:23:19+00:00\n"
-"Project-Id-Version: Convoca Enroll 2.17.51\n"
+"POT-Creation-Date: 2026-12-10T11:53:03+00:00\n"
+"Project-Id-Version: Convoca Enroll 2.18.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/convoca-enroll\n"
 "X-Domain: convoca-enroll\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -39,12 +39,12 @@ msgstr ""
 #: admin/class-admin-actividades.php:90
 #: admin/class-admin-actividades.php:91
 #: admin/class-admin-page.php:120
-#: includes/CPT_Actividad.php:184
+#: includes/CPT_Actividad.php:202
 msgid "Actividades"
 msgstr ""
 
 #: admin/class-admin-actividades.php:99
-#: includes/CPT_Actividad.php:187
+#: includes/CPT_Actividad.php:205
 msgid "Añadir nueva actividad"
 msgstr ""
 
@@ -64,7 +64,7 @@ msgid "Actividad guardada."
 msgstr ""
 
 #: admin/class-admin-actividades.php:133
-#: includes/CPT_Actividad.php:190
+#: includes/CPT_Actividad.php:208
 msgid "Buscar actividades"
 msgstr ""
 
@@ -101,17 +101,17 @@ msgid "Fecha y Hora Inicio"
 msgstr ""
 
 #: admin/class-admin-actividades.php:229
-#: includes/CPT_Actividad.php:258
+#: includes/CPT_Actividad.php:276
 msgid "Fecha y Hora Fin"
 msgstr ""
 
 #: admin/class-admin-actividades.php:235
-#: includes/CPT_Actividad.php:275
+#: includes/CPT_Actividad.php:293
 msgid "Ubicación / Punto de encuentro"
 msgstr ""
 
 #: admin/class-admin-actividades.php:241
-#: includes/CPT_Actividad.php:281
+#: includes/CPT_Actividad.php:299
 msgid "Plazas Totales"
 msgstr ""
 
@@ -120,17 +120,17 @@ msgid "Precio Socio (€)"
 msgstr ""
 
 #: admin/class-admin-actividades.php:253
-#: includes/CPT_Actividad.php:304
+#: includes/CPT_Actividad.php:322
 msgid "Requiere pago previo"
 msgstr ""
 
 #: admin/class-admin-actividades.php:260
-#: includes/CPT_Actividad.php:310
+#: includes/CPT_Actividad.php:328
 msgid "Es una actividad externa"
 msgstr ""
 
 #: admin/class-admin-actividades.php:265
-#: includes/CPT_Actividad.php:315
+#: includes/CPT_Actividad.php:333
 msgid "Monitores / Responsables"
 msgstr ""
 
@@ -278,7 +278,7 @@ msgstr ""
 #: admin/class-admin-actividades.php:521
 #: admin/class-admin-actividades.php:602
 #: admin/class-admin-monitor-crm.php:399
-#: includes/Motor_Inscripcion.php:167
+#: includes/Motor_Inscripcion.php:179
 #: includes/PDF_Compromiso.php:96
 #: includes/Rest_API.php:220
 #: includes/Rest_API.php:224
@@ -497,7 +497,7 @@ msgstr ""
 #: admin/class-admin-monitor-crm.php:189
 #: admin/class-admin-page.php:907
 #: admin/class-admin-reports.php:1188
-#: includes/CPT_Actividad.php:185
+#: includes/CPT_Actividad.php:203
 #: includes/plantillas-defecto.php:33
 #: includes/plantillas-defecto.php:73
 #: includes/plantillas-defecto.php:92
@@ -645,7 +645,7 @@ msgid "❌ N/A"
 msgstr ""
 
 #: admin/class-admin-inscripciones.php:467
-#: templates/form-inscripcion.php:236
+#: templates/form-inscripcion.php:243
 msgid "No"
 msgstr ""
 
@@ -690,7 +690,7 @@ msgid "Email"
 msgstr ""
 
 #: admin/class-admin-monitor-crm.php:193
-#: templates/form-inscripcion.php:225
+#: templates/form-inscripcion.php:232
 msgid "Teléfono"
 msgstr ""
 
@@ -932,7 +932,7 @@ msgid "Aforo"
 msgstr ""
 
 #: admin/class-admin-page.php:377
-#: includes/CPT_Actividad.php:669
+#: includes/CPT_Actividad.php:720
 #: includes/plantillas-defecto.php:45
 #: includes/plantillas-defecto.php:104
 #: includes/plantillas-defecto.php:130
@@ -940,7 +940,7 @@ msgstr ""
 #: includes/plantillas-defecto.php:220
 #: includes/plantillas-defecto.php:243
 #: media/class-blog-post-manager.php:229
-#: templates/form-inscripcion.php:126
+#: templates/form-inscripcion.php:127
 msgid "Ubicación"
 msgstr ""
 
@@ -970,8 +970,8 @@ msgstr ""
 
 #: admin/class-admin-page.php:574
 #: includes/Checkin.php:182
-#: includes/Motor_Inscripcion.php:580
-#: includes/Motor_Inscripcion.php:1362
+#: includes/Motor_Inscripcion.php:602
+#: includes/Motor_Inscripcion.php:1384
 #: includes/Rest_API.php:356
 msgid "Inscripción no encontrada."
 msgstr ""
@@ -1027,7 +1027,7 @@ msgid "Nota guardada."
 msgstr ""
 
 #: admin/class-admin-reports.php:48
-#: includes/CPT_Actividad.php:670
+#: includes/CPT_Actividad.php:721
 msgid "Ocupación"
 msgstr ""
 
@@ -1112,7 +1112,7 @@ msgid "Recordatorios de evaluación"
 msgstr ""
 
 #: admin/class-admin-settings.php:68
-#: includes/CPT_Actividad.php:747
+#: includes/CPT_Actividad.php:798
 msgid "Google Photos"
 msgstr ""
 
@@ -1530,11 +1530,11 @@ msgstr ""
 msgid "<!-- wp:shortcode -->[convoca_panel_reservas]<!-- /wp:shortcode -->"
 msgstr ""
 
-#: convoca-enroll.php:304
+#: convoca-enroll.php:306
 msgid "Cada minuto"
 msgstr ""
 
-#: convoca-enroll.php:310
+#: convoca-enroll.php:312
 msgid "Cada 7 días"
 msgstr ""
 
@@ -1725,127 +1725,127 @@ msgstr ""
 msgid "Seguimiento post-evento"
 msgstr ""
 
-#: includes/CPT_Actividad.php:186
+#: includes/CPT_Actividad.php:204
 msgid "Añadir actividad"
 msgstr ""
 
-#: includes/CPT_Actividad.php:188
+#: includes/CPT_Actividad.php:206
 msgid "Editar actividad"
 msgstr ""
 
-#: includes/CPT_Actividad.php:189
+#: includes/CPT_Actividad.php:207
 msgid "Ver actividad"
 msgstr ""
 
-#: includes/CPT_Actividad.php:191
+#: includes/CPT_Actividad.php:209
 msgid "No se encontraron actividades"
 msgstr ""
 
-#: includes/CPT_Actividad.php:236
+#: includes/CPT_Actividad.php:254
 msgid "Datos de la actividad"
 msgstr ""
 
-#: includes/CPT_Actividad.php:251
+#: includes/CPT_Actividad.php:269
 msgid "Fecha y Hora Inicio *"
 msgstr ""
 
-#: includes/CPT_Actividad.php:265
+#: includes/CPT_Actividad.php:283
 msgid "Horas que acredita"
 msgstr ""
 
-#: includes/CPT_Actividad.php:270
+#: includes/CPT_Actividad.php:288
 msgid "Horas de voluntariado que suma la actividad a quien participa y a quien la imparte. Si lo dejas vacío se estiman los días de la actividad × 4 h (ajustable en los ajustes de Enroll)."
 msgstr ""
 
-#: includes/CPT_Actividad.php:288
+#: includes/CPT_Actividad.php:306
 msgid "Recordatorio (horas antes)"
 msgstr ""
 
-#: includes/CPT_Actividad.php:292
+#: includes/CPT_Actividad.php:310
 msgid "Horas de antelación para el recordatorio automático de actividad (0 = 24h por defecto)."
 msgstr ""
 
-#: includes/CPT_Actividad.php:667
+#: includes/CPT_Actividad.php:718
 msgid "Fecha Actividad"
 msgstr ""
 
-#: includes/CPT_Actividad.php:668
+#: includes/CPT_Actividad.php:719
 msgid "Responsables"
 msgstr ""
 
-#: includes/CPT_Actividad.php:758
+#: includes/CPT_Actividad.php:809
 msgid "La integración con Google Photos está desactivada."
 msgstr ""
 
-#: includes/CPT_Actividad.php:764
+#: includes/CPT_Actividad.php:815
 msgid "Google Photos no está configurado."
 msgstr ""
 
-#: includes/CPT_Actividad.php:764
+#: includes/CPT_Actividad.php:815
 msgid "Configurar"
 msgstr ""
 
-#: includes/CPT_Actividad.php:774
+#: includes/CPT_Actividad.php:825
 msgid "Crear álbum"
 msgstr ""
 
-#: includes/CPT_Actividad.php:776
+#: includes/CPT_Actividad.php:827
 msgid "Álbum:"
 msgstr ""
 
-#: includes/CPT_Actividad.php:778
+#: includes/CPT_Actividad.php:829
 msgid "Ver álbum"
 msgstr ""
 
-#: includes/CPT_Actividad.php:781
+#: includes/CPT_Actividad.php:832
 msgid "✓ Compartido con participantes"
 msgstr ""
 
-#: includes/CPT_Actividad.php:807
+#: includes/CPT_Actividad.php:858
 msgid "¿Compartir el álbum con todos los participantes confirmados?"
 msgstr ""
 
-#: includes/CPT_Actividad.php:872
-#: includes/CPT_Actividad.php:897
+#: includes/CPT_Actividad.php:923
+#: includes/CPT_Actividad.php:948
 msgid "Sin permisos"
 msgstr ""
 
-#: includes/CPT_Actividad.php:880
+#: includes/CPT_Actividad.php:931
 msgid "No se pudo compartir el álbum"
 msgstr ""
 
-#: includes/CPT_Actividad.php:905
+#: includes/CPT_Actividad.php:956
 msgid "No se pudo crear el álbum"
 msgstr ""
 
-#: includes/CPT_Actividad.php:926
-#: includes/CPT_Actividad.php:951
+#: includes/CPT_Actividad.php:977
+#: includes/CPT_Actividad.php:1002
 msgid "Permisos insuficientes."
 msgstr ""
 
-#: includes/CPT_Actividad.php:931
-#: includes/CPT_Actividad.php:956
+#: includes/CPT_Actividad.php:982
+#: includes/CPT_Actividad.php:1007
 msgid "La integración con Google Calendar no está configurada."
 msgstr ""
 
-#: includes/CPT_Actividad.php:939
+#: includes/CPT_Actividad.php:990
 msgid "Error al sincronizar con Google Calendar."
 msgstr ""
 
-#: includes/CPT_Actividad.php:961
+#: includes/CPT_Actividad.php:1012
 msgid "No hay un evento asociado a esta actividad."
 msgstr ""
 
-#: includes/CPT_Actividad.php:976
+#: includes/CPT_Actividad.php:1027
 msgid "Error al eliminar el evento: "
 msgstr ""
 
-#: includes/CPT_Actividad.php:1031
+#: includes/CPT_Actividad.php:1087
 msgid "💡 Este shortcode debe usarse en la página de una actividad."
 msgstr ""
 
-#: includes/CPT_Actividad.php:1043
-#: includes/Motor_Inscripcion.php:177
+#: includes/CPT_Actividad.php:1099
+#: includes/Motor_Inscripcion.php:195
 msgid "Esta actividad ya ha finalizado."
 msgstr ""
 
@@ -1887,7 +1887,7 @@ msgid "No se encontraron evaluaciones en la papelera."
 msgstr ""
 
 #: includes/CPT_Inscripcion.php:80
-#: public/class-form-inscripcion.php:547
+#: public/class-form-inscripcion.php:588
 msgid "Pendiente de aportación"
 msgstr ""
 
@@ -1947,7 +1947,7 @@ msgid "Ver fotos"
 msgstr ""
 
 #: includes/Estados.php:191
-#: includes/Motor_Inscripcion.php:875
+#: includes/Motor_Inscripcion.php:897
 msgid "No hay plazas disponibles para confirmar esta inscripción."
 msgstr ""
 
@@ -1991,107 +1991,112 @@ msgid ""
 "— Equipo Convoca"
 msgstr ""
 
-#: includes/Motor_Inscripcion.php:172
+#: includes/Motor_Inscripcion.php:185
+#: public/class-form-inscripcion.php:267
+msgid "La inscripción a esta actividad está cerrada."
+msgstr ""
+
+#: includes/Motor_Inscripcion.php:190
 msgid "Actividad no disponible."
 msgstr ""
 
-#: includes/Motor_Inscripcion.php:233
+#: includes/Motor_Inscripcion.php:251
 msgid "El nombre es obligatorio."
 msgstr ""
 
-#: includes/Motor_Inscripcion.php:236
+#: includes/Motor_Inscripcion.php:254
 msgid "El email no es válido."
 msgstr ""
 
-#: includes/Motor_Inscripcion.php:254
+#: includes/Motor_Inscripcion.php:272
 msgid "El dominio del email no es válido."
 msgstr ""
 
-#: includes/Motor_Inscripcion.php:258
+#: includes/Motor_Inscripcion.php:276
 msgid "El DNI/NIE no es válido."
 msgstr ""
 
-#: includes/Motor_Inscripcion.php:280
+#: includes/Motor_Inscripcion.php:298
 msgid "Debes aceptar la política de privacidad."
 msgstr ""
 
-#: includes/Motor_Inscripcion.php:290
+#: includes/Motor_Inscripcion.php:308
 msgid "La edad del menor debe estar entre 0 y 17 años."
 msgstr ""
 
-#: includes/Motor_Inscripcion.php:338
-#: includes/Motor_Inscripcion.php:396
+#: includes/Motor_Inscripcion.php:356
+#: includes/Motor_Inscripcion.php:414
 msgid "Ya estás inscrito/a en esta actividad."
 msgstr ""
 
-#: includes/Motor_Inscripcion.php:368
-#: includes/Motor_Inscripcion.php:402
+#: includes/Motor_Inscripcion.php:386
+#: includes/Motor_Inscripcion.php:420
 msgid "Ya existe una inscripción activa para este DNI en esta actividad."
 msgstr ""
 
-#: includes/Motor_Inscripcion.php:419
+#: includes/Motor_Inscripcion.php:437
 msgid "No se pudo crear la inscripción."
 msgstr ""
 
-#: includes/Motor_Inscripcion.php:424
+#: includes/Motor_Inscripcion.php:442
 msgid "No se pudo reservar el código de inscripción. Inténtalo de nuevo."
 msgstr ""
 
-#: includes/Motor_Inscripcion.php:468
+#: includes/Motor_Inscripcion.php:490
 msgid "No hay plazas disponibles."
 msgstr ""
 
-#: includes/Motor_Inscripcion.php:563
+#: includes/Motor_Inscripcion.php:585
 msgid "Error al procesar la inscripción."
 msgstr ""
 
-#: includes/Motor_Inscripcion.php:587
+#: includes/Motor_Inscripcion.php:609
 msgid "Ya hay una cancelación en curso para esta inscripción."
 msgstr ""
 
-#: includes/Motor_Inscripcion.php:683
+#: includes/Motor_Inscripcion.php:705
 msgid "Error al cancelar la inscripción."
 msgstr ""
 
 #. translators: %d: horas mínimas de antelación
-#: includes/Motor_Inscripcion.php:729
+#: includes/Motor_Inscripcion.php:751
 #, php-format
 msgid "No se puede cancelar a menos de %d horas del inicio. Contacta con la organización."
 msgstr ""
 
 #. translators: %1$s: nombre, %2$d: número de cancelaciones tardías
-#: includes/Motor_Inscripcion.php:778
+#: includes/Motor_Inscripcion.php:800
 #, php-format
 msgid "Aviso: %1$s acumula %2$d cancelaciones tardías este año"
 msgstr ""
 
 #. translators: %1$s: nombre, %2$s: email, %3$d: número de cancelaciones tardías
-#: includes/Motor_Inscripcion.php:782
+#: includes/Motor_Inscripcion.php:804
 #, php-format
 msgid "La persona %1$s (%2$s) ha acumulado %3$d cancelaciones tardías en el año natural. Revisa su historial de inscripciones."
 msgstr ""
 
-#: includes/Motor_Inscripcion.php:813
+#: includes/Motor_Inscripcion.php:835
 msgid "La inscripción se está confirmando ahora mismo. Inténtalo en unos segundos."
 msgstr ""
 
-#: includes/Motor_Inscripcion.php:837
+#: includes/Motor_Inscripcion.php:859
 msgid "Solo se pueden confirmar inscripciones pendientes o en lista de espera."
 msgstr ""
 
-#: includes/Motor_Inscripcion.php:847
+#: includes/Motor_Inscripcion.php:869
 msgid "Esta actividad requiere pago: no se puede confirmar sin cobro."
 msgstr ""
 
-#: includes/Motor_Inscripcion.php:896
+#: includes/Motor_Inscripcion.php:918
 msgid "Error al confirmar la inscripción."
 msgstr ""
 
-#: includes/Motor_Inscripcion.php:1202
+#: includes/Motor_Inscripcion.php:1224
 msgid "Ya tienes una reserva activa. Cada persona solo puede realizar una única reserva de taller. Si quieres inscribir a un menor o persona a tu cargo, marca la opción correspondiente."
 msgstr ""
 
-#: includes/Motor_Inscripcion.php:1367
+#: includes/Motor_Inscripcion.php:1389
 msgid "Estado de asistencia no válido. Valores permitidos: si, no, no_registrada."
 msgstr ""
 
@@ -2501,7 +2506,7 @@ msgid "Organiza"
 msgstr ""
 
 #: media/class-poster-engine.php:319
-#: templates/form-inscripcion.php:261
+#: templates/form-inscripcion.php:268
 msgid "Edad"
 msgstr ""
 
@@ -2574,52 +2579,60 @@ msgstr ""
 msgid "Tipo de inscripción no válido."
 msgstr ""
 
-#: public/class-form-inscripcion.php:220
+#: public/class-form-inscripcion.php:244
 msgid "Aquí no hay ninguna actividad abierta a inscripción."
 msgstr ""
 
-#: public/class-form-inscripcion.php:223
+#: public/class-form-inscripcion.php:247
 msgid "Ver las actividades disponibles"
 msgstr ""
 
-#: public/class-form-inscripcion.php:226
+#: public/class-form-inscripcion.php:250
 msgid "Si has llegado por un enlace de la asociación, avísanos: ese enlace está mal."
 msgstr ""
 
-#: public/class-form-inscripcion.php:230
+#: public/class-form-inscripcion.php:254
 msgid "Para quien administra: esta página no tiene actividad asignada. Abre la ficha de la actividad que quieras y pega en ella el bloque o el shortcode con su id, por ejemplo [convoca_form_inscripcion id=\"123\"]. Para listar todas las inscripciones abiertas, usa [convoca_inscripcion_page]."
 msgstr ""
 
+#: public/class-form-inscripcion.php:268
+msgid "Si crees que es un error, escríbenos y lo miramos."
+msgstr ""
+
+#: public/class-form-inscripcion.php:271
+msgid "Para quien administra: abre esta entrada y marca «Abrir inscripción» en la caja del evento; si está marcada, revisa la fecha límite de inscripción."
+msgstr ""
+
 #. translators: 1: login URL, 2: daily-rate label.
-#: public/class-form-inscripcion.php:255
+#: public/class-form-inscripcion.php:296
 #, php-format
 msgid "Identifícate <strong><a href=\"%1$s\">como socio/a</a></strong> para autocompletar tus datos y aplicar tu aportación reducida. (De lo contrario, se aplica la aportación %2$s)."
 msgstr ""
 
 #. translators: %s: login URL.
-#: public/class-form-inscripcion.php:261
+#: public/class-form-inscripcion.php:302
 #, php-format
 msgid "Identifícate <strong><a href=\"%s\">como socio/a</a></strong> para autocompletar tus datos."
 msgstr ""
 
 #. translators: 1: member name placeholder, 2: logout URL.
-#: public/class-form-inscripcion.php:267
+#: public/class-form-inscripcion.php:308
 #, php-format
 msgid "<strong>Autenticado como socio/a:</strong> %1$s. Tus datos están puestos en el formulario. Opcionalmente puedes <a href=\"%2$s\">cerrar sesión</a>."
 msgstr ""
 
 #. translators: %s: PDF generation error message
-#: public/class-form-inscripcion.php:556
+#: public/class-form-inscripcion.php:597
 #, php-format
 msgid "La inscripción se ha iniciado, pero hubo un problema al generar el documento de compromiso: %s. Podrás completarlo más tarde."
 msgstr ""
 
-#: public/class-form-inscripcion.php:572
+#: public/class-form-inscripcion.php:613
 msgid "La inscripción está registrada pero el pago no se pudo procesar automáticamente. Por favor, contacta con nosotros para completar la aportación."
 msgstr ""
 
 #. translators: %s: PDF generation error message
-#: public/class-form-inscripcion.php:593
+#: public/class-form-inscripcion.php:634
 #, php-format
 msgid "Inscripción realizada, pero hubo un problema al generar el documento de compromiso: %s. Por favor, contacta con nosotros si lo necesitas."
 msgstr ""
@@ -2760,7 +2773,7 @@ msgid "Demasiados intentos. Inténtalo de nuevo en 10 minutos."
 msgstr ""
 
 #: public/class-panel-reservas.php:75
-#: templates/form-inscripcion.php:206
+#: templates/form-inscripcion.php:213
 #: templates/panel-reservas.php:86
 msgid "Introduce un email válido."
 msgstr ""
@@ -2940,180 +2953,185 @@ msgid "Si no puedes, escríbenos y te inscribimos a mano:"
 msgstr ""
 
 #. translators: %s: título de la actividad.
-#: templates/form-inscripcion.php:76
+#: templates/form-inscripcion.php:77
 #, php-format
 msgid "Inscripción: %s"
 msgstr ""
 
-#: templates/form-inscripcion.php:89
+#: templates/form-inscripcion.php:90
 msgid "📋 Normas de inscripción"
 msgstr ""
 
-#: templates/form-inscripcion.php:95
+#: templates/form-inscripcion.php:96
 msgid "Puedes consultar la información completa sobre"
 msgstr ""
 
-#: templates/form-inscripcion.php:97
+#: templates/form-inscripcion.php:98
 msgid "protección de datos"
 msgstr ""
 
-#: templates/form-inscripcion.php:100
+#: templates/form-inscripcion.php:101
 msgid "y"
 msgstr ""
 
-#: templates/form-inscripcion.php:103
+#: templates/form-inscripcion.php:104
 msgid "uso de imágenes"
 msgstr ""
 
-#: templates/form-inscripcion.php:123
+#: templates/form-inscripcion.php:124
 msgid "Sin fecha confirmada"
 msgstr ""
 
-#. translators: 1: plazas disponibles, 2: total plazas
 #: templates/form-inscripcion.php:131
 #: templates/form-inscripcion.php:132
+msgid "Plazas sin límite"
+msgstr ""
+
+#. translators: 1: plazas disponibles, 2: total plazas
+#: templates/form-inscripcion.php:137
+#: templates/form-inscripcion.php:138
 msgid "Plazas agotadas"
 msgstr ""
 
 #. translators: 1: plazas disponibles, 2: total plazas
-#: templates/form-inscripcion.php:131
+#: templates/form-inscripcion.php:137
 #, php-format
 msgid "%1$d de %2$d plazas disponibles"
 msgstr ""
 
 #. translators: 1: plazas ocupadas, 2: total plazas
-#: templates/form-inscripcion.php:132
+#: templates/form-inscripcion.php:138
 #, php-format
 msgid "%1$d/%2$d plazas"
 msgstr ""
 
-#: templates/form-inscripcion.php:159
+#: templates/form-inscripcion.php:166
 msgid "Este formulario de inscripción necesita JavaScript en el navegador. Actívalo y vuelve a intentarlo."
 msgstr ""
 
-#: templates/form-inscripcion.php:173
+#: templates/form-inscripcion.php:180
 msgid "⚠️ Las plazas están agotadas. Si te inscribes, entrarás en la"
 msgstr ""
 
-#: templates/form-inscripcion.php:174
+#: templates/form-inscripcion.php:181
 msgid "lista de espera"
 msgstr ""
 
-#: templates/form-inscripcion.php:175
+#: templates/form-inscripcion.php:182
 msgid "Te avisaremos si se libera una plaza."
 msgstr ""
 
 #. translators: %s: nombre del socio que tiene la sesión abierta.
-#: templates/form-inscripcion.php:185
+#: templates/form-inscripcion.php:192
 #, php-format
 msgid "Estás identificado como %s: tus datos ya están puestos y se te aplica el precio de socio."
 msgstr ""
 
-#: templates/form-inscripcion.php:198
+#: templates/form-inscripcion.php:205
 msgid "Nombre y apellidos"
 msgstr ""
 
-#: templates/form-inscripcion.php:199
+#: templates/form-inscripcion.php:206
 msgid "Este campo es obligatorio."
 msgstr ""
 
-#: templates/form-inscripcion.php:202
+#: templates/form-inscripcion.php:209
 msgid "Correo electrónico *"
 msgstr ""
 
-#: templates/form-inscripcion.php:205
+#: templates/form-inscripcion.php:212
 msgid "tu@correo.com"
 msgstr ""
 
-#: templates/form-inscripcion.php:214
+#: templates/form-inscripcion.php:221
 msgid "DNI / NIE / Identificación"
 msgstr ""
 
-#: templates/form-inscripcion.php:215
+#: templates/form-inscripcion.php:222
 msgid "opcional"
 msgstr ""
 
-#: templates/form-inscripcion.php:219
+#: templates/form-inscripcion.php:226
 msgid "Introduce un documento de identificación válido."
 msgstr ""
 
-#: templates/form-inscripcion.php:221
+#: templates/form-inscripcion.php:228
 msgid "Si lo rellenas, se usa para evitar inscripciones duplicadas."
 msgstr ""
 
-#: templates/form-inscripcion.php:226
+#: templates/form-inscripcion.php:233
 msgid "600 000 000"
 msgstr ""
 
-#: templates/form-inscripcion.php:233
+#: templates/form-inscripcion.php:240
 msgid "¿El teléfono tiene WhatsApp?"
 msgstr ""
 
-#: templates/form-inscripcion.php:235
+#: templates/form-inscripcion.php:242
 msgid "Sí"
 msgstr ""
 
-#: templates/form-inscripcion.php:249
+#: templates/form-inscripcion.php:256
 msgid "Estoy inscribiendo a un menor o persona a mi cargo"
 msgstr ""
 
-#: templates/form-inscripcion.php:254
+#: templates/form-inscripcion.php:261
 msgid "Nombre del participante (menor/persona a cargo) *"
 msgstr ""
 
-#: templates/form-inscripcion.php:256
+#: templates/form-inscripcion.php:263
 msgid "Nombre y apellidos del participante"
 msgstr ""
 
-#: templates/form-inscripcion.php:259
+#: templates/form-inscripcion.php:266
 msgid "Edad del participante *"
 msgstr ""
 
-#: templates/form-inscripcion.php:282
+#: templates/form-inscripcion.php:289
 msgid "Compromiso de Acción Voluntaria"
 msgstr ""
 
-#: templates/form-inscripcion.php:283
+#: templates/form-inscripcion.php:290
 msgid "Como voluntario/a, para participar en esta actividad debes firmar el compromiso (es obligatorio)."
 msgstr ""
 
-#: templates/form-inscripcion.php:286
+#: templates/form-inscripcion.php:293
 msgid "Acepto y firmo el Compromiso de acción voluntaria"
 msgstr ""
 
-#: templates/form-inscripcion.php:286
+#: templates/form-inscripcion.php:293
 msgid "para esta actividad, incluyendo las funciones y obligaciones especificadas."
 msgstr ""
 
-#: templates/form-inscripcion.php:293
+#: templates/form-inscripcion.php:300
 msgid "He leído y acepto la"
 msgstr ""
 
-#: templates/form-inscripcion.php:294
+#: templates/form-inscripcion.php:301
 msgid "Política de Privacidad"
 msgstr ""
 
-#: templates/form-inscripcion.php:294
+#: templates/form-inscripcion.php:301
 msgid "y el tratamiento de mis datos personales."
 msgstr ""
 
-#: templates/form-inscripcion.php:306
+#: templates/form-inscripcion.php:313
 msgid "¡Inscripción registrada!"
 msgstr ""
 
-#: templates/form-inscripcion.php:307
+#: templates/form-inscripcion.php:314
 msgid "Hemos enviado un email de confirmación a tu correo con tu código de reserva."
 msgstr ""
 
-#: templates/form-inscripcion.php:310
+#: templates/form-inscripcion.php:317
 msgid "Guarda tu código de reserva para consultar o cancelar tu inscripción."
 msgstr ""
 
-#: templates/form-inscripcion.php:311
+#: templates/form-inscripcion.php:318
 msgid "¿Tienes dudas? Escríbenos a"
 msgstr ""
 
-#: templates/form-inscripcion.php:313
+#: templates/form-inscripcion.php:320
 msgid "← Volver al inicio"
 msgstr ""
 
