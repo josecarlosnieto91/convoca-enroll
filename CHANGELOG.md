@@ -1,3 +1,17 @@
+## [2.18.22] — 2026-12-11
+
+### Corregido
+
+- **La barra pisaba la fecha**: el filete queda a 6 px del titular y la fecha se separa **46 px** del
+  filete (antes 33, que dejaba la barra sobre «SÁBADO»).
+- **Logo del sitio, siempre**: si el tema no define `custom_logo` se usa el icono del sitio (Lugg tiene
+  icono y no logo de tema). Sin ninguno, la banda pinta solo el nombre.
+
+### Quitado
+
+- **La nota al pie del cartel**: se queda en fecha y hora, como en la referencia. Fuera también el ajuste
+  y su helper —un control que no hace nada es peor que ninguno.
+
 ## [2.18.21] — 2026-12-11
 
 ### Corregido

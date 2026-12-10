@@ -295,9 +295,13 @@ class Poster_Engine {
 		$image_id = $image_id ?: self::first_image_id( $id );
 
 		$dimensions = self::format_dimensions( $format );
-		$qr_path    = QR_Generator::generate( $id, array( 'size' => 540 ) );
-		$logo_id    = absint( get_theme_mod( 'custom_logo' ) );
-		$logo_path  = $logo_id ? get_attached_file( $logo_id ) : '';
+		// Logo del sitio: el del tema y, si no hay, el icono del sitio (Lugg no tiene «custom_logo»
+		// pero sí icono). Sin ninguno, la banda pinta solo el nombre.
+		$logo_id = absint( get_theme_mod( 'custom_logo' ) );
+		if ( 0 === $logo_id ) {
+			$logo_id = absint( get_option( 'site_icon' ) );
+		}
+		$logo_path = $logo_id ? get_attached_file( $logo_id ) : '';
 
 		return array(
 			'id'         => $id,
@@ -327,7 +331,6 @@ class Poster_Engine {
 			'color_sec'  => (string) ( $overrides['color_secundario'] ?? '' ),
 			'formato'    => $format,
 			'pildora'    => self::pildora( $id, $format ),
-			'nota'       => self::nota( $id ),
 			'entidad_1'  => get_bloginfo( 'name' ),
 			'localidad'  => self::dato_editorial( 'poster_localidad' ),
 			'contacto_1' => self::dato_editorial( 'poster_contacto_1' ),
@@ -383,20 +386,6 @@ class Poster_Engine {
 		}
 
 		return $texto;
-	}
-
-	/**
-	 * Nota de una línea al pie del bloque de datos.
-	 *
-	 * @param int $id Actividad.
-	 * @return string
-	 */
-	private static function nota( int $id ): string {
-		unset( $id );
-
-		$propia = self::dato_editorial( 'poster_nota' );
-
-		return '' !== $propia ? $propia : __( 'Inscripción en la web', 'convoca-enroll' );
 	}
 
 	/**

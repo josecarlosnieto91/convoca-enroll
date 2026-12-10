@@ -108,11 +108,6 @@ trait Admin_Settings_General {
 			<input type="text" id="poster_contacto_3" name="conv[poster_contacto_3]" value="<?php echo esc_attr( $s['poster_contacto_3'] ?? '' ); ?>">
 		</div>
 
-		<div class="convoca-field">
-			<label for="poster_nota"><?php esc_html_e( 'Nota al pie del cartel', 'convoca-enroll' ); ?></label>
-			<input type="text" id="poster_nota" name="conv[poster_nota]" value="<?php echo esc_attr( $s['poster_nota'] ?? '' ); ?>" placeholder="<?php esc_attr_e( 'Inscripción en la web', 'convoca-enroll' ); ?>">
-			<small class="convoca-small"><?php esc_html_e( 'Una línea. Vacío = «Inscripción en la web».', 'convoca-enroll' ); ?></small>
-		</div>
 
 		<div class="convoca-field">
 			<label for="poster_renderer_url"><?php esc_html_e( 'Servicio de carteles (Chromium)', 'convoca-enroll' ); ?></label>

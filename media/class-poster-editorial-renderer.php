@@ -312,15 +312,16 @@ class Poster_Editorial_Renderer {
 			$this->linea( $img, mb_strtoupper( $l2 ), $x, $y + $paso, 'anton', $tam_titulo, self::color( (string) ( $d['color'] ?? '' ) ), $k, -1, true );
 		}
 
-		// Filete.
-		$fy = $y + $paso * ( '' !== $l2 ? 2 : 1 ) + (int) round( 12 * $k );
+		// Filete: justo debajo del titular. Antes iba a 12 px del texto pero la fecha se le echaba
+		// encima; ahora la fecha se separa 46 px del filete, no 33.
+		$fy = $y + $paso * ( '' !== $l2 ? 2 : 1 ) + (int) round( 6 * $k );
 		$lapiz = new \ImagickDraw();
 		$lapiz->setFillColor( new \ImagickPixel( self::secundario_para( $d ) ) );
 		$lapiz->rectangle( $x, $fy, $x + (int) round( 86 * $k ), $fy + (int) round( 9 * $k ) );
 		$img->drawImage( $lapiz );
 
 		// Fecha y hora, dos tiradas para pintar la hora en amarillo.
-		$fy += (int) round( 33 * $k );
+		$fy += (int) round( 9 * $k ) + (int) round( 46 * $k );
 		$tam_fecha = (int) round( 40 * $k );
 		$fecha     = mb_strtoupper( (string) ( $d['date'] ?? '' ) ) . ' · ';
 		$hora      = mb_strtoupper( str_replace( array( ' – ', ' - ' ), ' a ', (string) ( $d['time'] ?? '' ) ) ) . ' H';
@@ -357,12 +358,7 @@ class Poster_Editorial_Renderer {
 		$base_pildora     = $fy + (int) round( $alto_pildora / 2 + ( $metricas_pildora['ascender'] + $metricas_pildora['descender'] ) / 2 );
 		$this->linea( $img, $texto_pildora, $x + $pad_x, $base_pildora, 'barlow-700', $tam_pildora, self::texto_sobre( self::secundario_para( $d ) ), $k, 0 );
 
-		// Nota: debajo de la píldora, con su alto real. Antes iba a un salto fijo y la pisaba.
-		$fy += $alto_pildora + (int) round( 26 * $k );
-		$nota = (string) ( $d['nota'] ?? '' );
-		if ( '' !== $nota ) {
-			$this->linea( $img, $nota, $x, $fy, 'inter-400', (int) round( 23 * $k ), '#ffffff', $k, 0 );
-		}
+		// Sin nota al pie: el cartel se queda en fecha y hora (decisión de producto).
 	}
 
 	/**
