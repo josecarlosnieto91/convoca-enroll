@@ -305,7 +305,15 @@ class Poster_Editorial_Renderer {
 		list( $l1, $l2 ) = $this->partir( (string) ( $d['title'] ?? '' ) );
 
 		$tam_titulo = (int) round( ( 'story' === $formato ? 104 : ( 'a4' === $formato ? 132 : 120 ) ) * ( 'a4' === $formato ? $k : 1 ) );
-		$paso       = (int) round( $tam_titulo * 0.98 );
+
+		// El titular se encoge hasta que la línea más larga quepa en el ancho útil: con títulos de
+		// una sola palabra larga («NAVEGANDO LAS NAVIDADES» en una línea) antes se salía del cartel.
+		while ( $tam_titulo > 64 && ( $this->ancho( mb_strtoupper( $l1 ), 'anton', $tam_titulo, -1 ) > $w
+			|| ( '' !== $l2 && $this->ancho( mb_strtoupper( $l2 ), 'anton', $tam_titulo, -1 ) > $w ) ) ) {
+			--$tam_titulo;
+		}
+
+		$paso = (int) round( $tam_titulo * 0.98 );
 
 		$this->linea( $img, mb_strtoupper( $l1 ), $x, $y, 'anton', $tam_titulo, self::BLANCO, $k, -1, true );
 		if ( '' !== $l2 ) {
@@ -326,16 +334,40 @@ class Poster_Editorial_Renderer {
 		$fecha     = mb_strtoupper( (string) ( $d['date'] ?? '' ) ) . ' · ';
 		$hora      = mb_strtoupper( str_replace( array( ' – ', ' - ' ), ' a ', (string) ( $d['time'] ?? '' ) ) ) . ' H';
 
+		// Y la fecha encoge si «día · hora» se sale del ancho.
+		while ( $tam_fecha > 22 && ( $this->ancho( $fecha, 'barlow-700', $tam_fecha, 1 ) + $this->ancho( $hora, 'barlow-700', $tam_fecha, 1 ) ) > $w ) {
+			--$tam_fecha;
+		}
+
 		$ancho_fecha = $this->ancho( $fecha, 'barlow-700', $tam_fecha, 1 );
 		$this->linea( $img, $fecha, $x, $fy, 'barlow-700', $tam_fecha, self::BLANCO, $k, 1 );
 		$this->linea( $img, $hora, $x + (int) round( $ancho_fecha ), $fy, 'barlow-700', $tam_fecha, self::secundario_para( $d ), $k, 1 );
 
 		// Sublínea en versalitas espaciadas.
 		$fy += (int) round( 46 * $k );
-		$this->linea( $img, mb_strtoupper( (string) ( $d['location'] ?? '' ) ), $x, $fy, 'barlow-600', (int) round( 27 * $k ), '#ffffff', $k * 0.86, (int) round( 5 * $k ) );
+		$lugar     = mb_strtoupper( (string) ( $d['location'] ?? '' ) );
+		$tam_lugar = (int) round( 27 * $k );
+		$tracking  = (int) round( 5 * $k );
+
+		// El lugar encoge con mesura: primero se quita el aire entre letras y solo si aun así no cabe
+		// se parte en dos líneas. Encogerlo hasta 15 px lo volvía ilegible en un cartel impreso.
+		while ( $tam_lugar > 24 && $this->ancho( $lugar, 'barlow-600', $tam_lugar, $tracking ) > $w ) {
+			--$tam_lugar;
+		}
+		$lineas_lugar = array( $lugar );
+		if ( $this->ancho( $lugar, 'barlow-600', $tam_lugar, $tracking ) > $w ) {
+			$tracking = 0;
+		}
+		if ( $this->ancho( $lugar, 'barlow-600', $tam_lugar, $tracking ) > $w ) {
+			$lineas_lugar = $this->partir_por_ancho( $lugar, 'barlow-600', $tam_lugar, $w, 0 );
+		}
+		foreach ( $lineas_lugar as $i => $linea_lugar ) {
+			$this->linea( $img, $linea_lugar, $x, $fy + $i * (int) round( 34 * $k ), 'barlow-600', $tam_lugar, '#ffffff', $k * 0.86, $tracking );
+		}
+		$extra_lugar = ( count( $lineas_lugar ) - 1 ) * (int) round( 34 * $k );
 
 		// Píldora amarilla con aportación y plazas.
-		$fy += (int) round( 42 * $k );
+		$fy += (int) round( 42 * $k ) + $extra_lugar;
 		$texto_pildora = (string) ( $d['pildora'] ?? '' );
 		$tam_pildora   = (int) round( 31 * $k );
 		$ancho_texto   = $this->ancho( $texto_pildora, 'barlow-700', $tam_pildora, 0 );
@@ -591,6 +623,34 @@ class Poster_Editorial_Renderer {
 		$color = sanitize_hex_color( $color );
 
 		return $color ? $color : self::CELESTE;
+	}
+
+	/**
+	 * Parte un texto en las líneas que quepan en un ancho, sin cortar palabras.
+	 *
+	 * @param string $texto   Texto.
+	 * @param string $fuente  Clave de fuente.
+	 * @param int    $tam     Tamaño.
+	 * @param int    $ancho   Ancho útil.
+	 * @param int    $kerning Tracking.
+	 * @return array<int, string>
+	 */
+	private function partir_por_ancho( string $texto, string $fuente, int $tam, int $ancho, int $kerning ): array {
+		$lineas = array();
+		$actual = '';
+		foreach ( explode( ' ', $texto ) as $palabra ) {
+			$prueba = '' === $actual ? $palabra : $actual . ' ' . $palabra;
+			if ( '' !== $actual && $this->ancho( $prueba, $fuente, $tam, $kerning ) > $ancho ) {
+				$lineas[] = $actual;
+				$actual   = $palabra;
+				continue;
+			}
+			$actual = $prueba;
+		}
+		if ( '' !== $actual ) {
+			$lineas[] = $actual;
+		}
+		return $lineas;
 	}
 
 	/**

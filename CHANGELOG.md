@@ -1,3 +1,13 @@
+## [2.18.24] — 2026-12-11
+
+### Corregido
+
+- **Textos que se salían del cartel**: el titular encoge hasta que la línea más larga cabe en el ancho
+  útil (antes, «Navegando las Navidades» se cortaba por la derecha) y la fecha hace lo mismo con
+  «día · hora».
+- **Lugar largo legible**: con direcciones largas se quita primero el aire entre letras y, si aun así no
+  cabe, se parte en dos líneas. Antes se encogía hasta 15 px para que entrara en una sola.
+
 ## [2.18.23] — 2026-12-11
 
 ### Cambiado

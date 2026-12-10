@@ -85,6 +85,39 @@ final class CartelEditorialTest extends TestCase {
 	}
 
 	/**
+	 * Un lugar largo se parte por ancho y ninguna línea se sale del margen.
+	 *
+	 * Regresión: una dirección larga se imprimía cortada por el borde derecho del cartel.
+	 */
+	public function test_el_lugar_largo_se_parte_por_ancho(): void {
+		$r = new \ReflectionClass( Poster_Editorial_Renderer::class );
+
+		$partir = $r->getMethod( 'partir_por_ancho' );
+		$partir->setAccessible( true );
+		$ancho = $r->getMethod( 'ancho' );
+		$ancho->setAccessible( true );
+
+		$objeto = $r->newInstanceWithoutConstructor();
+		$texto  = mb_strtoupper( 'Centro Social de Ejemplo, C/ Calle Falsa 123, Villa de Prueba (Concejo)' );
+
+		// Con poco ancho tiene que partirse, y ninguna línea puede pasarse.
+		$limpio = 420;
+		$lineas = $partir->invoke( $objeto, $texto, 'barlow-600', 24, $limpio, 0 );
+
+		$this->assertGreaterThan( 1, count( $lineas ), 'con 420 px debería partirse' );
+		foreach ( $lineas as $linea ) {
+			$this->assertLessThanOrEqual(
+				$limpio,
+				$ancho->invoke( $objeto, $linea, 'barlow-600', 24, 0 ),
+				'ninguna línea puede pasarse del ancho útil: ' . $linea
+			);
+		}
+
+		// Con el ancho real del cartel cabe entero.
+		$this->assertCount( 1, $partir->invoke( $objeto, $texto, 'barlow-600', 24, 936, 0 ) );
+	}
+
+	/**
 	 * El QR del cartel entra en la banda sin pisar el contacto.
 	 */
 	public function test_el_qr_entra_en_la_banda(): void {
