@@ -64,7 +64,7 @@ class Motor_Inscripcion {
 	 * @return bool
 	 */
 	public static function esta_abierta( int $actividad_id ): bool {
-		$fecha_inicio = get_post_meta( $actividad_id, CPT_Actividad::META_PREFIX . 'fecha_inicio', true );
+		$fecha_inicio = Actividades_Fuente::inicio( $actividad_id );
 
 		if ( empty( $fecha_inicio ) ) {
 			return true;
@@ -159,7 +159,11 @@ class Motor_Inscripcion {
 		// mostrador, y tras cinco altas en una hora la recepción se quedaba bloqueada (enroll#167).
 		// Un límite por IP no distingue a la persona del mostrador de un visitante anónimo.
 		$actividad = get_post( $actividad_id );
-		if ( ! $actividad || $actividad->post_type !== 'actividad' ) {
+
+		// El CPT propio y, además, las entradas que Core marca como evento: hay sitios que publican sus
+		// actividades como entradas normales y hasta ahora el motor las rechazaba con «Actividad no
+		// encontrada» aunque estuvieran anunciadas y abiertas (enroll#185).
+		if ( ! $actividad instanceof \WP_Post || ! Actividades_Fuente::es_actividad( $actividad_id ) ) {
 			return new \WP_Error( 'invalid_activity', __( 'Actividad no encontrada.', 'convoca-enroll' ) );
 		}
 

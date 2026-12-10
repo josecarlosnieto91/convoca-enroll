@@ -146,7 +146,7 @@ class Form_Inscripcion {
 		}
 
 		$actividad = get_post( $actividad_id );
-		if ( ! $actividad || $actividad->post_type !== 'actividad' ) {
+		if ( ! Actividades_Fuente::es_actividad( (int) $actividad_id ) ) {
 			return $this->aviso_sin_actividad();
 		}
 

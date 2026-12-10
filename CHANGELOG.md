@@ -1,3 +1,20 @@
+## [2.17.50] — 2026-12-10
+
+### Corregido
+
+- **Las entradas que Core marca como evento cuentan como actividades** (enroll#185). Hay sitios que publican
+  sus actividades como entradas normales, con la meta de evento de Core; el plugin solo miraba el CPT
+  `actividad`, así que el listado salía vacío y el motor rechazaba la inscripción con «Actividad no
+  encontrada» aunque la actividad estuviera anunciada. Nueva fuente única (`Actividades_Fuente`) que usan
+  el listado, la validación del motor y la ficha: fecha, fin y lugar se leen de la meta del evento cuando la
+  actividad no trae las suyas.
+- **Sin Core o en el CPT de siempre no cambia nada**: la ruta clásica sigue igual.
+
+### Pruebas
+
+- Siete pruebas nuevas de la fuente: CPT, entrada con evento, entrada sin evento, página, id inexistente y la
+  prioridad de la meta propia sobre la del evento.
+
 ## [2.17.49] — 2026-12-09
 
 ### Corregido

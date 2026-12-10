@@ -160,7 +160,19 @@ final class ActividadShortcodesTest extends TestCase {
 		$lista = CPT_Actividad::get_upcoming( 5 );
 
 		$this->assertCount( 1, $lista );
-		$args = end( $GLOBALS['convoca_test_get_posts_args'] );
+
+		// La fuente consulta dos veces: el CPT propio y las entradas que Core marca como evento (enroll#185).
+		$args   = array();
+		$tipos  = array();
+		foreach ( (array) $GLOBALS['convoca_test_get_posts_args'] as $consulta ) {
+			$tipos[] = (string) ( $consulta['post_type'] ?? '' );
+			if ( 'actividad' === (string) ( $consulta['post_type'] ?? '' ) ) {
+				$args = $consulta;
+			}
+		}
+
+		$this->assertContains( 'actividad', $tipos );
+		$this->assertContains( 'post', $tipos, 'las entradas con evento también cuentan' );
 		$this->assertSame( 'actividad', $args['post_type'] );
 		$this->assertSame( 5, $args['posts_per_page'] );
 		$this->assertSame( 'publish', $args['post_status'] );

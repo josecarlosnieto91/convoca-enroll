@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-09T08:11:36+00:00\n"
-"Project-Id-Version: Convoca Enroll 2.17.49\n"
+"POT-Creation-Date: 2026-12-10T11:19:23+00:00\n"
+"Project-Id-Version: Convoca Enroll 2.17.50\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/convoca-enroll\n"
 "X-Domain: convoca-enroll\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -278,7 +278,7 @@ msgstr ""
 #: admin/class-admin-actividades.php:521
 #: admin/class-admin-actividades.php:602
 #: admin/class-admin-monitor-crm.php:399
-#: includes/Motor_Inscripcion.php:163
+#: includes/Motor_Inscripcion.php:167
 #: includes/PDF_Compromiso.php:96
 #: includes/Rest_API.php:220
 #: includes/Rest_API.php:224
@@ -932,7 +932,7 @@ msgid "Aforo"
 msgstr ""
 
 #: admin/class-admin-page.php:377
-#: includes/CPT_Actividad.php:670
+#: includes/CPT_Actividad.php:669
 #: includes/plantillas-defecto.php:45
 #: includes/plantillas-defecto.php:104
 #: includes/plantillas-defecto.php:130
@@ -970,8 +970,8 @@ msgstr ""
 
 #: admin/class-admin-page.php:574
 #: includes/Checkin.php:182
-#: includes/Motor_Inscripcion.php:576
-#: includes/Motor_Inscripcion.php:1358
+#: includes/Motor_Inscripcion.php:580
+#: includes/Motor_Inscripcion.php:1362
 #: includes/Rest_API.php:356
 msgid "Inscripción no encontrada."
 msgstr ""
@@ -1027,7 +1027,7 @@ msgid "Nota guardada."
 msgstr ""
 
 #: admin/class-admin-reports.php:48
-#: includes/CPT_Actividad.php:671
+#: includes/CPT_Actividad.php:670
 msgid "Ocupación"
 msgstr ""
 
@@ -1112,7 +1112,7 @@ msgid "Recordatorios de evaluación"
 msgstr ""
 
 #: admin/class-admin-settings.php:68
-#: includes/CPT_Actividad.php:748
+#: includes/CPT_Actividad.php:747
 msgid "Google Photos"
 msgstr ""
 
@@ -1765,87 +1765,87 @@ msgstr ""
 msgid "Horas de antelación para el recordatorio automático de actividad (0 = 24h por defecto)."
 msgstr ""
 
-#: includes/CPT_Actividad.php:668
+#: includes/CPT_Actividad.php:667
 msgid "Fecha Actividad"
 msgstr ""
 
-#: includes/CPT_Actividad.php:669
+#: includes/CPT_Actividad.php:668
 msgid "Responsables"
 msgstr ""
 
-#: includes/CPT_Actividad.php:759
+#: includes/CPT_Actividad.php:758
 msgid "La integración con Google Photos está desactivada."
 msgstr ""
 
-#: includes/CPT_Actividad.php:765
+#: includes/CPT_Actividad.php:764
 msgid "Google Photos no está configurado."
 msgstr ""
 
-#: includes/CPT_Actividad.php:765
+#: includes/CPT_Actividad.php:764
 msgid "Configurar"
 msgstr ""
 
-#: includes/CPT_Actividad.php:775
+#: includes/CPT_Actividad.php:774
 msgid "Crear álbum"
 msgstr ""
 
-#: includes/CPT_Actividad.php:777
+#: includes/CPT_Actividad.php:776
 msgid "Álbum:"
 msgstr ""
 
-#: includes/CPT_Actividad.php:779
+#: includes/CPT_Actividad.php:778
 msgid "Ver álbum"
 msgstr ""
 
-#: includes/CPT_Actividad.php:782
+#: includes/CPT_Actividad.php:781
 msgid "✓ Compartido con participantes"
 msgstr ""
 
-#: includes/CPT_Actividad.php:808
+#: includes/CPT_Actividad.php:807
 msgid "¿Compartir el álbum con todos los participantes confirmados?"
 msgstr ""
 
-#: includes/CPT_Actividad.php:873
-#: includes/CPT_Actividad.php:898
+#: includes/CPT_Actividad.php:872
+#: includes/CPT_Actividad.php:897
 msgid "Sin permisos"
 msgstr ""
 
-#: includes/CPT_Actividad.php:881
+#: includes/CPT_Actividad.php:880
 msgid "No se pudo compartir el álbum"
 msgstr ""
 
-#: includes/CPT_Actividad.php:906
+#: includes/CPT_Actividad.php:905
 msgid "No se pudo crear el álbum"
 msgstr ""
 
-#: includes/CPT_Actividad.php:927
-#: includes/CPT_Actividad.php:952
+#: includes/CPT_Actividad.php:926
+#: includes/CPT_Actividad.php:951
 msgid "Permisos insuficientes."
 msgstr ""
 
-#: includes/CPT_Actividad.php:932
-#: includes/CPT_Actividad.php:957
+#: includes/CPT_Actividad.php:931
+#: includes/CPT_Actividad.php:956
 msgid "La integración con Google Calendar no está configurada."
 msgstr ""
 
-#: includes/CPT_Actividad.php:940
+#: includes/CPT_Actividad.php:939
 msgid "Error al sincronizar con Google Calendar."
 msgstr ""
 
-#: includes/CPT_Actividad.php:962
+#: includes/CPT_Actividad.php:961
 msgid "No hay un evento asociado a esta actividad."
 msgstr ""
 
-#: includes/CPT_Actividad.php:977
+#: includes/CPT_Actividad.php:976
 msgid "Error al eliminar el evento: "
 msgstr ""
 
-#: includes/CPT_Actividad.php:1032
+#: includes/CPT_Actividad.php:1031
 msgid "💡 Este shortcode debe usarse en la página de una actividad."
 msgstr ""
 
-#: includes/CPT_Actividad.php:1044
-#: includes/Motor_Inscripcion.php:173
+#: includes/CPT_Actividad.php:1043
+#: includes/Motor_Inscripcion.php:177
 msgid "Esta actividad ya ha finalizado."
 msgstr ""
 
@@ -1947,7 +1947,7 @@ msgid "Ver fotos"
 msgstr ""
 
 #: includes/Estados.php:191
-#: includes/Motor_Inscripcion.php:871
+#: includes/Motor_Inscripcion.php:875
 msgid "No hay plazas disponibles para confirmar esta inscripción."
 msgstr ""
 
@@ -1991,107 +1991,107 @@ msgid ""
 "— Equipo Convoca"
 msgstr ""
 
-#: includes/Motor_Inscripcion.php:168
+#: includes/Motor_Inscripcion.php:172
 msgid "Actividad no disponible."
 msgstr ""
 
-#: includes/Motor_Inscripcion.php:229
+#: includes/Motor_Inscripcion.php:233
 msgid "El nombre es obligatorio."
 msgstr ""
 
-#: includes/Motor_Inscripcion.php:232
+#: includes/Motor_Inscripcion.php:236
 msgid "El email no es válido."
 msgstr ""
 
-#: includes/Motor_Inscripcion.php:250
+#: includes/Motor_Inscripcion.php:254
 msgid "El dominio del email no es válido."
 msgstr ""
 
-#: includes/Motor_Inscripcion.php:254
+#: includes/Motor_Inscripcion.php:258
 msgid "El DNI/NIE no es válido."
 msgstr ""
 
-#: includes/Motor_Inscripcion.php:276
+#: includes/Motor_Inscripcion.php:280
 msgid "Debes aceptar la política de privacidad."
 msgstr ""
 
-#: includes/Motor_Inscripcion.php:286
+#: includes/Motor_Inscripcion.php:290
 msgid "La edad del menor debe estar entre 0 y 17 años."
 msgstr ""
 
-#: includes/Motor_Inscripcion.php:334
-#: includes/Motor_Inscripcion.php:392
+#: includes/Motor_Inscripcion.php:338
+#: includes/Motor_Inscripcion.php:396
 msgid "Ya estás inscrito/a en esta actividad."
 msgstr ""
 
-#: includes/Motor_Inscripcion.php:364
-#: includes/Motor_Inscripcion.php:398
+#: includes/Motor_Inscripcion.php:368
+#: includes/Motor_Inscripcion.php:402
 msgid "Ya existe una inscripción activa para este DNI en esta actividad."
 msgstr ""
 
-#: includes/Motor_Inscripcion.php:415
+#: includes/Motor_Inscripcion.php:419
 msgid "No se pudo crear la inscripción."
 msgstr ""
 
-#: includes/Motor_Inscripcion.php:420
+#: includes/Motor_Inscripcion.php:424
 msgid "No se pudo reservar el código de inscripción. Inténtalo de nuevo."
 msgstr ""
 
-#: includes/Motor_Inscripcion.php:464
+#: includes/Motor_Inscripcion.php:468
 msgid "No hay plazas disponibles."
 msgstr ""
 
-#: includes/Motor_Inscripcion.php:559
+#: includes/Motor_Inscripcion.php:563
 msgid "Error al procesar la inscripción."
 msgstr ""
 
-#: includes/Motor_Inscripcion.php:583
+#: includes/Motor_Inscripcion.php:587
 msgid "Ya hay una cancelación en curso para esta inscripción."
 msgstr ""
 
-#: includes/Motor_Inscripcion.php:679
+#: includes/Motor_Inscripcion.php:683
 msgid "Error al cancelar la inscripción."
 msgstr ""
 
 #. translators: %d: horas mínimas de antelación
-#: includes/Motor_Inscripcion.php:725
+#: includes/Motor_Inscripcion.php:729
 #, php-format
 msgid "No se puede cancelar a menos de %d horas del inicio. Contacta con la organización."
 msgstr ""
 
 #. translators: %1$s: nombre, %2$d: número de cancelaciones tardías
-#: includes/Motor_Inscripcion.php:774
+#: includes/Motor_Inscripcion.php:778
 #, php-format
 msgid "Aviso: %1$s acumula %2$d cancelaciones tardías este año"
 msgstr ""
 
 #. translators: %1$s: nombre, %2$s: email, %3$d: número de cancelaciones tardías
-#: includes/Motor_Inscripcion.php:778
+#: includes/Motor_Inscripcion.php:782
 #, php-format
 msgid "La persona %1$s (%2$s) ha acumulado %3$d cancelaciones tardías en el año natural. Revisa su historial de inscripciones."
 msgstr ""
 
-#: includes/Motor_Inscripcion.php:809
+#: includes/Motor_Inscripcion.php:813
 msgid "La inscripción se está confirmando ahora mismo. Inténtalo en unos segundos."
 msgstr ""
 
-#: includes/Motor_Inscripcion.php:833
+#: includes/Motor_Inscripcion.php:837
 msgid "Solo se pueden confirmar inscripciones pendientes o en lista de espera."
 msgstr ""
 
-#: includes/Motor_Inscripcion.php:843
+#: includes/Motor_Inscripcion.php:847
 msgid "Esta actividad requiere pago: no se puede confirmar sin cobro."
 msgstr ""
 
-#: includes/Motor_Inscripcion.php:892
+#: includes/Motor_Inscripcion.php:896
 msgid "Error al confirmar la inscripción."
 msgstr ""
 
-#: includes/Motor_Inscripcion.php:1198
+#: includes/Motor_Inscripcion.php:1202
 msgid "Ya tienes una reserva activa. Cada persona solo puede realizar una única reserva de taller. Si quieres inscribir a un menor o persona a tu cargo, marca la opción correspondiente."
 msgstr ""
 
-#: includes/Motor_Inscripcion.php:1363
+#: includes/Motor_Inscripcion.php:1367
 msgid "Estado de asistencia no válido. Valores permitidos: si, no, no_registrada."
 msgstr ""
 

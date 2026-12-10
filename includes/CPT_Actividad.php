@@ -515,6 +515,21 @@ class CPT_Actividad {
 		foreach ( self::META_KEYS as $key ) {
 			$data[ $key ] = get_post_meta( $post_id, self::META_PREFIX . $key, true );
 		}
+
+		// Una entrada que Core marca como evento no tiene estas claves: se rellenan desde la meta del
+		// evento para que la ficha, el correo y el panel no enseñen una actividad sin fecha ni lugar.
+		if ( '' === (string) ( $data['fecha_inicio'] ?? '' ) ) {
+			$data['fecha_inicio'] = Actividades_Fuente::inicio( $post_id );
+		}
+
+		if ( '' === (string) ( $data['fecha_fin'] ?? '' ) ) {
+			$data['fecha_fin'] = Actividades_Fuente::fin( $post_id );
+		}
+
+		if ( '' === (string) ( $data['ubicacion'] ?? '' ) ) {
+			$data['ubicacion'] = Actividades_Fuente::lugar( $post_id );
+		}
+
 		return $data;
 	}
 
@@ -542,24 +557,8 @@ class CPT_Actividad {
 	 * @return array<int, mixed> mixed>
 	 */
 	public static function get_upcoming( int $limit = 20 ): array {
-		return get_posts(
-			array(
-				'post_type'      => 'actividad',
-				'posts_per_page' => $limit,
-				'post_status'    => 'publish',
-				'meta_key'       => '_convoca_fecha_inicio',
-				'orderby'        => 'meta_value',
-				'order'          => 'ASC',
-				'meta_query'     => array(
-					array(
-						'key'     => '_convoca_fecha_inicio',
-						'value'   => current_time( 'Y-m-d H:i' ),
-						'compare' => '>=',
-						'type'    => 'DATETIME',
-					),
-				),
-			)
-		);
+		// La fuente decide qué es inscribible: el CPT y también las entradas que Core marca como evento.
+		return Actividades_Fuente::proximas( $limit );
 	}
 
 	/**
