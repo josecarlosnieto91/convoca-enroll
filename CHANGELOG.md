@@ -1,3 +1,10 @@
+## [2.18.25] — 2026-12-11
+
+### Cambiado
+
+- **`ENGINE_VERSION` a 7.1.1**: los carteles publicados en 2.18.23 se sirven de caché con la maqueta
+  anterior, así que no recogían el ajuste de textos largos hasta regenerarlos a mano.
+
 ## [2.18.24] — 2026-12-11
 
 ### Corregido
