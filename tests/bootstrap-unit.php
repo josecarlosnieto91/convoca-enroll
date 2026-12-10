@@ -1588,7 +1588,12 @@ if (!function_exists('get_posts')) {
             // Si el post dice su tipo, se respeta el `post_type` de la consulta: dos `WP_Query` seguidas (actividades
             // y luego inscripciones) tienen que ver cosas distintas.
             $tipo = is_object($post) ? (string) ($post->post_type ?? '') : '';
-            if ('' !== $tipo && !empty($a['post_type']) && $a['post_type'] !== $tipo) { continue; }
+            // `post_type` admite lista (el listado y los crons piden las dos fuentes: enroll#193/#194).
+            $pedidos = array_map('strval', (array) ($a['post_type'] ?? array()));
+            if ('' !== $tipo && array() !== $pedidos && !in_array($tipo, $pedidos, true)) { continue; }
+            // `post__in`: unión por id. Sin esto, la consulta final del listado unificado devolvería lo que
+            // hubiera en el doble aunque no estuviera en la lista.
+            if (!empty($a['post__in']) && is_object($post) && !in_array((int) $post->ID, array_map('intval', (array) $a['post__in']), true)) { continue; }
             // `meta_query`: **se filtra por meta**, que es el contrato real de `get_posts()`.
             //
             // Antes era opt-in (`convoca_test_meta_estricto`) porque al activarlo rompían 22 pruebas que

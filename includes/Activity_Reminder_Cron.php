@@ -38,9 +38,17 @@ class Activity_Reminder_Cron {
 	}
 
 	public static function run(): void {
+		// Las dos fuentes: una entrada con evento e inscripción recibe los mismos avisos que una
+		// actividad del CPT (enroll#194).
+		$ids = Actividades_Fuente::ids_inscribibles();
+		if ( array() === $ids ) {
+			return;
+		}
+
 		$activities = get_posts(
 			array(
-				'post_type'      => 'actividad',
+				'post_type'      => array( Actividades_Fuente::CPT, 'post' ),
+				'post__in'       => $ids,
 				'posts_per_page' => -1,
 				'post_status'    => 'publish',
 			)
@@ -58,7 +66,8 @@ class Activity_Reminder_Cron {
 				continue;
 			}
 
-			$fecha_inicio = (string) get_post_meta( $activity->ID, '_convoca_fecha_inicio', true );
+			$inicio_ts    = Actividades_Fuente::inicio_ts( (int) $activity->ID );
+			$fecha_inicio = $inicio_ts > 0 ? (string) wp_date( 'Y-m-d\TH:i', $inicio_ts ) : '';
 			$hours        = absint( get_post_meta( $activity->ID, Recordatorios::META_MODO, true ) );
 
 			if ( self::reminder_due( $fecha_inicio, $hours, $now ) ) {

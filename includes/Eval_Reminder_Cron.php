@@ -59,22 +59,32 @@ class Eval_Reminder_Cron {
 		// Ej: si hoy es 15, y days es 3, buscamos las que terminaron el día 12.
 		$target_day = (string) wp_date( 'Y-m-d', (int) strtotime( "-{$days} days" ) );
 
+		// La fecha de fin se compara en PHP con el helper: una entrada-evento no tiene
+		// `_convoca_fecha_fin`, tiene `_convoca_event_end_date` (enroll#194).
+		$desde = (int) strtotime( $target_day . ' 00:00:00' );
+		$hasta = (int) strtotime( $target_day . ' 23:59:59' );
+
+		$ids = array();
+		foreach ( Actividades_Fuente::ids_inscribibles() as $candidata ) {
+			$fin = Actividades_Fuente::fin_ts( (int) $candidata );
+			if ( 0 === $fin ) {
+				$fin = Actividades_Fuente::inicio_ts( (int) $candidata );
+			}
+			if ( $fin >= $desde && $fin <= $hasta ) {
+				$ids[] = (int) $candidata;
+			}
+		}
+
+		if ( array() === $ids ) {
+			return;
+		}
+
 		$activities = get_posts(
 			array(
-				'post_type'      => 'actividad',
+				'post_type'      => array( Actividades_Fuente::CPT, 'post' ),
+				'post__in'       => $ids,
 				'posts_per_page' => -1,
 				'post_status'    => 'publish',
-				'meta_query'     => array(
-					array(
-						'key'     => '_convoca_fecha_fin',
-						'value'   => array(
-							$target_day . ' 00:00:00',
-							$target_day . ' 23:59:59',
-						),
-						'compare' => 'BETWEEN',
-						'type'    => 'DATETIME',
-					),
-				),
 			)
 		);
 

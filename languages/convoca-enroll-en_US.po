@@ -3395,3 +3395,11 @@ msgstr "Source"
 #: admin/class-admin-actividades.php:755
 msgid "Entrada"
 msgstr "Post"
+
+#: includes/Metabox_Recordatorios_Entrada.php:46
+msgid "Convoca · Recordatorios de la inscripción"
+msgstr "Convoca · Registration reminders"
+
+#: includes/Metabox_Recordatorios_Entrada.php:63
+msgid "Si no tocas nada, se envían todos. Desmarca los que no quieras para esta entrada."
+msgstr "If you leave it alone, all are sent. Untick the ones you do not want for this post."

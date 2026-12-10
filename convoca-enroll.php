@@ -3,7 +3,7 @@
  * Plugin Name:       Convoca Enroll
  * Plugin URI:        https://getconvoca.app
  * Description:       Centralized activity enrollment system.
- * Version:           2.18.8
+ * Version:           2.18.9
  * Requires at least: 6.4
  * Requires PHP:      8.4
  * Tested up to:      7.1.3
@@ -200,6 +200,7 @@ add_action(
 		CPT_Evaluacion::init();
 		Eval_Reminder_Cron::init();
 		Activity_Reminder_Cron::init();
+		Metabox_Recordatorios_Entrada::init();
 		PDF_Compromiso::init();
 
 		// Con la primitiva de plazas de Core, la promoción de la cola la dispara Core: aquí se recoge.

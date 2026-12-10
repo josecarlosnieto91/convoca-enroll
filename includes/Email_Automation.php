@@ -285,25 +285,37 @@ class Email_Automation {
 	 * @return array<int, mixed>
 	 */
 	private function get_activities_for_reminder( string $reminder_key, string $start, string $end, string $date_field ): array {
+		// La ventana se mide sobre la fecha que pide cada aviso: el de seguimiento va por el fin.
+		$por_el_fin = '_convoca_fecha_fin' === $date_field;
+
+		// Las dos fuentes (CPT + entradas con evento) y el aviso activo según `Recordatorios`
+		// (enroll#194): antes se filtraba por la meta de la casilla, que una entrada nunca tenía.
+		$ids = Actividades_Fuente::ids_inscribibles();
+		if ( array() === $ids ) {
+			return array();
+		}
+
+		$desde = (int) strtotime( $start );
+		$hasta = (int) strtotime( $end );
+
+		$dentro = array();
+		foreach ( $ids as $id ) {
+			$momento = $por_el_fin ? Actividades_Fuente::fin_ts( (int) $id ) : Actividades_Fuente::inicio_ts( (int) $id );
+			if ( $momento >= $desde && $momento <= $hasta && Recordatorios::activo( (int) $id, $reminder_key ) ) {
+				$dentro[] = (int) $id;
+			}
+		}
+
+		if ( array() === $dentro ) {
+			return array();
+		}
+
 		return get_posts(
 			array(
-				'post_type'      => 'actividad',
+				'post_type'      => array( Actividades_Fuente::CPT, 'post' ),
+				'post__in'       => $dentro,
 				'posts_per_page' => -1,
 				'post_status'    => 'publish',
-				'meta_query'     => array(
-					'relation' => 'AND',
-					array(
-						'key'     => '_convoca_' . $reminder_key,
-						'value'   => '1',
-						'compare' => '=',
-					),
-					array(
-						'key'     => $date_field,
-						'value'   => array( $start, $end ),
-						'compare' => 'BETWEEN',
-						'type'    => 'DATETIME',
-					),
-				),
 			)
 		);
 	}

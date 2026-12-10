@@ -54,6 +54,89 @@ final class Actividades_Fuente {
 	 * @param int $id Id del objeto.
 	 * @return bool
 	 */
+	/**
+	 * Momento de fin de una actividad, sea del CPT o una entrada-evento.
+	 *
+	 * @param int $id Actividad o entrada.
+	 * @return int Timestamp; 0 si no tiene fecha legible.
+	 */
+	public static function fin_ts( int $id ): int {
+		$fecha = (string) get_post_meta( $id, '_convoca_fecha_fin', true );
+
+		if ( '' === $fecha ) {
+			$fecha = (string) get_post_meta( $id, self::META_FIN, true );
+		}
+
+		$ts = strtotime( $fecha );
+
+		return false === $ts ? 0 : $ts;
+	}
+
+	/**
+	 * Ids de todas las actividades inscribibles: las del CPT y las entradas con evento e inscripción.
+	 *
+	 * Es la lista que necesitan los crons y los recordatorios: la misma regla que usa el front
+	 * (enroll#194). Antes cada cron consultaba solo el CPT y una entrada-evento no recibía ni un
+	 * correo.
+	 *
+	 * @return array<int,int>
+	 */
+	public static function ids_inscribibles(): array {
+		$cpt = get_posts(
+			array(
+				'post_type'      => self::CPT,
+				'post_status'    => 'publish',
+				'posts_per_page' => -1,
+				'fields'         => 'ids',
+				'no_found_rows'  => true,
+			)
+		);
+
+		$entradas = get_posts(
+			array(
+				'post_type'      => 'post',
+				'post_status'    => 'publish',
+				'posts_per_page' => -1,
+				'fields'         => 'ids',
+				'no_found_rows'  => true,
+				// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- la regla del front: evento con inscripción.
+				'meta_query'     => array(
+					array(
+						'key'   => self::META_EVENTO,
+						'value' => '1',
+					),
+					array(
+						'key'     => self::META_INSCRIPCION,
+						'value'   => '1',
+						'compare' => '=',
+					),
+				),
+			)
+		);
+
+		return array_values( array_unique( array_merge( array_map( 'intval', (array) $cpt ), array_map( 'intval', (array) $entradas ) ) ) );
+	}
+
+	/**
+	 * Momento de inicio de una actividad, sea del CPT o una entrada-evento.
+	 *
+	 * @param int $id Actividad o entrada.
+	 * @return int Timestamp; 0 si no tiene fecha legible.
+	 */
+	public static function inicio_ts( int $id ): int {
+		// La meta del CPT manda; si no está, la del evento. Orden independiente del tipo: hay entradas
+		// que se convierten a actividad y conservan las dos.
+		$fecha = (string) get_post_meta( $id, '_convoca_fecha_inicio', true );
+
+		if ( '' === $fecha ) {
+			$fecha = (string) get_post_meta( $id, self::META_INICIO, true );
+		}
+
+		$ts = strtotime( $fecha );
+
+		return false === $ts ? 0 : $ts;
+	}
+
 	public static function es_entrada_con_evento( int $id ): bool {
 		$post = get_post( $id );
 

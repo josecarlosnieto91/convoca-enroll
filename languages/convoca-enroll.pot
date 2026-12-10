@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-10T18:42:51+00:00\n"
-"Project-Id-Version: Convoca Enroll 2.18.8\n"
+"POT-Creation-Date: 2026-12-10T18:58:29+00:00\n"
+"Project-Id-Version: Convoca Enroll 2.18.9\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/convoca-enroll\n"
 "X-Domain: convoca-enroll\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -1581,28 +1581,28 @@ msgstr ""
 msgid "<!-- wp:shortcode -->[convoca_panel_reservas]<!-- /wp:shortcode -->"
 msgstr ""
 
-#: convoca-enroll.php:306
+#: convoca-enroll.php:307
 msgid "Cada minuto"
 msgstr ""
 
-#: convoca-enroll.php:312
+#: convoca-enroll.php:313
 msgid "Cada 7 días"
 msgstr ""
 
 #. translators: %s: nombre de la actividad
-#: includes/Activity_Reminder_Cron.php:135
+#: includes/Activity_Reminder_Cron.php:144
 #, php-format
 msgid "Recordatorio: %s"
 msgstr ""
 
 #. translators: %s: nombre de la persona
-#: includes/Activity_Reminder_Cron.php:138
+#: includes/Activity_Reminder_Cron.php:147
 #, php-format
 msgid "Hola %s,"
 msgstr ""
 
 #. translators: %1$s: actividad, %2$s: fecha, %3$s: hora, %4$s: lugar
-#: includes/Activity_Reminder_Cron.php:142
+#: includes/Activity_Reminder_Cron.php:151
 #, php-format
 msgid "Te recordamos que la actividad «%1$s» se celebrará el %2$s a las %3$s en %4$s."
 msgstr ""
@@ -1958,41 +1958,41 @@ msgstr ""
 msgid "Inscripción"
 msgstr ""
 
-#: includes/Email_Automation.php:401
-#: includes/Email_Automation.php:510
-#: includes/Email_Automation.php:830
+#: includes/Email_Automation.php:413
+#: includes/Email_Automation.php:522
+#: includes/Email_Automation.php:842
 msgid "Has recibido este email porque estás inscrito en una de nuestras actividades."
 msgstr ""
 
-#: includes/Email_Automation.php:702
+#: includes/Email_Automation.php:714
 msgid "sin plazo fijado"
 msgstr ""
 
-#: includes/Email_Automation.php:726
+#: includes/Email_Automation.php:738
 #: includes/plantillas-defecto.php:63
 #: includes/plantillas-defecto.php:82
 #: includes/plantillas-defecto.php:146
 msgid "Ver mis reservas"
 msgstr ""
 
-#: includes/Email_Automation.php:728
+#: includes/Email_Automation.php:740
 msgid "Ver mi inscripción"
 msgstr ""
 
-#: includes/Email_Automation.php:729
+#: includes/Email_Automation.php:741
 msgid "Pagar mi plaza"
 msgstr ""
 
-#: includes/Email_Automation.php:730
+#: includes/Email_Automation.php:742
 msgid "Ver mi reserva"
 msgstr ""
 
-#: includes/Email_Automation.php:731
+#: includes/Email_Automation.php:743
 #: includes/plantillas-defecto.php:265
 msgid "Subir fotos"
 msgstr ""
 
-#: includes/Email_Automation.php:732
+#: includes/Email_Automation.php:744
 #: includes/plantillas-defecto.php:273
 msgid "Ver fotos"
 msgstr ""
@@ -2040,6 +2040,14 @@ msgid ""
 "¡Gracias por participar en nuestras actividades!\n"
 "\n"
 "— Equipo Convoca"
+msgstr ""
+
+#: includes/Metabox_Recordatorios_Entrada.php:46
+msgid "Convoca · Recordatorios de la inscripción"
+msgstr ""
+
+#: includes/Metabox_Recordatorios_Entrada.php:63
+msgid "Si no tocas nada, se envían todos. Desmarca los que no quieras para esta entrada."
 msgstr ""
 
 #: includes/Motor_Inscripcion.php:185

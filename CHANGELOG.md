@@ -1,3 +1,28 @@
+## [2.18.9] — 2026-12-11
+
+### Corregido
+
+- **Las entradas con evento reciben sus recordatorios** (enroll#194). Los tres crons que avisan por
+  correo (`reminder_7dias`, `reminder_1dia`, `reminder_1hora`, seguimiento post-evento y encuestas)
+  recorrían solo el CPT `actividad` y filtraban por una meta de casilla que una entrada nunca tenía:
+  una entrada con evento e inscripción no recibía **ni un correo**. Ahora todos toman las dos fuentes
+  de `Actividades_Fuente::ids_inscribibles()` — la misma regla que el front — y miden la ventana con
+  `inicio_ts()` / `fin_ts()`, que leen la fecha del tipo que toca (`_convoca_fecha_inicio` /
+  `_convoca_event_start_date`, y sus equivalentes de fin).
+- **Avisos encendidos por defecto en las entradas** (`Recordatorios::activo()`): en el CPT manda la
+  casilla; en una entrada-evento sin casilla, el aviso va encendido, para que la paridad sea real desde
+  el primer día.
+- **Caja «Recordatorios de la inscripción»** en el editor de la entrada (`Metabox_Recordatorios_Entrada`):
+  las cuatro casillas, con guardado explícito del «no» (si solo se guardara el «sí», apagar un aviso no
+  tendría efecto).
+
+### Pruebas
+
+- `RecordatoriosEnEntradasTest`: entrada sin casilla envía y CPT sin casilla no, la casilla explícita
+  manda, fechas por tipo y que los tres crons piden las dos fuentes.
+- El doble de `get_posts()` del arnés acepta `post_type` como lista y respeta `post__in`, que es lo que
+  consultan el listado unificado (enroll#193) y los crons.
+
 ## [2.18.8] — 2026-12-11
 
 ### Corregido

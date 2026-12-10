@@ -46,6 +46,27 @@ final class Recordatorios {
 	 * @param int $actividad_id Actividad.
 	 * @return string 'configurable' si tiene horas propias; 'flags' en caso contrario.
 	 */
+	/**
+	 * ¿Está activo un aviso concreto en esta actividad?
+	 *
+	 * En el CPT manda la casilla (sin casilla, apagado). En una entrada-evento la casilla la escribe
+	 * Enroll; **si no existe, el aviso va encendido**, para que una entrada con evento e inscripción
+	 * reciba los mismos correos que una actividad desde el primer día (enroll#194).
+	 *
+	 * @param int    $actividad_id Actividad o entrada.
+	 * @param string $slug         Clave del aviso (`reminder_7dias`, `reminder_1dia`…).
+	 * @return bool
+	 */
+	public static function activo( int $actividad_id, string $slug ): bool {
+		$meta = get_post_meta( $actividad_id, '_convoca_' . $slug, true );
+
+		if ( '' !== $meta && null !== $meta ) {
+			return '1' === (string) $meta;
+		}
+
+		return Actividades_Fuente::es_entrada_con_evento( $actividad_id );
+	}
+
 	public static function modo( int $actividad_id ): string {
 		return absint( get_post_meta( $actividad_id, self::META_MODO, true ) ) > 0 ? 'configurable' : 'flags';
 	}
