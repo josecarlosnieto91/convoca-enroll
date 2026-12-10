@@ -1,3 +1,12 @@
+## [2.18.23] — 2026-12-11
+
+### Cambiado
+
+- **Aire entre el contacto y el QR** en el pie del cartel: 62 px de separación y QR de 112 (antes 42 y
+  118, que los dejaba justos).
+- **`ENGINE_VERSION` a 7.1.0**: los carteles ya publicados se regeneran con el diseño nuevo en vez de
+  servirse cacheados con la maqueta anterior.
+
 ## [2.18.22] — 2026-12-11
 
 ### Corregido

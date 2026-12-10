@@ -402,7 +402,7 @@ class Poster_Editorial_Renderer {
 
 		// QR a la derecha del pie: lleva a la entrada del evento.
 		$qr        = (string) ( $d['qr_path'] ?? '' );
-		$lado_qr   = (int) round( 118 * $k );
+		$lado_qr   = (int) round( 112 * $k );
 		$derecha   = $w - $x;
 		if ( '' !== $qr && is_readable( $qr ) ) {
 			$qr_img = new \Imagick( $qr );
@@ -417,7 +417,7 @@ class Poster_Editorial_Renderer {
 			$qr_img->destroy();
 
 			// El texto de contacto se aparta del QR.
-			$derecha = $qr_x - (int) round( 26 * $k );
+			$derecha = $qr_x - (int) round( 62 * $k );
 		}
 		$lineas  = array(
 			(string) ( $d['contacto_1'] ?? '' ),

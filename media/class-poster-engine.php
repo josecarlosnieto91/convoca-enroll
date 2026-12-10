@@ -55,7 +55,7 @@ class Poster_Engine {
 	 * generados se vuelven a dibujar en vez de servirse viejos (defecto medido el 13/10/2026: un
 	 * cartel publicado no se regeneraba al actualizar el plugin).
 	 */
-	const ENGINE_VERSION = '7.0.0';
+	const ENGINE_VERSION = '7.1.0';
 
 	/**
 	 * Render posters for one or more formats.
