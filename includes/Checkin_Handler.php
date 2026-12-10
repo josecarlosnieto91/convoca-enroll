@@ -823,6 +823,7 @@ class Checkin_Handler {
 				button{margin-top:1rem;width:100%;padding:14px;border:0;border-radius:8px;background:#2271b1;color:#fff;font-size:1rem;font-weight:600;cursor:pointer}
 				button:hover{background:#135e96}
 				.nota{font-size:.82rem;color:#646970;margin-top:1rem}
+				.aviso{background:#fcf0d4;border:1px solid #f0c33c;border-radius:8px;padding:.75rem;font-size:.95rem;color:#1d2327}
 			</style>
 		</head>
 		<body>
@@ -833,11 +834,22 @@ class Checkin_Handler {
 				<?php if ( $act_id > 0 ) : ?>
 					<p><?php echo esc_html( get_the_title( $act_id ) ); ?></p>
 				<?php endif; ?>
-				<form method="post">
-					<?php wp_nonce_field( 'convoca_checkin_directo_' . $inscripcion_id, 'convoca_checkin_nonce' ); ?>
-					<button type="submit"><?php esc_html_e( 'Registrar asistencia', 'convoca-enroll' ); ?></button>
-				</form>
-				<p class="nota"><?php esc_html_e( 'Si no eres tú, cierra esta página sin pulsar el botón.', 'convoca-enroll' ); ?></p>
+				<?php
+				// Fuera de ventana no se ofrece un botón que va a responder 409: la pantalla decía
+				// «Registrar asistencia» y el POST contestaba «todavía no es la hora» (enroll#202).
+				$veredicto = $act_id > 0 ? Checkin::validar_ventana( $act_id, time() ) : true;
+				?>
+
+				<?php if ( is_wp_error( $veredicto ) ) : ?>
+					<p class="aviso"><?php echo esc_html( $veredicto->get_error_message() ); ?></p>
+					<p class="nota"><?php esc_html_e( 'No se puede registrar la asistencia todavía. Cierra esta página y vuelve a escanear el QR cuando corresponda.', 'convoca-enroll' ); ?></p>
+				<?php else : ?>
+					<form method="post">
+						<?php wp_nonce_field( 'convoca_checkin_directo_' . $inscripcion_id, 'convoca_checkin_nonce' ); ?>
+						<button type="submit"><?php esc_html_e( 'Registrar asistencia', 'convoca-enroll' ); ?></button>
+					</form>
+					<p class="nota"><?php esc_html_e( 'Si no eres tú, cierra esta página sin pulsar el botón.', 'convoca-enroll' ); ?></p>
+				<?php endif; ?>
 			</div>
 		</body>
 		</html>

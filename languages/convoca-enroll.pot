@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-10T23:14:05+00:00\n"
-"Project-Id-Version: Convoca Enroll 2.18.29\n"
+"POT-Creation-Date: 2026-12-10T23:16:34+00:00\n"
+"Project-Id-Version: Convoca Enroll 2.18.30\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/convoca-enroll\n"
 "X-Domain: convoca-enroll\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -422,7 +422,7 @@ msgstr ""
 #: admin/class-admin-checkin.php:253
 #: admin/class-admin-checkin.php:273
 #: admin/class-admin-monitor-crm.php:564
-#: includes/Checkin_Handler.php:832
+#: includes/Checkin_Handler.php:833
 msgid "Participante"
 msgstr ""
 
@@ -1907,7 +1907,7 @@ msgid "No puedes registrar tu propia asistencia."
 msgstr ""
 
 #: includes/Checkin_Handler.php:204
-#: includes/Checkin_Handler.php:943
+#: includes/Checkin_Handler.php:955
 msgid "No tienes permisos para realizar check-in."
 msgstr ""
 
@@ -1957,7 +1957,7 @@ msgstr ""
 
 #: includes/Checkin_Handler.php:735
 #: includes/Checkin_Handler.php:752
-#: includes/Checkin_Handler.php:922
+#: includes/Checkin_Handler.php:934
 msgid "Token de check-in no válido."
 msgstr ""
 
@@ -1966,58 +1966,62 @@ msgid "Error al procesar el check-in."
 msgstr ""
 
 #: includes/Checkin_Handler.php:816
-#: includes/Checkin_Handler.php:830
+#: includes/Checkin_Handler.php:831
 msgid "Confirmar check-in"
 msgstr ""
 
-#: includes/Checkin_Handler.php:831
+#: includes/Checkin_Handler.php:832
 msgid "Vas a registrar la asistencia de:"
 msgstr ""
 
-#: includes/Checkin_Handler.php:838
+#: includes/Checkin_Handler.php:845
+msgid "No se puede registrar la asistencia todavía. Cierra esta página y vuelve a escanear el QR cuando corresponda."
+msgstr ""
+
+#: includes/Checkin_Handler.php:849
 msgid "Registrar asistencia"
 msgstr ""
 
-#: includes/Checkin_Handler.php:840
+#: includes/Checkin_Handler.php:851
 msgid "Si no eres tú, cierra esta página sin pulsar el botón."
 msgstr ""
 
-#: includes/Checkin_Handler.php:865
+#: includes/Checkin_Handler.php:877
 msgid "Error de Check-in"
 msgstr ""
 
 #. translators: %1$s: participant name, %2$s: activity title, %3$s: first check-in time
-#: includes/Checkin_Handler.php:879
+#: includes/Checkin_Handler.php:891
 #, php-format
 msgid "La asistencia de %1$s en \"%2$s\" ya estaba registrada a las %3$s."
 msgstr ""
 
-#: includes/Checkin_Handler.php:884
+#: includes/Checkin_Handler.php:896
 msgid "Check-in ya registrado"
 msgstr ""
 
 #. translators: %1$s: participant name, %2$s: activity title
-#: includes/Checkin_Handler.php:895
+#: includes/Checkin_Handler.php:907
 #, php-format
 msgid "Check-in confirmado para %1$s en \"%2$s\"."
 msgstr ""
 
-#: includes/Checkin_Handler.php:899
+#: includes/Checkin_Handler.php:911
 msgid "Check-in Exitoso"
 msgstr ""
 
-#: includes/Checkin_Handler.php:929
+#: includes/Checkin_Handler.php:941
 #: includes/Rest_API.php:323
 msgid "No tienes permiso para gestionar esta actividad."
 msgstr ""
 
 #. translators: %s: hora del primer check-in
-#: includes/Checkin_Handler.php:963
+#: includes/Checkin_Handler.php:975
 #, php-format
 msgid "Esta reserva ya se había escaneado a las %s"
 msgstr ""
 
-#: includes/Checkin_Handler.php:966
+#: includes/Checkin_Handler.php:978
 msgid "Asistencia confirmada"
 msgstr ""
 

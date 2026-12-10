@@ -98,4 +98,26 @@ final class CheckinConfirmacionTest extends TestCase {
 		$this->assertStringContainsString( 'Ana Pérez', $html, 'se confirma a quién se le marca' );
 		$this->assertStringContainsString( 'noindex', $html, 'la página no se indexa' );
 	}
+
+	/**
+	 * Fuera de la ventana no hay botón: la pantalla no invita a una acción que responde 409
+	 * (enroll#202).
+	 */
+	public function test_fuera_de_ventana_no_hay_boton(): void {
+		$GLOBALS['_wp_stores']['post_meta'][411]['_convoca_nombre']       = 'Ana Pérez';
+		$GLOBALS['_wp_stores']['post_meta'][411]['_convoca_actividad_id'] = '62';
+		// Actividad dentro de tres días: el check-in abre dos horas antes.
+		$GLOBALS['_wp_stores']['post_meta'][62]['_convoca_fecha_inicio'] = gmdate( 'Y-m-d H:i:s', time() + 3 * DAY_IN_SECONDS );
+
+		$_SERVER['REQUEST_METHOD'] = 'GET';
+
+		ob_start();
+		( new ReflectionMethod( Checkin_Handler::class, 'render_confirmacion_checkin' ) )
+			->invoke( $this->handler(), 'token-de-prueba', 411 );
+		$html = (string) ob_get_clean();
+
+		$this->assertStringNotContainsString( '<button', $html, 'fuera de ventana no se ofrece el botón' );
+		$this->assertStringNotContainsString( '<form', $html, 'y tampoco el formulario' );
+		$this->assertStringContainsString( 'check-in abre a las', $html, 'se explica cuándo abre' );
+	}
 }

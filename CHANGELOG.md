@@ -1,3 +1,11 @@
+## [2.18.30] — 2026-12-11
+
+### Corregido
+
+- **La página de check-in deja de ofrecer un botón fuera de la ventana** (enroll#202): pintaba
+  «Registrar asistencia» y el POST respondía 409. Ahora, si la ventana no está abierta, la tarjeta muestra
+  el motivo y la hora de apertura, sin formulario. El 409 se mantiene como defensa en el POST.
+
 ## [2.18.29] — 2026-12-11
 
 ### Corregido
