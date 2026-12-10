@@ -355,4 +355,37 @@ class InscripcionEnEntradaTest extends TestCase {
 
 		$this->assertSame( $meta, Inscripcion_Entrada::rellenar_meta( $meta, 120 ) );
 	}
+
+	/**
+	 * Si la tabla no deja fijar el aforo (hay plazas ocupadas), no se toca y se avisa en el registro.
+	 *
+	 * @return void
+	 */
+	public function test_un_aforo_imposible_se_avisa(): void {
+		$this->sembrar(
+			130,
+			'post',
+			array(
+				'_convoca_has_event'          => '1',
+				'_convoca_event_registration' => '1',
+				'_convoca_event_places'       => '2',
+			)
+		);
+
+		\Convoca\Core\Plazas::$error_fijar = true;
+		$GLOBALS['_wp_logs']                = array();
+		Inscripcion_Entrada::al_guardar( 130, get_post( 130 ) );
+		\Convoca\Core\Plazas::$error_fijar = false;
+
+		$this->assertArrayNotHasKey( 130, \Convoca\Core\Plazas::$fijados, 'no se fija un aforo por debajo de lo ocupado' );
+		$this->assertSame( 'Enroll/Plazas', end( $GLOBALS['_wp_logs'] )['context'] ?? '' );
+	}
+
+	/** La plaza enlazada a una inscripción se lee de su meta. */
+	public function test_la_plaza_de_una_inscripcion(): void {
+		$this->sembrar( 140, 'inscripcion' );
+		\Convoca\Enroll\CPT_Inscripcion::update_meta( 140, 'plaza_id', '501' );
+
+		$this->assertSame( 501, \Convoca\Enroll\Plazas_Enroll::plaza_de( 140 ) );
+	}
 }
