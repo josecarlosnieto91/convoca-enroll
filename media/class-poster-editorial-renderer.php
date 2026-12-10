@@ -105,6 +105,9 @@ class Poster_Editorial_Renderer {
 
 			$this->foto( $img, (string) ( $d['image_path'] ?? '' ), $w, $h );
 			$this->velo( $img, $w, $h );
+			// Velo local en la banda del texto: sobre una foto clara el titular blanco y el celeste se
+			// perdían, y oscurecer todo el cartel se comía la imagen.
+			$this->velo_local( $img, $w, $h, (float) $cfg['titulo'], (float) $k );
 			$this->textos( $img, $d, $cfg, $k, $formato );
 			$this->banda( $img, $d, $w, $h, $k );
 
@@ -182,8 +185,8 @@ class Poster_Editorial_Renderer {
 		$paradas = array(
 			array( 0.00, 0.98 ),
 			array( 0.34, 0.94 ),
-			array( 0.52, 0.72 ),
-			array( 0.70, 0.30 ),
+			array( 0.52, 0.80 ),
+			array( 0.70, 0.42 ),
 			array( 0.86, 0.00 ),
 		);
 
@@ -214,6 +217,51 @@ class Poster_Editorial_Renderer {
 		$img->compositeImage( $velo, \Imagick::COMPOSITE_OVER, 0, 0 );
 		$velo->clear();
 		$velo->destroy();
+		$columna->clear();
+		$columna->destroy();
+	}
+
+	/**
+	 * Velo local detrás del bloque de texto, con los bordes difuminados.
+	 *
+	 * @param \Imagick $img    Lienzo.
+	 * @param int      $w      Ancho.
+	 * @param int      $h      Alto.
+	 * @param float    $arriba Y donde empieza el bloque de texto.
+	 * @param float    $k      Escala.
+	 * @return void
+	 */
+	private function velo_local( \Imagick $img, int $w, int $h, float $arriba, float $k ): void {
+		$y0   = max( 0, (int) round( $arriba - 70 * $k ) );
+		$alto = (int) round( 430 * $k );
+		$y1   = min( $h, $y0 + $alto );
+		$alto = max( 1, $y1 - $y0 );
+
+		$columna = new \Imagick();
+		$columna->newImage( 1, $alto, new \ImagickPixel( self::NAVY ) );
+
+		$iter = $columna->getPixelIterator();
+		foreach ( $iter as $y => $fila ) {
+			// Sube hasta el 42 % a media banda y baja a cero en los bordes: sin costura visible.
+			$rel  = (float) $y / (float) max( 1, $alto - 1 );
+			$alfa = 0.42 * sin( M_PI * max( 0.0, min( 1.0, $rel ) ) );
+
+			foreach ( $fila as $pixel ) {
+				$pixel->setColor( self::NAVY );
+				$pixel->setColorValue( \Imagick::COLOR_ALPHA, $alfa );
+			}
+			$iter->syncIterator();
+		}
+		$columna->setImageFormat( 'png' );
+
+		$banda = new \Imagick();
+		$banda->newImage( $w, $alto, new \ImagickPixel( 'transparent' ) );
+		$banda->compositeImage( $columna, \Imagick::COMPOSITE_OVER, 0, 0 );
+		$banda->setImageFormat( 'png' );
+
+		$img->compositeImage( $banda, \Imagick::COMPOSITE_OVER, 0, $y0 );
+		$banda->clear();
+		$banda->destroy();
 		$columna->clear();
 		$columna->destroy();
 	}
@@ -261,9 +309,9 @@ class Poster_Editorial_Renderer {
 		$tam_titulo = (int) round( ( 'story' === $formato ? 104 : ( 'a4' === $formato ? 132 : 120 ) ) * ( 'a4' === $formato ? $k : 1 ) );
 		$paso       = (int) round( $tam_titulo * 0.98 );
 
-		$this->linea( $img, mb_strtoupper( $l1 ), $x, $y, 'anton', $tam_titulo, self::BLANCO, $k, -1 );
+		$this->linea( $img, mb_strtoupper( $l1 ), $x, $y, 'anton', $tam_titulo, self::BLANCO, $k, -1, true );
 		if ( '' !== $l2 ) {
-			$this->linea( $img, mb_strtoupper( $l2 ), $x, $y + $paso, 'anton', $tam_titulo, self::color( (string) ( $d['color'] ?? '' ) ), $k, -1 );
+			$this->linea( $img, mb_strtoupper( $l2 ), $x, $y + $paso, 'anton', $tam_titulo, self::color( (string) ( $d['color'] ?? '' ) ), $k, -1, true );
 		}
 
 		// Filete.
@@ -387,11 +435,24 @@ class Poster_Editorial_Renderer {
 	 * @param string   $color   Hex.
 	 * @param float    $k       Escala del formato.
 	 * @param int      $kerning Tracking en píxeles.
+	 * @param bool     $sombra  Sombra suave detrás del texto (para el titular sobre foto).
 	 * @return void
 	 */
-	private function linea( \Imagick $img, string $texto, int $x, int $y, string $fuente, int $tam, string $color, float $k, int $kerning ): void {
+	private function linea( \Imagick $img, string $texto, int $x, int $y, string $fuente, int $tam, string $color, float $k, int $kerning, bool $sombra = false ): void {
 		if ( '' === trim( $texto ) ) {
 			return;
+		}
+
+		if ( $sombra ) {
+			// Una copia oscura desplazada 3 px: sobre una foto clara el titular blanco se perdía.
+			$fantasma = new \ImagickDraw();
+			$fantasma->setFont( self::fuente( $fuente ) );
+			$fantasma->setFontSize( max( 8, $tam ) );
+			$fantasma->setFillColor( new \ImagickPixel( 'rgba(0,0,0,0.55)' ) );
+			if ( 0 !== $kerning ) {
+				$fantasma->setTextKerning( (float) $kerning );
+			}
+			$img->annotateImage( $fantasma, $x, $y + (int) round( 3 * $k ), 0, $texto );
 		}
 
 		$lapiz = new \ImagickDraw();

@@ -1,3 +1,12 @@
+## [2.18.19] — 2026-12-11
+
+### Corregido
+
+- **Legibilidad del titular sobre foto** (enroll#199): con una foto clara el blanco y el celeste se
+  perdían. Ahora hay un **velo local** con bordes difuminados en la banda del texto (máximo 42 % en el
+  centro, cero en los extremos) y una **sombra suave** en el titular. La foto se respeta por arriba: no
+  se oscurece el cartel entero.
+
 ## [2.18.18] — 2026-12-11
 
 ### Cambiado
