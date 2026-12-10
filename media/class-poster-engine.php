@@ -72,6 +72,19 @@ class Poster_Engine {
 			return new \WP_Error( 'imagick_missing', __( 'Imagick no está disponible. Instala/activa la extensión PHP Imagick para generar carteles.', 'convoca-enroll' ) );
 		}
 
+		foreach ( self::formatos_pedidos( $overrides ) as $pedido ) {
+			if ( ! in_array( $pedido, self::FORMATOS_OFRECIDOS, true ) ) {
+				return new \WP_Error(
+					'poster_format_unsupported',
+					sprintf(
+						/* translators: %s: formato pedido. */
+						__( 'El formato «%s» no está disponible: el cartel solo se genera en 4:5 (portrait).', 'convoca-enroll' ),
+						$pedido
+					)
+				);
+			}
+		}
+
 		$formats = self::normalize_formats( $overrides );
 		$export  = self::normalize_export( (string) ( $overrides['export'] ?? $overrides['export_type'] ?? 'png' ) );
 		$force   = ! empty( $overrides['force'] );
@@ -190,16 +203,30 @@ class Poster_Engine {
 	 * ───────────────────────────────────────────── */
 
 	/**
-	 * Normaliza los formatos pedidos.
+	 * Formatos tal y como los pide quien llama, sin filtrar.
 	 *
-	 * @param array<string, mixed> $overrides
-	 * @return array<int, string> mixed>
+	 * @param array<string, mixed> $overrides Opciones.
+	 * @return array<int, string>
+	 */
+	private static function formatos_pedidos( array $overrides ): array {
+		$brutos = ! empty( $overrides['formats'] ) && is_array( $overrides['formats'] )
+			? $overrides['formats']
+			: array( $overrides['format'] ?? 'portrait' );
+
+		return array_values( array_unique( array_map( 'sanitize_key', array_map( 'strval', $brutos ) ) ) );
+	}
+
+	/**
+	 * Normaliza los formatos pedidos contra los que se ofrecen.
+	 *
+	 * @param array<string, mixed> $overrides Opciones.
+	 * @return array<int, string>
 	 */
 	private static function normalize_formats( array $overrides ): array {
 		$formats = ! empty( $overrides['formats'] ) && is_array( $overrides['formats'] )
 			? $overrides['formats']
-			: array( $overrides['format'] ?? 'square' );
-		$allowed = array_keys( self::all_format_dimensions() );
+			: array( $overrides['format'] ?? 'portrait' );
+		$allowed = self::FORMATOS_OFRECIDOS;
 		$formats = array_values(
 			array_unique(
 				array_filter(
@@ -208,7 +235,7 @@ class Poster_Engine {
 				)
 			)
 		);
-		return $formats ?: array( 'square' );
+		return $formats;
 	}
 
 	private static function normalize_export( string $export ): string {
@@ -230,9 +257,17 @@ class Poster_Engine {
 	}
 
 	/**
-	 * Documentación del método.
+	 * Formatos que el motor OFRECE hoy.
 	 *
-	 * @return array<string, mixed>
+	 * La plantilla única dibuja 4:5. `all_format_dimensions()` conserva el mapa de tamaños como
+	 * referencia, pero ofrecer uno que no se dibuja devuelve un PNG con el tamaño de otro (enroll#201).
+	 */
+	public const FORMATOS_OFRECIDOS = array( 'portrait' );
+
+	/**
+	 * Medidas de referencia de todos los formatos del ecosistema.
+	 *
+	 * @return array<string, array<string, mixed>>
 	 */
 	public static function all_format_dimensions(): array {
 		return array(

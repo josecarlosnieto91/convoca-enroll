@@ -11,6 +11,7 @@
 
 namespace Convoca\Enroll\Tests;
 
+use Convoca\Enroll\Media\Poster_Engine;
 use PHPUnit\Framework\TestCase;
 
 require_once dirname( __DIR__, 2 ) . '/media/class-poster-engine.php';
@@ -222,14 +223,28 @@ final class PosterEngineTest extends TestCase {
 	}
 
 	/**
-	 * Los formatos del cartel: se descartan los que no existen y no se repiten.
+	 * Los formatos del cartel: solo se acepta el 4:5 y no se repite (enroll#201).
+	 *
+	 * Los demás siguen en el mapa de medidas como referencia, pero no se dibujan: pedirlos devolvía un
+	 * PNG de 1080×1350 sin avisar.
 	 */
 	public function test_los_formatos(): void {
 		$this->assertSame(
-			array( 'story', 'square' ),
-			$this->llamar( 'normalize_formats', array( 'formats' => array( 'story', 'inventado', 'story', 'square' ) ) )
+			array( 'portrait' ),
+			$this->llamar( 'normalize_formats', array( 'formats' => array( 'portrait', 'inventado', 'portrait' ) ) )
 		);
-		$this->assertSame( array( 'square' ), $this->llamar( 'normalize_formats', array() ), 'por omisión, cuadrado' );
+		$this->assertSame( array( 'portrait' ), $this->llamar( 'normalize_formats', array() ), 'por omisión, 4:5' );
+		$this->assertSame( array(), $this->llamar( 'normalize_formats', array( 'formats' => array( 'story' ) ) ), 'story ya no se acepta' );
+	}
+
+	/**
+	 * Pedir un formato que no se dibuja es un error explícito, no un PNG de otro tamaño.
+	 */
+	public function test_un_formato_no_soportado_es_error(): void {
+		$r = Poster_Engine::render( 1, 'actividad', array( 'formats' => array( 'story' ) ) );
+
+		$this->assertInstanceOf( \WP_Error::class, $r );
+		$this->assertSame( 'poster_format_unsupported', $r->get_error_code() );
 	}
 
 	/**

@@ -108,7 +108,7 @@ class ApiMediosTest extends TestCase {
 		$pedido = $GLOBALS['_media_peticiones']['render'];
 		$this->assertSame( 2797, $pedido['id'] );
 		$this->assertSame( 'naturaleza', $pedido['plantilla'], 'la plantilla por defecto' );
-		$this->assertSame( array( 'square' ), $pedido['opciones']['formats'], 'el formato por defecto' );
+		$this->assertSame( array( 'portrait' ), $pedido['opciones']['formats'], 'el formato por defecto es 4:5' );
 		$this->assertSame( 'png', $pedido['opciones']['export'] );
 		$this->assertFalse( $pedido['opciones']['force'] );
 	}
@@ -130,7 +130,7 @@ class ApiMediosTest extends TestCase {
 			array(
 				'actividad_id' => '12',
 				'template'     => 'familiar',
-				'format'       => 'story',
+				'format'       => 'portrait',
 				'image_id'     => '34',
 				'force'        => true,
 				'export'       => 'webp',
@@ -141,7 +141,7 @@ class ApiMediosTest extends TestCase {
 		$pedido = $GLOBALS['_media_peticiones']['render'];
 		$this->assertSame( 12, $pedido['id'] );
 		$this->assertSame( 'familiar', $pedido['plantilla'] );
-		$this->assertSame( array( 'story' ), $pedido['opciones']['formats'] );
+		$this->assertSame( array( 'portrait' ), $pedido['opciones']['formats'] );
 		$this->assertSame( 34, $pedido['opciones']['image_id'], 'la imagen va como entero' );
 		$this->assertTrue( $pedido['opciones']['force'] );
 		$this->assertSame( 'webp', $pedido['opciones']['export'] );

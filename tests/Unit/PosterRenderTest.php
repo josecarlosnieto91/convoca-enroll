@@ -102,7 +102,7 @@ final class PosterRenderTest extends TestCase {
 		$r = $this->generar();
 
 		$this->assertIsArray( $r, 'no es un error' );
-		$ruta = $r['files']['square'] ?? '';
+		$ruta = $r['files']['portrait'] ?? '';
 
 		$this->assertFileExists( $ruta );
 		$this->assertGreaterThan( 2000, filesize( $ruta ), 'un cartel no pesa cuatro bytes' );
@@ -116,7 +116,7 @@ final class PosterRenderTest extends TestCase {
 	 */
 	public function test_la_cache(): void {
 		$primera = $this->generar();
-		$ruta    = $primera['files']['square'];
+		$ruta    = $primera['files']['portrait'];
 		$marca   = filemtime( $ruta );
 
 		sleep( 1 );
@@ -135,7 +135,7 @@ final class PosterRenderTest extends TestCase {
 
 		$segunda = $this->generar( array( 'force' => true ) );
 
-		$this->assertNotSame( $primera['files']['square'], $segunda['files']['square'], 'otra clave de caché' );
+		$this->assertNotSame( $primera['files']['portrait'], $segunda['files']['portrait'], 'otra clave de caché' );
 	}
 
 	/**
@@ -144,8 +144,8 @@ final class PosterRenderTest extends TestCase {
 	public function test_otra_plantilla(): void {
 		$r = Poster_Engine::render( 61, 'modern-ngo', array( 'force' => true ) );
 
-		$this->assertArrayHasKey( 'square', $r['files'] );
-		$this->assertStringContainsString( 'modern-ngo', $r['files']['square'] );
+		$this->assertArrayHasKey( 'portrait', $r['files'] );
+		$this->assertStringContainsString( 'modern-ngo', $r['files']['portrait'] );
 	}
 
 	/**

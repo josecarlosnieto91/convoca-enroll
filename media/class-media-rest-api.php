@@ -107,7 +107,7 @@ class Media_Rest_API {
 	public function render_poster( \WP_REST_Request $request ): \WP_REST_Response {
 		$actividad_id = (int) $request->get_param( 'actividad_id' );
 		$template     = $request->get_param( 'template' ) ?: 'naturaleza';
-		$format       = $request->get_param( 'format' ) ?: 'square';
+		$format       = $request->get_param( 'format' ) ?: 'portrait';
 		$image_id     = absint( $request->get_param( 'image_id' ) ?: 0 );
 		$force        = (bool) $request->get_param( 'force' );
 		$export       = $request->get_param( 'export' ) ?: 'png';

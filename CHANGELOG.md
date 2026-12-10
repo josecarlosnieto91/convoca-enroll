@@ -1,3 +1,12 @@
+## [2.18.29] — 2026-12-11
+
+### Corregido
+
+- **El cartel ya no devuelve un PNG de 1080×1350 cuando se le pide otro formato** (enroll#201). `story`,
+  `a4`, `square`, `facebook` y `banner` desaparecen de la oferta —la plantilla única dibuja 4:5— y pedirlos
+  responde `400 poster_format_unsupported` con el motivo, en vez de un cartel con el tamaño de otro. La API
+  toma `portrait` por defecto.
+
 ## [2.18.28] — 2026-12-11
 
 ### Corregido
