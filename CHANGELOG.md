@@ -1,3 +1,26 @@
+## [2.18.16] — 2026-12-11
+
+### Añadido
+
+- **Plantilla «Actividad (familia Lugg)»** (enroll#199): foto a sangre, velo navy, titular Anton a dos
+  líneas (blanca y celeste), filete y píldora amarilla, banda crema con entidad y contacto. Se maqueta
+  en HTML+CSS y se rasteriza con **Chromium headless** —`Poster_Html_Renderer`— porque tipografías,
+  degradado y radios no salen con calidad del motor GD.
+  - Formatos: **4:5 1080×1350**, **story 1080×1920** y **A4 2480×3508** (maquetado a 1240×1754 y
+    rasterizado al doble).
+  - Fuentes OFL en woff2 dentro del plugin (Anton, Barlow Condensed, Inter): la plantilla **no carga
+    nada de fuera**.
+  - Marcadores: título partido en dos líneas sin cortar palabras, fecha, hora `H:i` con «a», sublínea,
+    píldora con aportación y plazas (lee `_convoca_event_price` en entradas), nota, foto, logo, entidad
+    y contacto.
+  - **Sin Chromium no se rompe nada**: el renderizador devuelve `poster_renderer_missing`, el resto de
+    plantillas sigue con GD, y la pantalla de medios avisa y marca esa opción antes de que nadie pulse.
+
+### Pruebas
+
+- `CartelFamiliaLuggTest`: partición del título, marcadores completos, degradación sin Chromium,
+  plantilla registrada con sus formatos y que la plantilla no referencia ninguna URL externa.
+
 ## [2.18.15] — 2026-12-11
 
 ### Añadido

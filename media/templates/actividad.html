@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>{{TITULO_COMPLETO}}</title>
+<style>
+	/* Familia «Lugg»: foto a sangre, velo navy, titular Anton a dos líneas, píldora amarilla y banda
+	   crema. Los cortes son los OFL en woff2 del propio plugin: la plantilla no carga nada externo. */
+	@font-face { font-family: 'Anton'; src: url('{{BASE}}anton.woff2') format('woff2'); font-weight: 400; }
+	@font-face { font-family: 'Barlow Condensed'; src: url('{{BASE}}barlow-condensed-700.woff2') format('woff2'); font-weight: 700; }
+	@font-face { font-family: 'Barlow Condensed'; src: url('{{BASE}}barlow-condensed-600.woff2') format('woff2'); font-weight: 600; }
+	@font-face { font-family: 'Inter'; src: url('{{BASE}}inter-400.woff2') format('woff2'); font-weight: 400; }
+	@font-face { font-family: 'Inter'; src: url('{{BASE}}inter-600.woff2') format('woff2'); font-weight: 600; }
+
+	:root {
+		--navy: #0a1a29;
+		--crema: #f7f4ed;
+		--amarillo: #ffab00;
+		--celeste: #8fc4ee;
+		--blanco: #ffffff;
+	}
+
+	* { margin: 0; padding: 0; box-sizing: border-box; }
+
+	html, body {
+		width: {{ANCHO}}px;
+		height: {{ALTO}}px;
+		overflow: hidden;
+		background: var(--navy);
+		-webkit-font-smoothing: antialiased;
+	}
+
+	.cartel { position: relative; width: 100%; height: 100%; }
+
+	.foto {
+		position: absolute; inset: 0;
+		width: 100%; height: 100%;
+		object-fit: cover;
+		object-position: center 30%;
+	}
+
+	.velo {
+		position: absolute; inset: 0;
+		background: linear-gradient(to top,
+			rgba(10,26,41,.98) 0%,
+			rgba(10,26,41,.94) 34%,
+			rgba(10,26,41,.72) 52%,
+			rgba(10,26,41,.30) 70%,
+			rgba(10,26,41,0) 86%);
+	}
+
+	.contenido {
+		position: absolute; left: 72px; right: 72px; top: 536px;
+	}
+
+	.titular {
+		font-family: 'Anton', sans-serif;
+		text-transform: uppercase;
+		font-size: 120px;
+		line-height: .86;
+		letter-spacing: -.005em;
+		text-shadow: 0 2px 18px rgba(0,0,0,.35);
+	}
+	.titular span { display: block; }
+	.titular .l1 { color: var(--blanco); }
+	.titular .l2 { color: var(--celeste); }
+
+	.filete {
+		width: 86px; height: 9px;
+		background: var(--amarillo);
+		margin-top: 14px;
+	}
+
+	.fecha {
+		font-family: 'Barlow Condensed', sans-serif;
+		font-weight: 700;
+		font-size: 40px;
+		letter-spacing: .02em;
+		color: var(--blanco);
+		margin-top: 25px;
+		text-transform: uppercase;
+		white-space: nowrap;
+	}
+	.fecha .hora { color: var(--amarillo); }
+
+	.sublínea {
+		font-family: 'Barlow Condensed', sans-serif;
+		font-weight: 600;
+		font-size: 27px;
+		letter-spacing: .19em;
+		text-transform: uppercase;
+		color: rgba(255,255,255,.86);
+		margin-top: 35px;
+	}
+
+	.pildora {
+		display: inline-block;
+		margin-top: 33px;
+		background: var(--amarillo);
+		color: var(--navy);
+		font-family: 'Barlow Condensed', sans-serif;
+		font-weight: 700;
+		font-size: 31px;
+		letter-spacing: .02em;
+		text-transform: uppercase;
+		padding: 12px 26px;
+		border-radius: 8px;
+	}
+
+	.nota {
+		font-family: 'Inter', sans-serif;
+		font-weight: 400;
+		font-size: 23px;
+		color: rgba(255,255,255,.9);
+		margin-top: 30px;
+	}
+
+	.banda {
+		position: absolute; left: 0; right: 0; bottom: 0; height: 170px;
+		background: var(--crema);
+		display: flex; align-items: center; justify-content: space-between;
+		padding: 0 72px;
+	}
+
+	.entidad { display: flex; align-items: center; gap: 22px; }
+	.entidad img { height: 92px; width: auto; }
+	.entidad .nombre {
+		font-family: 'Barlow Condensed', sans-serif;
+		font-weight: 700;
+		font-size: 34px;
+		text-transform: uppercase;
+		color: var(--navy);
+		line-height: 1.02;
+	}
+	.entidad .localidad {
+		font-family: 'Inter', sans-serif;
+		font-weight: 400;
+		font-size: 20px;
+		color: rgba(10,26,41,.72);
+		margin-top: 4px;
+	}
+
+	.contacto {
+		font-family: 'Inter', sans-serif;
+		font-weight: 600;
+		font-size: 20px;
+		color: var(--navy);
+		text-align: right;
+		white-space: nowrap;
+		line-height: 1.5;
+	}
+	.contacto .suave { font-weight: 400; color: rgba(10,26,41,.72); }
+
+	/* 1080×1920: el titular encoge y la banda baja al pie del lienzo. */
+	body.story .contenido { top: 860px; }
+	body.story .titular { font-size: 104px; }
+	body.story .banda { height: 190px; }
+
+	/* A4 a 150 ppp (1240×1754): misma familia, más aire. */
+	body.a4 .contenido { top: 760px; left: 84px; right: 84px; }
+	body.a4 .titular { font-size: 132px; }
+	body.a4 .banda { height: 190px; padding: 0 84px; }
+</style>
+</head>
+<body class="{{CLASE_FORMATO}}">
+	<div class="cartel">
+		<img class="foto" src="{{FOTO}}" alt="">
+		<div class="velo"></div>
+
+		<div class="contenido">
+			<div class="titular">
+				<span class="l1">{{TITULO_1}}</span>
+				<span class="l2">{{TITULO_2}}</span>
+			</div>
+			<div class="filete"></div>
+			<div class="fecha">{{FECHA}} · <span class="hora">{{HORA}}</span></div>
+			<div class="sublínea">{{SUBLINEA}}</div>
+			<div class="pildora">{{PILDORA}}</div>
+			<div class="nota">{{NOTA}}</div>
+		</div>
+
+		<div class="banda">
+			<div class="entidad">
+				{{LOGO_IMG}}
+				<div>
+					<div class="nombre">{{ENTIDAD_1}}<br>{{ENTIDAD_2}}</div>
+					<div class="localidad">{{LOCALIDAD}}</div>
+				</div>
+			</div>
+			<div class="contacto">
+				<div>{{CONTACTO_1}}</div>
+				<div>{{CONTACTO_2}}</div>
+				<div class="suave">{{CONTACTO_3}}</div>
+			</div>
+		</div>
+	</div>
+</body>
+</html>

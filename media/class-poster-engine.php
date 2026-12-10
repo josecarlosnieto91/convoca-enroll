@@ -118,7 +118,17 @@ class Poster_Engine {
 				continue;
 			}
 
-			$result = self::draw( $data, $path, $export );
+			// La familia «Lugg» se rasteriza del HTML: tipografías, velo y píldora no salen bien en GD
+			// (enroll#199). Sin Chromium devuelve error explícito y el resto de plantillas siguen.
+			$result = 'actividad' === $template_slug
+				? ( static function ( array $d, string $destino, string $formato ) {
+					$mapa = array( 'portrait' => 'feed', 'story' => 'story', 'a4' => 'a4' );
+					$render = new Poster_Html_Renderer();
+					$png    = $render->render( Poster_Html_Renderer::marcadores( $d ), $mapa[ $formato ] ?? 'feed', $destino );
+
+					return is_wp_error( $png ) ? $png : array( 'omitidas' => 0 );
+				} )( $data, $path, $format )
+				: self::draw( $data, $path, $export );
 			if ( is_wp_error( $result ) ) {
 				Media_Logger::log( 'poster', $actividad_id, 'render', 'error', array( 'format' => $format, 'error' => $result->get_error_message() ) );
 				return $result;

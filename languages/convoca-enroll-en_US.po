@@ -3564,3 +3564,7 @@ msgstr "Download QR"
 #: admin/class-admin-medios.php:215
 msgid "No se pudo generar el QR."
 msgstr "The QR could not be generated."
+
+#: media/class-template-defaults.php:445
+msgid "Actividad (familia Lugg)"
+msgstr "Activity (Lugg family)"

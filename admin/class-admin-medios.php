@@ -11,6 +11,8 @@
 
 namespace Convoca\Enroll;
 
+use Convoca\Enroll\Media\Poster_Engine;
+use Convoca\Enroll\Media\Poster_Html_Renderer;
 use Convoca\Enroll\Media\QR_Generator;
 use Convoca\Enroll\Media\Template_Manager;
 
@@ -29,8 +31,14 @@ class Admin_Medios {
 	/** Capacidad que exige todo el módulo. */
 	public const CAP = 'convoca_manage_media';
 
-	/** Formatos que ofrece la pantalla en esta versión. */
-	public const FORMATOS = array( 'square', 'story' );
+	/**
+	 * Formatos que ofrece la pantalla: los del motor, sin lista copiada.
+	 *
+	 * @return array<int, string>
+	 */
+	public static function formatos(): array {
+		return array( 'portrait', 'story', 'a4' );
+	}
 
 	/**
 	 * Engancha la pantalla y sus assets.
@@ -128,7 +136,12 @@ class Admin_Medios {
 		}
 
 		$plantillas = Template_Manager::get_all();
-		$ultimo     = (string) get_post_meta( $actividad_id, '_convoca_poster_url', true );
+
+		// Sin Chromium la familia «Lugg» no se puede rasterizar: se avisa antes de que alguien pulse
+		// y se marca la opción, en vez de dejar que falle al generar (enroll#199).
+		$render_html  = new Poster_Html_Renderer();
+		$sin_chromium = is_wp_error( $render_html->binario() );
+		$ultimo       = (string) get_post_meta( $actividad_id, '_convoca_poster_url', true );
 		?>
 		<div class="wrap conv-admin">
 			<h1><?php echo esc_html( sprintf( /* translators: %s: activity title */ __( 'Medios · %s', 'convoca-enroll' ), get_the_title( $actividad ) ) ); ?></h1>
@@ -139,6 +152,12 @@ class Admin_Medios {
 				</a>
 			</p>
 
+			<?php if ( $sin_chromium ) : ?>
+				<div class="notice notice-warning inline">
+					<p><?php esc_html_e( 'Este servidor no tiene Chromium: la plantilla «Actividad (familia Lugg)» no puede generar carteles aquí. Las demás plantillas siguen funcionando.', 'convoca-enroll' ); ?></p>
+				</div>
+			<?php endif; ?>
+
 			<div class="conv-medios" data-actividad="<?php echo esc_attr( (string) $actividad_id ); ?>">
 
 				<section class="conv-medios__bloque">
@@ -147,9 +166,13 @@ class Admin_Medios {
 					<p>
 						<label for="conv-medios-plantilla"><?php esc_html_e( 'Plantilla', 'convoca-enroll' ); ?></label><br>
 						<select id="conv-medios-plantilla">
-							<?php foreach ( (array) $plantillas as $plantilla ) : ?>
-								<option value="<?php echo esc_attr( (string) ( $plantilla['slug'] ?? $plantilla['id'] ?? '' ) ); ?>">
-									<?php echo esc_html( (string) ( $plantilla['name'] ?? '' ) ); ?>
+							<?php
+							foreach ( (array) $plantillas as $plantilla ) :
+								$slug_p    = (string) ( $plantilla['slug'] ?? $plantilla['id'] ?? '' );
+								$bloqueada = $sin_chromium && 'actividad' === $slug_p;
+								?>
+								<option value="<?php echo esc_attr( $slug_p ); ?>" <?php disabled( $bloqueada ); ?>>
+									<?php echo esc_html( (string) ( $plantilla['name'] ?? '' ) . ( $bloqueada ? ' — ' . __( 'necesita Chromium', 'convoca-enroll' ) : '' ) ); ?>
 								</option>
 							<?php endforeach; ?>
 						</select>
@@ -158,9 +181,12 @@ class Admin_Medios {
 					<p>
 						<label for="conv-medios-formato"><?php esc_html_e( 'Formato', 'convoca-enroll' ); ?></label><br>
 						<select id="conv-medios-formato">
-							<?php foreach ( self::FORMATOS as $formato ) : ?>
+							<?php
+							$dimensiones = Poster_Engine::all_format_dimensions();
+							foreach ( self::formatos() as $formato ) :
+								?>
 								<option value="<?php echo esc_attr( $formato ); ?>">
-									<?php echo esc_html( 'square' === $formato ? __( 'Cuadrado 1080×1080', 'convoca-enroll' ) : __( 'Story 1080×1920', 'convoca-enroll' ) ); ?>
+									<?php echo esc_html( (string) ( $dimensiones[ $formato ]['label'] ?? $formato ) ); ?>
 								</option>
 							<?php endforeach; ?>
 						</select>

@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-10T19:47:26+00:00\n"
-"Project-Id-Version: Convoca Enroll 2.18.15\n"
+"POT-Creation-Date: 2026-12-10T19:55:14+00:00\n"
+"Project-Id-Version: Convoca Enroll 2.18.16\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/convoca-enroll\n"
 "X-Domain: convoca-enroll\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -321,8 +321,8 @@ msgstr ""
 #: includes/plantillas-defecto.php:178
 #: includes/plantillas-defecto.php:208
 #: includes/plantillas-defecto.php:235
-#: media/class-poster-engine.php:468
-#: media/class-poster-engine.php:615
+#: media/class-poster-engine.php:478
+#: media/class-poster-engine.php:625
 msgid "Actividad"
 msgstr ""
 
@@ -592,7 +592,7 @@ msgstr ""
 #: includes/plantillas-defecto.php:182
 #: includes/plantillas-defecto.php:212
 #: media/class-blog-post-manager.php:223
-#: media/class-poster-engine.php:330
+#: media/class-poster-engine.php:340
 msgid "Fecha"
 msgstr ""
 
@@ -720,120 +720,120 @@ msgstr ""
 msgid "Borrar logs de Enroll"
 msgstr ""
 
-#: admin/class-admin-medios.php:54
-#: admin/class-admin-medios.php:55
-#: admin/class-admin-medios.php:125
+#: admin/class-admin-medios.php:62
+#: admin/class-admin-medios.php:63
+#: admin/class-admin-medios.php:133
 msgid "Medios de la actividad"
 msgstr ""
 
-#: admin/class-admin-medios.php:88
+#: admin/class-admin-medios.php:96
 msgid "Generando cartel…"
 msgstr ""
 
-#: admin/class-admin-medios.php:89
+#: admin/class-admin-medios.php:97
 msgid "Cartel generado."
 msgstr ""
 
-#: admin/class-admin-medios.php:90
+#: admin/class-admin-medios.php:98
 msgid "No se pudo generar el cartel."
 msgstr ""
 
-#: admin/class-admin-medios.php:91
+#: admin/class-admin-medios.php:99
 msgid "Filas que no cupieron en el cartel:"
 msgstr ""
 
-#: admin/class-admin-medios.php:92
+#: admin/class-admin-medios.php:100
 msgid "Creando la entrada…"
 msgstr ""
 
-#: admin/class-admin-medios.php:93
+#: admin/class-admin-medios.php:101
 msgid "Entrada creada."
 msgstr ""
 
-#: admin/class-admin-medios.php:94
+#: admin/class-admin-medios.php:102
 msgid "Ya existe una entrada de anuncio para esta actividad."
 msgstr ""
 
-#: admin/class-admin-medios.php:95
+#: admin/class-admin-medios.php:103
 msgid "Genera primero un cartel."
 msgstr ""
 
-#: admin/class-admin-medios.php:118
+#: admin/class-admin-medios.php:126
 msgid "No tienes permiso para gestionar los medios de esta actividad."
 msgstr ""
 
-#: admin/class-admin-medios.php:126
+#: admin/class-admin-medios.php:134
 msgid "Elige una actividad para ver sus medios."
 msgstr ""
 
 #. translators: %s: activity title
-#: admin/class-admin-medios.php:134
+#: admin/class-admin-medios.php:147
 #, php-format
 msgid "Medios · %s"
 msgstr ""
 
-#: admin/class-admin-medios.php:138
+#: admin/class-admin-medios.php:151
 msgid "Volver a la actividad"
 msgstr ""
 
-#: admin/class-admin-medios.php:145
+#: admin/class-admin-medios.php:157
+msgid "Este servidor no tiene Chromium: la plantilla «Actividad (familia Lugg)» no puede generar carteles aquí. Las demás plantillas siguen funcionando."
+msgstr ""
+
+#: admin/class-admin-medios.php:164
 msgid "Cartel"
 msgstr ""
 
-#: admin/class-admin-medios.php:148
+#: admin/class-admin-medios.php:167
 msgid "Plantilla"
 msgstr ""
 
-#: admin/class-admin-medios.php:159
+#: admin/class-admin-medios.php:175
+msgid "necesita Chromium"
+msgstr ""
+
+#: admin/class-admin-medios.php:182
 msgid "Formato"
 msgstr ""
 
-#: admin/class-admin-medios.php:163
-msgid "Cuadrado 1080×1080"
-msgstr ""
-
-#: admin/class-admin-medios.php:163
-msgid "Story 1080×1920"
-msgstr ""
-
-#: admin/class-admin-medios.php:171
+#: admin/class-admin-medios.php:197
 msgid "Generar cartel"
 msgstr ""
 
-#: admin/class-admin-medios.php:180
+#: admin/class-admin-medios.php:206
 msgid "Cartel de la actividad"
 msgstr ""
 
-#: admin/class-admin-medios.php:181
+#: admin/class-admin-medios.php:207
 msgid "Descargar"
 msgstr ""
 
-#: admin/class-admin-medios.php:187
+#: admin/class-admin-medios.php:213
 msgid "Entrada de anuncio"
 msgstr ""
 
-#: admin/class-admin-medios.php:189
+#: admin/class-admin-medios.php:215
 msgid "Crea una entrada del sitio a partir de esta actividad. Si marcas la casilla, la ficha de la actividad redirige a la entrada y queda una sola URL pública."
 msgstr ""
 
-#: admin/class-admin-medios.php:194
+#: admin/class-admin-medios.php:220
 msgid "Enlazar la ficha con la entrada creada"
 msgstr ""
 
-#: admin/class-admin-medios.php:199
+#: admin/class-admin-medios.php:225
 msgid "Crear entrada a partir de la actividad"
 msgstr ""
 
-#: admin/class-admin-medios.php:205
-#: admin/class-admin-medios.php:212
+#: admin/class-admin-medios.php:231
+#: admin/class-admin-medios.php:238
 msgid "QR de check-in"
 msgstr ""
 
-#: admin/class-admin-medios.php:213
+#: admin/class-admin-medios.php:239
 msgid "Descargar QR"
 msgstr ""
 
-#: admin/class-admin-medios.php:215
+#: admin/class-admin-medios.php:241
 msgid "No se pudo generar el QR."
 msgstr ""
 
@@ -2433,7 +2433,7 @@ msgstr ""
 #: includes/plantillas-defecto.php:186
 #: includes/plantillas-defecto.php:216
 #: includes/plantillas-defecto.php:239
-#: media/class-poster-engine.php:331
+#: media/class-poster-engine.php:341
 msgid "Hora"
 msgstr ""
 
@@ -2686,7 +2686,7 @@ msgid "Fin"
 msgstr ""
 
 #: media/class-blog-post-manager.php:232
-#: media/class-poster-engine.php:334
+#: media/class-poster-engine.php:344
 msgid "Plazas"
 msgstr ""
 
@@ -2750,79 +2750,116 @@ msgstr ""
 msgid "Imagick no está disponible. Instala/activa la extensión PHP Imagick para generar carteles."
 msgstr ""
 
-#: media/class-poster-engine.php:254
+#: media/class-poster-engine.php:264
 msgid "Actividad no encontrada o tipo incorrecto."
 msgstr ""
 
-#: media/class-poster-engine.php:330
-#: media/class-poster-engine.php:331
-#: media/class-poster-engine.php:332
-#: media/class-poster-engine.php:338
 #: media/class-poster-engine.php:340
+#: media/class-poster-engine.php:341
+#: media/class-poster-engine.php:342
+#: media/class-poster-engine.php:348
+#: media/class-poster-engine.php:350
 msgid "Por confirmar"
 msgstr ""
 
-#: media/class-poster-engine.php:332
+#: media/class-poster-engine.php:342
 msgid "Lugar"
 msgstr ""
 
-#: media/class-poster-engine.php:337
+#: media/class-poster-engine.php:347
 #, php-format
 msgid "%d plaza"
 msgid_plural "%d plazas"
 msgstr[0] ""
 msgstr[1] ""
 
-#: media/class-poster-engine.php:340
+#: media/class-poster-engine.php:350
 msgid "Precio"
 msgstr ""
 
-#: media/class-poster-engine.php:343
+#: media/class-poster-engine.php:353
 msgid "Organiza"
 msgstr ""
 
-#: media/class-poster-engine.php:346
+#: media/class-poster-engine.php:356
 #: templates/form-inscripcion.php:268
 msgid "Edad"
 msgstr ""
 
-#: media/class-poster-engine.php:405
-#: media/class-poster-engine.php:646
+#: media/class-poster-engine.php:415
+#: media/class-poster-engine.php:656
 msgid "Gratuito"
 msgstr ""
 
-#: media/class-poster-engine.php:604
+#: media/class-poster-engine.php:614
 msgid "Imagen de la actividad"
 msgstr ""
 
-#: media/class-poster-engine.php:645
+#: media/class-poster-engine.php:655
 msgid "Apúntate"
 msgstr ""
 
 #. translators: %s: error message
-#: media/class-poster-engine.php:665
+#: media/class-poster-engine.php:675
 #, php-format
 msgid "Error generando el cartel: %s"
 msgstr ""
 
-#: media/class-poster-engine.php:668
+#: media/class-poster-engine.php:678
 msgid "No se pudo guardar el cartel generado."
 msgstr ""
 
-#: media/class-template-defaults.php:83
+#: media/class-poster-html-renderer.php:57
+msgid "No se encontró la plantilla del cartel."
+msgstr ""
+
+#: media/class-poster-html-renderer.php:74
+#: media/class-poster-html-renderer.php:79
+msgid "No se pudo preparar el temporal del cartel."
+msgstr ""
+
+#: media/class-poster-html-renderer.php:129
+msgid "El cartel no se pudo rasterizar. Revisa que Chromium funcione en el servidor."
+msgstr ""
+
+#: media/class-poster-html-renderer.php:159
+msgid "No hay Chromium en este servidor: el cartel de la familia Lugg necesita el renderizador. Las demás plantillas siguen funcionando."
+msgstr ""
+
+#. translators: %d: places
+#: media/class-poster-html-renderer.php:181
+#, php-format
+msgid "Actividad gratuita · %d plazas"
+msgstr ""
+
+#. translators: %d: places
+#: media/class-poster-html-renderer.php:182
+#, php-format
+msgid "Aportación %1$s · %2$d plazas"
+msgstr ""
+
+#: media/class-template-defaults.php:84
 msgid "Gran imagen protagonista con acentos verdes. Ideal para rutas, naturaleza y actividades al aire libre."
 msgstr ""
 
-#: media/class-template-defaults.php:106
+#: media/class-template-defaults.php:107
 msgid "0,2,4,rgba(0,0,0,0.3)"
 msgstr ""
 
-#: media/class-template-defaults.php:106
+#: media/class-template-defaults.php:107
 msgid "0,4,12,rgba(0,0,0,0.15)"
 msgstr ""
 
-#: media/class-template-defaults.php:240
+#: media/class-template-defaults.php:241
 msgid "Estilo profesional con bloques de color y tipografía limpia. Ideal para ONGs y entidades sociales."
+msgstr ""
+
+#: media/class-template-defaults.php:445
+msgid "Actividad (familia Lugg)"
+msgstr ""
+
+#: media/class-template-defaults.php:447
+msgid "Foto a sangre con velo navy, titular Anton a dos líneas, píldora amarilla y banda crema. Formatos: 4:5, story y A4."
 msgstr ""
 
 #: media/class-template-manager.php:158

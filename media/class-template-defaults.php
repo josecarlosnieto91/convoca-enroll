@@ -67,6 +67,7 @@ class Template_Defaults {
 			self::volunteer_campaign(),
 			self::kids_family(),
 			self::minimal_corporate(),
+			self::familia_lgt(),
 			self::full_photo_hero(),
 			self::story_focused(),
 		);
@@ -430,4 +431,55 @@ class Template_Defaults {
 			'is_system'  => 1,
 		);
 	}
+
+	/**
+	 * Plantilla «Lugg»: foto a sangre, velo navy, titular Anton y píldora amarilla.
+	 *
+	 * No la dibuja GD: su render es HTML rasterizado con Chromium (`Poster_Html_Renderer`), porque las
+	 * tipografías, el degradado y la píldora no salen con calidad del motor de imágenes (enroll#199).
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function familia_lgt(): array {
+		return array(
+			'name'        => __( 'Actividad (familia Lugg)', 'convoca-enroll' ),
+			'slug'        => 'actividad',
+			'description' => __( 'Foto a sangre con velo navy, titular Anton a dos líneas, píldora amarilla y banda crema. Formatos: 4:5, story y A4.', 'convoca-enroll' ),
+			'config'      => wp_json_encode(
+				array(
+					'version'    => '3.0',
+					'renderer'   => 'html',
+					'formatos'   => array( 'portrait', 'story', 'a4' ),
+					// Dimensiones y capa que exige el validador común: aquí la capa es el propio HTML.
+					'formats'    => array(
+						'portrait' => array( 'width' => 1080, 'height' => 1350 ),
+						'story'    => array( 'width' => 1080, 'height' => 1920 ),
+						'a4'       => array( 'width' => 2480, 'height' => 3508 ),
+					),
+					'layers'     => array(
+						array(
+							'type'   => 'html',
+							'source' => 'media/templates/actividad.html',
+						),
+					),
+					'design_tokens' => array(
+						'palette' => array(
+							'navy'     => '#0a1a29',
+							'crema'    => '#f7f4ed',
+							'amarillo' => '#ffab00',
+							'celeste'  => '#8fc4ee',
+							'blanco'   => '#ffffff',
+						),
+						'typography' => array(
+							'title'   => array( 'family' => 'Anton', 'weight' => 400, 'size' => 120, 'line_height' => 0.86, 'tracking' => -0.005 ),
+							'meta'    => array( 'family' => 'Barlow Condensed', 'weight' => 700, 'size' => 40 ),
+							'subline' => array( 'family' => 'Barlow Condensed', 'weight' => 600, 'size' => 27, 'tracking' => 0.19 ),
+							'body'    => array( 'family' => 'Inter', 'weight' => 400, 'size' => 23 ),
+						),
+					),
+				)
+			),
+		);
+	}
+
 }
