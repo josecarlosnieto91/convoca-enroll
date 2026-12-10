@@ -225,6 +225,26 @@ final class Actividades_Fuente {
 	}
 
 	/**
+	 * Aportación del socio en esta actividad.
+	 *
+	 * En el CPT manda su tarifa. En una entrada-evento se puede fijar una aportación de socio propia
+	 * (`_convoca_precio_socio`); si no está, el socio paga lo mismo que un invitado, que es lo que
+	 * hacía siempre (enroll#196). Un `0` explícito es «gratis para socios», no «sin configurar».
+	 *
+	 * @param int $id Actividad o entrada.
+	 * @return float
+	 */
+	public static function precio_socio( int $id ): float {
+		$propio = get_post_meta( $id, CPT_Actividad::META_PREFIX . 'precio_socio', true );
+
+		if ( '' !== (string) $propio && null !== $propio ) {
+			return max( 0.0, (float) $propio );
+		}
+
+		return self::precio( $id );
+	}
+
+	/**
 	 * ¿Se puede inscribir a alguien en este objeto?
 	 *
 	 * Sí para el CPT propio; también para una entrada publicada que Core marcó como evento. Cualquier otra

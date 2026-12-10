@@ -58,12 +58,14 @@ final class Inscripcion_Entrada {
 
 		$data['requiere_pago'] = '1';
 
+		// Tarifa del socio: la propia si se configuró, y si no la del invitado (enroll#196). Antes se
+		// copiaba el precio del evento a las dos tarifas y el socio pagaba igual que un invitado.
 		if ( '' === (string) ( $data['precio_socio'] ?? '' ) ) {
-			$data['precio_socio'] = number_format( $precio, 2, '.', '' );
+			$data['precio_socio'] = number_format( Actividades_Fuente::precio_socio( $post_id ), 2, '.', '' );
 		}
 
 		if ( '' === (string) ( $data['precio_socio_dia'] ?? '' ) ) {
-			$data['precio_socio_dia'] = number_format( $precio, 2, '.', '' );
+			$data['precio_socio_dia'] = number_format( Actividades_Fuente::precio_socio( $post_id ), 2, '.', '' );
 		}
 
 		return $data;

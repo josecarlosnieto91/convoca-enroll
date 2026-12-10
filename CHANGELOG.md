@@ -1,3 +1,21 @@
+## [2.18.13] — 2026-12-11
+
+### Añadido
+
+- **Aportación de socio en las entradas-evento** (enroll#196). `rellenar_meta()` copiaba el precio del
+  evento a las dos tarifas, así que el socio pagaba exactamente lo mismo que un invitado y no había
+  forma de ponerle tarifa reducida. Ahora:
+  - `Actividades_Fuente::precio_socio()` devuelve la tarifa propia (`_convoca_precio_socio`) si está
+    puesta; si no, el precio general — el comportamiento de siempre.
+  - Un **`0` explícito es «gratis para socios»**: no se confunde con «sin configurar».
+  - La caja de la entrada trae el campo «Aportación de socio (EUR)», con el precio general como
+    marcador; vacío = igual que invitado.
+
+### Pruebas
+
+- `PrecioSocioEntradasTest`: sin tarifa propia paga igual, con tarifa propia paga la suya, `0` es gratis
+  y la caja ofrece el campo.
+
 ## [2.18.12] — 2026-12-11
 
 ### Corregido

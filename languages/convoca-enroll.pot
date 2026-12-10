@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-10T19:19:49+00:00\n"
-"Project-Id-Version: Convoca Enroll 2.18.11\n"
+"POT-Creation-Date: 2026-12-10T19:37:27+00:00\n"
+"Project-Id-Version: Convoca Enroll 2.18.13\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/convoca-enroll\n"
 "X-Domain: convoca-enroll\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -131,7 +131,7 @@ msgstr ""
 
 #: admin/class-admin-actividades.php:265
 #: includes/CPT_Actividad.php:300
-#: includes/Metabox_Recordatorios_Entrada.php:85
+#: includes/Metabox_Recordatorios_Entrada.php:98
 msgid "Monitores / Responsables"
 msgstr ""
 
@@ -284,7 +284,7 @@ msgstr ""
 #: admin/class-admin-page.php:951
 #: admin/class-admin-page.php:1000
 #: admin/class-admin-page.php:1023
-#: admin/class-admin-settings.php:281
+#: admin/class-admin-settings.php:284
 msgid "No tienes permisos."
 msgstr ""
 
@@ -1200,134 +1200,134 @@ msgstr ""
 msgid "Guardar ajustes"
 msgstr ""
 
-#: admin/class-admin-settings.php:286
+#: admin/class-admin-settings.php:289
 msgid "Plantilla no válida."
 msgstr ""
 
-#: admin/class-admin-settings.php:326
+#: admin/class-admin-settings.php:329
 msgid "Estado del Sistema"
 msgstr ""
 
 #. translators: %s: plugin name
-#: admin/class-admin-settings.php:416
+#: admin/class-admin-settings.php:419
 #, php-format
 msgid "Plugin: %s"
 msgstr ""
 
-#: admin/class-admin-settings.php:418
+#: admin/class-admin-settings.php:421
 msgid "Activo y funcionando."
 msgstr ""
 
-#: admin/class-admin-settings.php:418
+#: admin/class-admin-settings.php:421
 msgid "Plugin no detectado o inactivo."
 msgstr ""
 
 #. translators: %s: plugin name
-#: admin/class-admin-settings.php:420
+#: admin/class-admin-settings.php:423
 #, php-format
 msgid "Instala y activa el plugin %s."
 msgstr ""
 
-#: admin/class-admin-settings.php:450
+#: admin/class-admin-settings.php:453
 msgid "Ruta: Control de Asistencia (Check-in)"
 msgstr ""
 
 #. translators: %s: URL
-#: admin/class-admin-settings.php:453
+#: admin/class-admin-settings.php:456
 #, php-format
 msgid "Activa en %s"
 msgstr ""
 
 #. translators: %s: URL
-#: admin/class-admin-settings.php:454
+#: admin/class-admin-settings.php:457
 msgid "No se encuentra la regla de reescritura /checkin/."
 msgstr ""
 
-#: admin/class-admin-settings.php:455
+#: admin/class-admin-settings.php:458
 msgid "Guarda Ajustes → Enlaces permanentes para regenerar las reglas (el check-in no funciona con enlaces simples)."
 msgstr ""
 
-#: admin/class-admin-settings.php:473
+#: admin/class-admin-settings.php:476
 msgid "Archivo de actividades"
 msgstr ""
 
-#: admin/class-admin-settings.php:479
+#: admin/class-admin-settings.php:482
 msgid "Desactivado en Ajustes: no hay archivo público (las fichas siguen activas)."
 msgstr ""
 
-#: admin/class-admin-settings.php:489
+#: admin/class-admin-settings.php:492
 msgid "El archivo está activo pero su URL no resuelve."
 msgstr ""
 
-#: admin/class-admin-settings.php:490
+#: admin/class-admin-settings.php:493
 msgid "Guarda Ajustes → Enlaces permanentes para regenerar las reglas."
 msgstr ""
 
 #. translators: %s: URL
-#: admin/class-admin-settings.php:527
+#: admin/class-admin-settings.php:530
 #, php-format
 msgid "Responde 200 en %s"
 msgstr ""
 
 #. translators: 1: código HTTP, 2: URL de destino
-#: admin/class-admin-settings.php:538
+#: admin/class-admin-settings.php:541
 #, php-format
 msgid "El archivo responde %1$d y redirige a %2$s: las actividades del plugin no se listan ahí."
 msgstr ""
 
-#: admin/class-admin-settings.php:542
+#: admin/class-admin-settings.php:545
 msgid "Si el sitio tiene su propia sección de actividades, desactiva el archivo en Ajustes → General. Si no, quita la redirección."
 msgstr ""
 
-#: admin/class-admin-settings.php:550
+#: admin/class-admin-settings.php:553
 msgid "No se pudo comprobar el archivo (la petición de prueba falló)."
 msgstr ""
 
 #. translators: 1: código HTTP, 2: URL
-#: admin/class-admin-settings.php:558
+#: admin/class-admin-settings.php:561
 #, php-format
 msgid "El archivo responde %1$d en %2$s."
 msgstr ""
 
 #. translators: 1: código HTTP, 2: URL
-#: admin/class-admin-settings.php:559
+#: admin/class-admin-settings.php:562
 msgid "Revisa Ajustes → Enlaces permanentes y la configuración del servidor."
 msgstr ""
 
-#: admin/class-admin-settings.php:581
+#: admin/class-admin-settings.php:584
 msgid "Página: Actividades"
 msgstr ""
 
-#: admin/class-admin-settings.php:583
+#: admin/class-admin-settings.php:586
 msgid "Crea una página con el shortcode [convoca_inscripcion_page] para mostrar el listado de actividades."
 msgstr ""
 
-#: admin/class-admin-settings.php:586
+#: admin/class-admin-settings.php:589
 msgid "No hace falta página: el sitio muestra las actividades con el bloque de inscripción."
 msgstr ""
 
-#: admin/class-admin-settings.php:589
+#: admin/class-admin-settings.php:592
 msgid "Página: Mis Inscripciones"
 msgstr ""
 
-#: admin/class-admin-settings.php:591
+#: admin/class-admin-settings.php:594
 msgid "Crea una página con el shortcode [convoca_panel_reservas] para que los usuarios vean sus reservas."
 msgstr ""
 
-#: admin/class-admin-settings.php:595
+#: admin/class-admin-settings.php:598
 msgid "Página: Formulario de Evaluación"
 msgstr ""
 
-#: admin/class-admin-settings.php:597
+#: admin/class-admin-settings.php:600
 msgid "Si usas evaluaciones, crea una página con el shortcode [convoca_evaluacion]."
 msgstr ""
 
-#: admin/class-admin-settings.php:610
+#: admin/class-admin-settings.php:613
 #, php-format
 msgid "Detectada: %s"
 msgstr ""
 
-#: admin/class-admin-settings.php:613
+#: admin/class-admin-settings.php:616
 msgid "No se ha encontrado ninguna página con este shortcode."
 msgstr ""
 
@@ -2130,7 +2130,15 @@ msgstr ""
 msgid "Si no tocas nada, se envían todos. Desmarca los que no quieras para esta entrada."
 msgstr ""
 
-#: includes/Metabox_Recordatorios_Entrada.php:99
+#: includes/Metabox_Recordatorios_Entrada.php:79
+msgid "Aportación de socio (EUR)"
+msgstr ""
+
+#: includes/Metabox_Recordatorios_Entrada.php:85
+msgid "Vacío = el socio paga lo mismo que un invitado. Pon 0 para que los socios entren gratis."
+msgstr ""
+
+#: includes/Metabox_Recordatorios_Entrada.php:112
 msgid "Sin responsables: solo un administrador podrá validar el QR de esta entrada."
 msgstr ""
 

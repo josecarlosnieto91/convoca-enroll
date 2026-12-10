@@ -71,6 +71,19 @@ class Metabox_Recordatorios_Entrada {
 			);
 		}
 
+		// Aportación del socio (enroll#196): sin esto el socio paga lo mismo que un invitado en una
+		// entrada-evento. Vacío = igual que el precio general.
+		$precio_socio = (string) get_post_meta( (int) $post->ID, '_convoca_precio_socio', true );
+		$precio_base  = Actividades_Fuente::precio( (int) $post->ID );
+
+		echo '<hr><p><label for="convoca_precio_socio"><strong>' . esc_html__( 'Aportación de socio (EUR)', 'convoca-enroll' ) . '</strong></label>';
+		printf(
+			'<input type="number" id="convoca_precio_socio" name="convoca_precio_socio" step="0.01" min="0" value="%1$s" placeholder="%2$s" style="width:100%%">',
+			esc_attr( $precio_socio ),
+			esc_attr( number_format( $precio_base, 2, '.', '' ) )
+		);
+		echo '<span class="description">' . esc_html__( 'Vacío = el socio paga lo mismo que un invitado. Pon 0 para que los socios entren gratis.', 'convoca-enroll' ) . '</span></p>';
+
 		// Responsables: sin ellos, solo un administrador puede validar el QR de la entrada
 		// (enroll#195). Es el mismo meta que lee `CPT_Actividad::is_user_responsible()`.
 		$actuales = array_map( 'trim', explode( ',', (string) get_post_meta( (int) $post->ID, '_convoca_responsables', true ) ) );
@@ -133,6 +146,16 @@ class Metabox_Recordatorios_Entrada {
 		}
 
 		$enviadas = is_array( $_POST['convoca_reminder'] ?? null ) ? array_map( 'sanitize_key', (array) wp_unslash( $_POST['convoca_reminder'] ) ) : array();
+
+		// Aportación de socio: se guarda tal cual, incluido el 0.
+		if ( array_key_exists( 'convoca_precio_socio', $_POST ) ) {
+			$crudo = sanitize_text_field( wp_unslash( (string) $_POST['convoca_precio_socio'] ) );
+			if ( '' === $crudo ) {
+				delete_post_meta( $post_id, '_convoca_precio_socio' );
+			} else {
+				update_post_meta( $post_id, '_convoca_precio_socio', number_format( max( 0.0, (float) str_replace( ',', '.', $crudo ) ), 2, '.', '' ) );
+			}
+		}
 
 		$responsables = is_array( $_POST['convoca_responsables'] ?? null )
 			? array_filter( array_map( 'absint', (array) wp_unslash( $_POST['convoca_responsables'] ) ) )

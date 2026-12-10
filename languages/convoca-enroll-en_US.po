@@ -3447,3 +3447,11 @@ msgstr "Archive and single-page slug"
 #: admin/traits/trait-admin-settings-general.php:76
 msgid "Dirección base de las actividades. Cámbialo si choca con una sección del sitio; al guardar se refrescan las reglas de reescritura."
 msgstr "Base address for activities. Change it if it clashes with a site section; saving refreshes the rewrite rules."
+
+#: includes/Metabox_Recordatorios_Entrada.php:79
+msgid "Aportación de socio (EUR)"
+msgstr "Member contribution (EUR)"
+
+#: includes/Metabox_Recordatorios_Entrada.php:85
+msgid "Vacío = el socio paga lo mismo que un invitado. Pon 0 para que los socios entren gratis."
+msgstr "Empty = members pay the same as guests. Set 0 so members get in free."
