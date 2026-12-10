@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-10T19:07:47+00:00\n"
-"Project-Id-Version: Convoca Enroll 2.18.10\n"
+"POT-Creation-Date: 2026-12-10T19:19:49+00:00\n"
+"Project-Id-Version: Convoca Enroll 2.18.11\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/convoca-enroll\n"
 "X-Domain: convoca-enroll\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -39,12 +39,12 @@ msgstr ""
 #: admin/class-admin-actividades.php:90
 #: admin/class-admin-actividades.php:91
 #: admin/class-admin-page.php:120
-#: includes/CPT_Actividad.php:162
+#: includes/CPT_Actividad.php:167
 msgid "Actividades"
 msgstr ""
 
 #: admin/class-admin-actividades.php:99
-#: includes/CPT_Actividad.php:165
+#: includes/CPT_Actividad.php:170
 msgid "Añadir nueva actividad"
 msgstr ""
 
@@ -64,7 +64,7 @@ msgid "Actividad guardada."
 msgstr ""
 
 #: admin/class-admin-actividades.php:133
-#: includes/CPT_Actividad.php:168
+#: includes/CPT_Actividad.php:173
 msgid "Buscar actividades"
 msgstr ""
 
@@ -101,17 +101,17 @@ msgid "Fecha y Hora Inicio"
 msgstr ""
 
 #: admin/class-admin-actividades.php:229
-#: includes/CPT_Actividad.php:236
+#: includes/CPT_Actividad.php:243
 msgid "Fecha y Hora Fin"
 msgstr ""
 
 #: admin/class-admin-actividades.php:235
-#: includes/CPT_Actividad.php:253
+#: includes/CPT_Actividad.php:260
 msgid "Ubicación / Punto de encuentro"
 msgstr ""
 
 #: admin/class-admin-actividades.php:241
-#: includes/CPT_Actividad.php:259
+#: includes/CPT_Actividad.php:266
 msgid "Plazas Totales"
 msgstr ""
 
@@ -120,164 +120,176 @@ msgid "Precio Socio (€)"
 msgstr ""
 
 #: admin/class-admin-actividades.php:253
-#: includes/CPT_Actividad.php:282
+#: includes/CPT_Actividad.php:289
 msgid "Requiere pago previo"
 msgstr ""
 
 #: admin/class-admin-actividades.php:260
-#: includes/CPT_Actividad.php:288
+#: includes/CPT_Actividad.php:295
 msgid "Es una actividad externa"
 msgstr ""
 
 #: admin/class-admin-actividades.php:265
-#: includes/CPT_Actividad.php:293
+#: includes/CPT_Actividad.php:300
 #: includes/Metabox_Recordatorios_Entrada.php:85
 msgid "Monitores / Responsables"
 msgstr ""
 
-#: admin/class-admin-actividades.php:289
+#: admin/class-admin-actividades.php:280
+msgid "Entrada del sitio relacionada"
+msgstr ""
+
+#: admin/class-admin-actividades.php:284
+msgid "Si la actividad se publica como entrada del sitio, pon aquí su ID: la ficha de la actividad redirige a esa entrada (301) y queda una sola URL pública. Vacío = la ficha es la URL."
+msgstr ""
+
+#: admin/class-admin-actividades.php:291
+msgid "Ver la entrada"
+msgstr ""
+
+#: admin/class-admin-actividades.php:308
 msgid "Aportaciones y horas"
 msgstr ""
 
-#: admin/class-admin-actividades.php:292
+#: admin/class-admin-actividades.php:311
 msgid "Precio Socio de Día (€)"
 msgstr ""
 
-#: admin/class-admin-actividades.php:296
+#: admin/class-admin-actividades.php:315
 msgid "Horas de la actividad"
 msgstr ""
 
-#: admin/class-admin-actividades.php:302
+#: admin/class-admin-actividades.php:321
 msgid "Plazas disponibles (calculado)"
 msgstr ""
 
 #. translators: 1: free slots, 2: occupied slots.
-#: admin/class-admin-actividades.php:308
+#: admin/class-admin-actividades.php:327
 #, php-format
 msgid "%1$d libres · %2$d ocupadas. Se calcula solo: cambia las plazas totales."
 msgstr ""
 
-#: admin/class-admin-actividades.php:318
-#: admin/traits/trait-admin-settings-general.php:93
+#: admin/class-admin-actividades.php:337
+#: admin/traits/trait-admin-settings-general.php:107
 msgid "DNI en la inscripción"
 msgstr ""
 
-#: admin/class-admin-actividades.php:323
+#: admin/class-admin-actividades.php:342
 msgid "Usar el ajuste general"
 msgstr ""
 
-#: admin/class-admin-actividades.php:324
-#: admin/traits/trait-admin-settings-general.php:97
+#: admin/class-admin-actividades.php:343
+#: admin/traits/trait-admin-settings-general.php:111
 msgid "Obligatorio"
 msgstr ""
 
-#: admin/class-admin-actividades.php:325
-#: admin/traits/trait-admin-settings-general.php:97
+#: admin/class-admin-actividades.php:344
+#: admin/traits/trait-admin-settings-general.php:111
 msgid "Opcional"
 msgstr ""
 
-#: admin/class-admin-actividades.php:326
-#: admin/traits/trait-admin-settings-general.php:97
+#: admin/class-admin-actividades.php:345
+#: admin/traits/trait-admin-settings-general.php:111
 msgid "No pedirlo"
 msgstr ""
 
-#: admin/class-admin-actividades.php:334
+#: admin/class-admin-actividades.php:353
 msgid "Recordatorios"
 msgstr ""
 
-#: admin/class-admin-actividades.php:336
-#: includes/CPT_Actividad.php:88
+#: admin/class-admin-actividades.php:355
+#: includes/CPT_Actividad.php:92
 msgid "7 días antes"
 msgstr ""
 
-#: admin/class-admin-actividades.php:337
-#: includes/CPT_Actividad.php:89
+#: admin/class-admin-actividades.php:356
+#: includes/CPT_Actividad.php:93
 msgid "1 día antes"
 msgstr ""
 
-#: admin/class-admin-actividades.php:338
-#: includes/CPT_Actividad.php:90
+#: admin/class-admin-actividades.php:357
+#: includes/CPT_Actividad.php:94
 msgid "1 hora antes"
 msgstr ""
 
-#: admin/class-admin-actividades.php:339
+#: admin/class-admin-actividades.php:358
 msgid "Después del evento (encuesta)"
 msgstr ""
 
-#: admin/class-admin-actividades.php:342
+#: admin/class-admin-actividades.php:361
 msgid "Recordatorio «X horas antes»"
 msgstr ""
 
-#: admin/class-admin-actividades.php:344
+#: admin/class-admin-actividades.php:363
 msgid "0 = no enviar este recordatorio."
 msgstr ""
 
-#: admin/class-admin-actividades.php:347
+#: admin/class-admin-actividades.php:366
 msgid "Google"
 msgstr ""
 
-#: admin/class-admin-actividades.php:349
+#: admin/class-admin-actividades.php:368
 msgid "Crear álbum de fotos al terminar"
 msgstr ""
 
-#: admin/class-admin-actividades.php:350
+#: admin/class-admin-actividades.php:369
 msgid "Sincronizar con Google Calendar"
 msgstr ""
 
-#: admin/class-admin-actividades.php:353
+#: admin/class-admin-actividades.php:372
 msgid "Funciones y obligaciones"
 msgstr ""
 
-#: admin/class-admin-actividades.php:355
+#: admin/class-admin-actividades.php:374
 msgid "Funciones"
 msgstr ""
 
-#: admin/class-admin-actividades.php:359
+#: admin/class-admin-actividades.php:378
 msgid "Obligaciones"
 msgstr ""
 
-#: admin/class-admin-actividades.php:367
+#: admin/class-admin-actividades.php:386
 msgid "Guardar Actividad"
 msgstr ""
 
-#: admin/class-admin-actividades.php:369
+#: admin/class-admin-actividades.php:388
 msgid "Duplicar"
 msgstr ""
 
-#: admin/class-admin-actividades.php:371
+#: admin/class-admin-actividades.php:390
 #: admin/class-admin-evaluaciones-editor.php:183
 msgid "Cancelar"
 msgstr ""
 
-#: admin/class-admin-actividades.php:459
+#: admin/class-admin-actividades.php:478
 #: admin/class-admin-evaluaciones-editor.php:203
 msgid "No tienes permisos para realizar esta acción."
 msgstr ""
 
-#: admin/class-admin-actividades.php:469
+#: admin/class-admin-actividades.php:488
 msgid "Error al guardar la actividad."
 msgstr ""
 
-#: admin/class-admin-actividades.php:513
-#: admin/class-admin-actividades.php:594
+#: admin/class-admin-actividades.php:535
+#: admin/class-admin-actividades.php:616
 #: admin/class-admin-monitor-crm.php:71
 #: admin/class-admin-page.php:948
 #: admin/class-admin-page.php:997
 msgid "Nonce inválido."
 msgstr ""
 
-#: admin/class-admin-actividades.php:516
-#: admin/class-admin-actividades.php:597
+#: admin/class-admin-actividades.php:538
+#: admin/class-admin-actividades.php:619
 #: admin/class-admin-monitor-crm.php:126
 #: admin/class-admin-page.php:951
 #: admin/class-admin-page.php:1000
 #: admin/class-admin-page.php:1023
-#: admin/class-admin-settings.php:266
+#: admin/class-admin-settings.php:281
 msgid "No tienes permisos."
 msgstr ""
 
-#: admin/class-admin-actividades.php:521
-#: admin/class-admin-actividades.php:602
+#: admin/class-admin-actividades.php:543
+#: admin/class-admin-actividades.php:624
 #: admin/class-admin-monitor-crm.php:399
 #: includes/Motor_Inscripcion.php:179
 #: includes/PDF_Compromiso.php:96
@@ -287,20 +299,20 @@ msgstr ""
 msgid "Actividad no encontrada."
 msgstr ""
 
-#: admin/class-admin-actividades.php:617
+#: admin/class-admin-actividades.php:639
 msgid "Error al duplicar la actividad."
 msgstr ""
 
-#: admin/class-admin-actividades.php:650
+#: admin/class-admin-actividades.php:672
 msgid "Origen"
 msgstr ""
 
-#: admin/class-admin-actividades.php:754
+#: admin/class-admin-actividades.php:776
 #: admin/class-admin-evaluaciones-list.php:43
 #: admin/class-admin-monitor-crm.php:189
 #: admin/class-admin-page.php:962
 #: admin/class-admin-reports.php:1197
-#: includes/CPT_Actividad.php:163
+#: includes/CPT_Actividad.php:168
 #: includes/plantillas-defecto.php:33
 #: includes/plantillas-defecto.php:73
 #: includes/plantillas-defecto.php:92
@@ -314,11 +326,11 @@ msgstr ""
 msgid "Actividad"
 msgstr ""
 
-#: admin/class-admin-actividades.php:755
+#: admin/class-admin-actividades.php:777
 msgid "Entrada"
 msgstr ""
 
-#: admin/class-admin-actividades.php:831
+#: admin/class-admin-actividades.php:853
 msgid "Crear anuncio"
 msgstr ""
 
@@ -970,7 +982,7 @@ msgid "Aforo"
 msgstr ""
 
 #: admin/class-admin-page.php:432
-#: includes/CPT_Actividad.php:649
+#: includes/CPT_Actividad.php:719
 #: includes/plantillas-defecto.php:45
 #: includes/plantillas-defecto.php:104
 #: includes/plantillas-defecto.php:130
@@ -1065,7 +1077,7 @@ msgid "Nota guardada."
 msgstr ""
 
 #: admin/class-admin-reports.php:48
-#: includes/CPT_Actividad.php:650
+#: includes/CPT_Actividad.php:720
 msgid "Ocupación"
 msgstr ""
 
@@ -1168,7 +1180,7 @@ msgid "Recordatorios de evaluación"
 msgstr ""
 
 #: admin/class-admin-settings.php:68
-#: includes/CPT_Actividad.php:727
+#: includes/CPT_Actividad.php:797
 msgid "Google Photos"
 msgstr ""
 
@@ -1188,87 +1200,134 @@ msgstr ""
 msgid "Guardar ajustes"
 msgstr ""
 
-#: admin/class-admin-settings.php:271
+#: admin/class-admin-settings.php:286
 msgid "Plantilla no válida."
 msgstr ""
 
-#: admin/class-admin-settings.php:311
+#: admin/class-admin-settings.php:326
 msgid "Estado del Sistema"
 msgstr ""
 
 #. translators: %s: plugin name
-#: admin/class-admin-settings.php:401
+#: admin/class-admin-settings.php:416
 #, php-format
 msgid "Plugin: %s"
 msgstr ""
 
-#: admin/class-admin-settings.php:403
+#: admin/class-admin-settings.php:418
 msgid "Activo y funcionando."
 msgstr ""
 
-#: admin/class-admin-settings.php:403
+#: admin/class-admin-settings.php:418
 msgid "Plugin no detectado o inactivo."
 msgstr ""
 
 #. translators: %s: plugin name
-#: admin/class-admin-settings.php:405
+#: admin/class-admin-settings.php:420
 #, php-format
 msgid "Instala y activa el plugin %s."
 msgstr ""
 
-#: admin/class-admin-settings.php:435
+#: admin/class-admin-settings.php:450
 msgid "Ruta: Control de Asistencia (Check-in)"
 msgstr ""
 
 #. translators: %s: URL
-#: admin/class-admin-settings.php:438
+#: admin/class-admin-settings.php:453
 #, php-format
 msgid "Activa en %s"
 msgstr ""
 
 #. translators: %s: URL
-#: admin/class-admin-settings.php:439
+#: admin/class-admin-settings.php:454
 msgid "No se encuentra la regla de reescritura /checkin/."
 msgstr ""
 
-#: admin/class-admin-settings.php:440
+#: admin/class-admin-settings.php:455
 msgid "Guarda Ajustes → Enlaces permanentes para regenerar las reglas (el check-in no funciona con enlaces simples)."
 msgstr ""
 
-#: admin/class-admin-settings.php:464
+#: admin/class-admin-settings.php:473
+msgid "Archivo de actividades"
+msgstr ""
+
+#: admin/class-admin-settings.php:479
+msgid "Desactivado en Ajustes: no hay archivo público (las fichas siguen activas)."
+msgstr ""
+
+#: admin/class-admin-settings.php:489
+msgid "El archivo está activo pero su URL no resuelve."
+msgstr ""
+
+#: admin/class-admin-settings.php:490
+msgid "Guarda Ajustes → Enlaces permanentes para regenerar las reglas."
+msgstr ""
+
+#. translators: %s: URL
+#: admin/class-admin-settings.php:527
+#, php-format
+msgid "Responde 200 en %s"
+msgstr ""
+
+#. translators: 1: código HTTP, 2: URL de destino
+#: admin/class-admin-settings.php:538
+#, php-format
+msgid "El archivo responde %1$d y redirige a %2$s: las actividades del plugin no se listan ahí."
+msgstr ""
+
+#: admin/class-admin-settings.php:542
+msgid "Si el sitio tiene su propia sección de actividades, desactiva el archivo en Ajustes → General. Si no, quita la redirección."
+msgstr ""
+
+#: admin/class-admin-settings.php:550
+msgid "No se pudo comprobar el archivo (la petición de prueba falló)."
+msgstr ""
+
+#. translators: 1: código HTTP, 2: URL
+#: admin/class-admin-settings.php:558
+#, php-format
+msgid "El archivo responde %1$d en %2$s."
+msgstr ""
+
+#. translators: 1: código HTTP, 2: URL
+#: admin/class-admin-settings.php:559
+msgid "Revisa Ajustes → Enlaces permanentes y la configuración del servidor."
+msgstr ""
+
+#: admin/class-admin-settings.php:581
 msgid "Página: Actividades"
 msgstr ""
 
-#: admin/class-admin-settings.php:466
+#: admin/class-admin-settings.php:583
 msgid "Crea una página con el shortcode [convoca_inscripcion_page] para mostrar el listado de actividades."
 msgstr ""
 
-#: admin/class-admin-settings.php:469
+#: admin/class-admin-settings.php:586
 msgid "No hace falta página: el sitio muestra las actividades con el bloque de inscripción."
 msgstr ""
 
-#: admin/class-admin-settings.php:472
+#: admin/class-admin-settings.php:589
 msgid "Página: Mis Inscripciones"
 msgstr ""
 
-#: admin/class-admin-settings.php:474
+#: admin/class-admin-settings.php:591
 msgid "Crea una página con el shortcode [convoca_panel_reservas] para que los usuarios vean sus reservas."
 msgstr ""
 
-#: admin/class-admin-settings.php:478
+#: admin/class-admin-settings.php:595
 msgid "Página: Formulario de Evaluación"
 msgstr ""
 
-#: admin/class-admin-settings.php:480
+#: admin/class-admin-settings.php:597
 msgid "Si usas evaluaciones, crea una página con el shortcode [convoca_evaluacion]."
 msgstr ""
 
-#: admin/class-admin-settings.php:493
+#: admin/class-admin-settings.php:610
 #, php-format
 msgid "Detectada: %s"
 msgstr ""
 
-#: admin/class-admin-settings.php:496
+#: admin/class-admin-settings.php:613
 msgid "No se ha encontrado ninguna página con este shortcode."
 msgstr ""
 
@@ -1422,158 +1481,174 @@ msgstr ""
 msgid "Separados por «|». Las plantillas que nombran un correo de estos dominios lo sustituyen por el email configurado arriba. Vacío = el dominio de ese email."
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:66
-msgid "Versión RGPD"
+#: admin/traits/trait-admin-settings-general.php:68
+msgid "Publicar el archivo de actividades en /actividades/"
+msgstr ""
+
+#: admin/traits/trait-admin-settings-general.php:70
+msgid "Si el sitio tiene su propia sección de actividades, desmárcalo: el archivo deja de resolverse (no hay URL que redirigir ni contenido duplicado). La ficha de cada actividad sigue siendo pública."
 msgstr ""
 
 #: admin/traits/trait-admin-settings-general.php:74
-msgid "Cada persona adulta solo puede hacer una reserva de taller"
+msgid "Slug del archivo y de las fichas"
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:81
-msgid "Permitir que un adulto inscriba a menores o personas a su cargo"
+#: admin/traits/trait-admin-settings-general.php:76
+msgid "Dirección base de las actividades. Cámbialo si choca con una sección del sitio; al guardar se refrescan las reglas de reescritura."
+msgstr ""
+
+#: admin/traits/trait-admin-settings-general.php:80
+msgid "Versión RGPD"
 msgstr ""
 
 #: admin/traits/trait-admin-settings-general.php:88
+msgid "Cada persona adulta solo puede hacer una reserva de taller"
+msgstr ""
+
+#: admin/traits/trait-admin-settings-general.php:95
+msgid "Permitir que un adulto inscriba a menores o personas a su cargo"
+msgstr ""
+
+#: admin/traits/trait-admin-settings-general.php:102
 msgid "Evitar que se inscriba el mismo DNI más de una vez en la misma actividad"
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:103
+#: admin/traits/trait-admin-settings-general.php:117
 msgid "Cada actividad puede cambiarlo. Si se pide, al rellenarlo se sigue comprobando que no esté repetido."
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:107
+#: admin/traits/trait-admin-settings-general.php:121
 msgid "Plazas por defecto"
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:110
+#: admin/traits/trait-admin-settings-general.php:124
 msgid "Plazas que se asignarán por defecto al crear una nueva actividad."
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:114
+#: admin/traits/trait-admin-settings-general.php:128
 msgid "Ventana de cancelación (horas)"
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:117
+#: admin/traits/trait-admin-settings-general.php:131
 msgid "Horas mínimas antes del inicio para que un participante pueda cancelar por autoservicio. A menos horas solo podrá cancelar la organización."
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:121
+#: admin/traits/trait-admin-settings-general.php:135
 msgid "Check-in: horas antes del inicio"
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:124
+#: admin/traits/trait-admin-settings-general.php:138
 msgid "Cuánto antes del inicio se puede marcar la asistencia. Fuera de la ventana, el escáner y el enlace responden que todavía no es la hora."
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:128
+#: admin/traits/trait-admin-settings-general.php:142
 msgid "Check-in: horas después del fin"
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:131
+#: admin/traits/trait-admin-settings-general.php:145
 msgid "Margen después de terminar para quien llega tarde o para cerrar el listado. Pasado ese margen, el check-in queda cerrado."
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:135
+#: admin/traits/trait-admin-settings-general.php:149
 msgid "URL Panel de Reservas"
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:138
+#: admin/traits/trait-admin-settings-general.php:152
 msgid "Enlace a la página donde está incrustado el shortcode [convoca_panel_reservas]."
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:141
+#: admin/traits/trait-admin-settings-general.php:155
 msgid "Webhooks"
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:145
+#: admin/traits/trait-admin-settings-general.php:159
 msgid "URL del Webhook"
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:148
+#: admin/traits/trait-admin-settings-general.php:162
 msgid "URL a la que se enviarán peticiones POST (make.com, zapier, etc.) al cambiar el estado de las inscripciones."
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:152
+#: admin/traits/trait-admin-settings-general.php:166
 msgid "Secreto del Webhook"
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:155
+#: admin/traits/trait-admin-settings-general.php:169
 msgid "Firma opcional que se enviará en la cabecera X-Convoca-Signature con el hash SHA-256 del payload crudo."
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:164
+#: admin/traits/trait-admin-settings-general.php:178
 msgid "Google Sheets"
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:167
+#: admin/traits/trait-admin-settings-general.php:181
 msgid "Activar sincronización"
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:169
+#: admin/traits/trait-admin-settings-general.php:183
 msgid "Desactivado"
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:170
+#: admin/traits/trait-admin-settings-general.php:184
 msgid "Activado"
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:175
+#: admin/traits/trait-admin-settings-general.php:189
 msgid "API Key de Google Sheets"
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:183
+#: admin/traits/trait-admin-settings-general.php:197
 msgid "Definida vía constante en wp-config.php."
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:185
+#: admin/traits/trait-admin-settings-general.php:199
 msgid "Los datos personales se enviarán a Google. Asegúrate de cumplir la RGPD."
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:186
+#: admin/traits/trait-admin-settings-general.php:200
 msgid "Recomendación: define CONV_ENROLL_GOOGLE_SHEETS_API_KEY en tu wp-config.php."
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:190
+#: admin/traits/trait-admin-settings-general.php:204
 msgid "Mantenimiento y Logs"
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:193
+#: admin/traits/trait-admin-settings-general.php:207
 msgid "Retención de logs (días)"
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:196
+#: admin/traits/trait-admin-settings-general.php:210
 msgid "Días que se conservarán los logs antes de ser eliminados automáticamente."
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:200
+#: admin/traits/trait-admin-settings-general.php:214
 msgid "Integridad de datos"
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:202
+#: admin/traits/trait-admin-settings-general.php:216
 msgid "Validar integridad"
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:204
+#: admin/traits/trait-admin-settings-general.php:218
 msgid "Esto borrará inscripciones huérfanas y recontará plazas. ¿Continuar?"
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:205
+#: admin/traits/trait-admin-settings-general.php:219
 msgid "Reparar integridad"
 msgstr ""
 
-#: admin/traits/trait-admin-settings-general.php:214
+#: admin/traits/trait-admin-settings-general.php:228
 msgid "Resultados de validación:"
 msgstr ""
 
 #. translators: %s: number of orphan records
-#: admin/traits/trait-admin-settings-general.php:216
+#: admin/traits/trait-admin-settings-general.php:230
 #, php-format
 msgid "Huérfanos: %s"
 msgstr ""
 
 #. translators: %s: number of capacity mismatches
-#: admin/traits/trait-admin-settings-general.php:217
+#: admin/traits/trait-admin-settings-general.php:231
 #, php-format
 msgid "Descuadres de plazas: %s"
 msgstr ""
@@ -1777,130 +1852,130 @@ msgstr ""
 msgid "Escanear"
 msgstr ""
 
-#: includes/CPT_Actividad.php:91
+#: includes/CPT_Actividad.php:95
 msgid "Seguimiento post-evento"
 msgstr ""
 
-#: includes/CPT_Actividad.php:164
+#: includes/CPT_Actividad.php:169
 msgid "Añadir actividad"
 msgstr ""
 
-#: includes/CPT_Actividad.php:166
+#: includes/CPT_Actividad.php:171
 msgid "Editar actividad"
 msgstr ""
 
-#: includes/CPT_Actividad.php:167
+#: includes/CPT_Actividad.php:172
 msgid "Ver actividad"
 msgstr ""
 
-#: includes/CPT_Actividad.php:169
+#: includes/CPT_Actividad.php:174
 msgid "No se encontraron actividades"
 msgstr ""
 
-#: includes/CPT_Actividad.php:214
+#: includes/CPT_Actividad.php:221
 msgid "Datos de la actividad"
 msgstr ""
 
-#: includes/CPT_Actividad.php:229
+#: includes/CPT_Actividad.php:236
 msgid "Fecha y Hora Inicio *"
 msgstr ""
 
-#: includes/CPT_Actividad.php:243
+#: includes/CPT_Actividad.php:250
 msgid "Horas que acredita"
 msgstr ""
 
-#: includes/CPT_Actividad.php:248
+#: includes/CPT_Actividad.php:255
 msgid "Horas de voluntariado que suma la actividad a quien participa y a quien la imparte. Si lo dejas vacío se estiman los días de la actividad × 4 h (ajustable en los ajustes de Enroll)."
 msgstr ""
 
-#: includes/CPT_Actividad.php:266
+#: includes/CPT_Actividad.php:273
 msgid "Recordatorio (horas antes)"
 msgstr ""
 
-#: includes/CPT_Actividad.php:270
+#: includes/CPT_Actividad.php:277
 msgid "Horas de antelación para el recordatorio automático de actividad (0 = 24h por defecto)."
 msgstr ""
 
-#: includes/CPT_Actividad.php:647
+#: includes/CPT_Actividad.php:717
 msgid "Fecha Actividad"
 msgstr ""
 
-#: includes/CPT_Actividad.php:648
+#: includes/CPT_Actividad.php:718
 msgid "Responsables"
 msgstr ""
 
-#: includes/CPT_Actividad.php:738
+#: includes/CPT_Actividad.php:808
 msgid "La integración con Google Photos está desactivada."
 msgstr ""
 
-#: includes/CPT_Actividad.php:744
+#: includes/CPT_Actividad.php:814
 msgid "Google Photos no está configurado."
 msgstr ""
 
-#: includes/CPT_Actividad.php:744
+#: includes/CPT_Actividad.php:814
 msgid "Configurar"
 msgstr ""
 
-#: includes/CPT_Actividad.php:754
+#: includes/CPT_Actividad.php:824
 msgid "Crear álbum"
 msgstr ""
 
-#: includes/CPT_Actividad.php:756
+#: includes/CPT_Actividad.php:826
 msgid "Álbum:"
 msgstr ""
 
-#: includes/CPT_Actividad.php:758
+#: includes/CPT_Actividad.php:828
 msgid "Ver álbum"
 msgstr ""
 
-#: includes/CPT_Actividad.php:761
+#: includes/CPT_Actividad.php:831
 msgid "✓ Compartido con participantes"
 msgstr ""
 
-#: includes/CPT_Actividad.php:787
+#: includes/CPT_Actividad.php:857
 msgid "¿Compartir el álbum con todos los participantes confirmados?"
 msgstr ""
 
-#: includes/CPT_Actividad.php:852
-#: includes/CPT_Actividad.php:877
+#: includes/CPT_Actividad.php:922
+#: includes/CPT_Actividad.php:947
 msgid "Sin permisos"
 msgstr ""
 
-#: includes/CPT_Actividad.php:860
+#: includes/CPT_Actividad.php:930
 msgid "No se pudo compartir el álbum"
 msgstr ""
 
-#: includes/CPT_Actividad.php:885
+#: includes/CPT_Actividad.php:955
 msgid "No se pudo crear el álbum"
 msgstr ""
 
-#: includes/CPT_Actividad.php:906
-#: includes/CPT_Actividad.php:931
+#: includes/CPT_Actividad.php:976
+#: includes/CPT_Actividad.php:1001
 msgid "Permisos insuficientes."
 msgstr ""
 
-#: includes/CPT_Actividad.php:911
-#: includes/CPT_Actividad.php:936
+#: includes/CPT_Actividad.php:981
+#: includes/CPT_Actividad.php:1006
 msgid "La integración con Google Calendar no está configurada."
 msgstr ""
 
-#: includes/CPT_Actividad.php:919
+#: includes/CPT_Actividad.php:989
 msgid "Error al sincronizar con Google Calendar."
 msgstr ""
 
-#: includes/CPT_Actividad.php:941
+#: includes/CPT_Actividad.php:1011
 msgid "No hay un evento asociado a esta actividad."
 msgstr ""
 
-#: includes/CPT_Actividad.php:956
+#: includes/CPT_Actividad.php:1026
 msgid "Error al eliminar el evento: "
 msgstr ""
 
-#: includes/CPT_Actividad.php:1015
+#: includes/CPT_Actividad.php:1085
 msgid "💡 Este shortcode debe usarse en la página de una actividad."
 msgstr ""
 
-#: includes/CPT_Actividad.php:1027
+#: includes/CPT_Actividad.php:1097
 #: includes/Motor_Inscripcion.php:195
 msgid "Esta actividad ya ha finalizado."
 msgstr ""

@@ -31,6 +31,9 @@ class CPT_Actividad {
 
 	public const META_PREFIX = '_convoca_';
 
+	/** Slug del tipo de contenido. */
+	public const TYPE = 'actividad';
+
 	public const META_KEYS = array(
 		'fecha_inicio',
 		'fecha_fin',
@@ -44,6 +47,7 @@ class CPT_Actividad {
 		'actividad_externa',
 		'dni_modo',
 		'responsables',
+		'entrada_relacionada',
 		'reminder_7dias',
 		'reminder_1dia',
 		'reminder_1hora',
@@ -97,6 +101,7 @@ class CPT_Actividad {
 
 	public function __construct() {
 		add_action( 'init', array( __CLASS__, 'register' ) );
+		add_action( 'template_redirect', array( __CLASS__, 'redirigir_a_entrada' ) );
 		add_action( 'add_meta_boxes', array( $this, 'add_metabox' ) );
 		add_action( 'save_post_actividad', array( $this, 'save_metabox' ) );
 		add_action( 'add_meta_boxes', array( $this, 'add_google_photos_metabox' ) );
@@ -173,8 +178,10 @@ class CPT_Actividad {
 				'show_in_menu'    => false,
 				'show_in_rest'    => false,
 				'supports'        => array( 'title', 'thumbnail', 'excerpt' ),
-				'has_archive'     => true,
-				'rewrite'         => array( 'slug' => 'actividades' ),
+				// Archivo y slug, configurables (enroll#192): hay sitios con su propia sección de
+				// actividades donde el archivo del CPT quedaba vivo y redirigido.
+				'has_archive'     => self::archivo_publico(),
+				'rewrite'         => array( 'slug' => self::slug_base() ),
 				'menu_icon'       => 'dashicons-calendar-alt',
 				'menu_position'   => 25,
 				'capability_type' => 'post',
@@ -311,6 +318,8 @@ class CPT_Actividad {
 				</select>
 				<p class="description" style="margin-top:4px;">Selecciona los monitores responsables. Mantén Ctrl/Cmd pulsado para selección múltiple.</p>
 			</div>
+
+			</div>
 		</div>
 		<?php
 	}
@@ -354,6 +363,9 @@ class CPT_Actividad {
 			},
 			'requiere_pago'        => 'absint',
 			'actividad_externa'    => 'absint',
+			'entrada_relacionada'  => function ( $v ) {
+				return absint( $v );
+			},
 			'responsables'         => function ( $v ) {
 				return is_array( $v ) ? implode( ',', array_map( 'absint', $v ) ) : sanitize_text_field( $v );
 			},
@@ -451,6 +463,64 @@ class CPT_Actividad {
 		}
 
 		$is_running = false;
+	}
+
+	/**
+	 * ¿Se publica el archivo del CPT?
+	 *
+	 * Por defecto sí (como siempre). Un sitio con su propia sección de actividades lo apaga desde
+	 * Ajustes y deja de haber una URL viva que solo redirige (enroll#192).
+	 *
+	 * @return bool
+	 */
+	public static function archivo_publico(): bool {
+		$ajustes = (array) get_option( 'convoca_enroll_settings', array() );
+
+		return (int) ( $ajustes['cpt_archivo'] ?? 1 ) === 1;
+	}
+
+	/**
+	 * Slug base de las fichas y del archivo.
+	 *
+	 * @return string
+	 */
+	public static function slug_base(): string {
+		$ajustes = (array) get_option( 'convoca_enroll_settings', array() );
+		$slug    = sanitize_title( (string) ( $ajustes['cpt_slug'] ?? '' ) );
+
+		return '' !== $slug ? $slug : 'actividades';
+	}
+
+	/** Meta de la entrada del sitio a la que apunta la ficha, si la hay. */
+	public const META_ENTRADA = '_convoca_entrada_relacionada';
+
+	/**
+	 * La ficha de una actividad con «entrada del sitio» redirige a esa entrada.
+	 *
+	 * Es lo que resuelve la duplicación (enroll#192): una sola URL pública por actividad. Solo actúa
+	 * si la entrada existe y está publicada; si no, la ficha sigue siendo la URL buena.
+	 *
+	 * @return void
+	 */
+	public static function redirigir_a_entrada(): void {
+		if ( ! is_singular( self::TYPE ) ) {
+			return;
+		}
+
+		$actividad_id = (int) get_queried_object_id();
+		$entrada_id   = absint( get_post_meta( $actividad_id, self::META_ENTRADA, true ) );
+
+		if ( 0 === $entrada_id || 'publish' !== get_post_status( $entrada_id ) ) {
+			return;
+		}
+
+		$destino = get_permalink( $entrada_id );
+		if ( ! $destino ) {
+			return;
+		}
+
+		wp_safe_redirect( $destino, 301 );
+		exit;
 	}
 
 	/**

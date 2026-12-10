@@ -948,6 +948,10 @@ if (!function_exists('wp_remote_post')) {
         return array('response' => array('code' => (int) ($r['code'] ?? 200)), 'body' => (string) ($r['body'] ?? '{}'));
     }
 }
+if (!function_exists('wp_remote_head')) {
+    // `convoca_test_head_codigo` permite simular un archivo redirigido (3xx) en el diagnóstico.
+    function wp_remote_head($url, $args = array()) { $c = (int) ($GLOBALS['convoca_test_head_codigo'] ?? 200); return array( 'response' => array( 'code' => $c ), 'headers' => array( 'location' => (string) ($GLOBALS['convoca_test_head_location'] ?? '') ) ); }
+}
 if (!function_exists('wp_remote_retrieve_response_code')) {
     /** Código HTTP de la respuesta. */
     function wp_remote_retrieve_response_code($r) {
@@ -2248,4 +2252,10 @@ namespace {
     if (!defined('CONVOCA_ENROLL_URL')) { define('CONVOCA_ENROLL_URL', 'https://example.test/wp-content/plugins/convoca-enroll/'); }
     if (!defined('CONVOCA_ENROLL_DIR')) { define('CONVOCA_ENROLL_DIR', dirname(__DIR__) . '/'); }
     if (!defined('CONVOCA_ENROLL_VERSION')) { define('CONVOCA_ENROLL_VERSION', '9.9.9-pruebas'); }
+
+// Peticiones HTTP del diagnóstico (enroll#192): el estado del archivo se comprueba con un HEAD.
+if (!function_exists('wp_remote_retrieve_header')) {
+    function wp_remote_retrieve_header($r, $h) { return is_array($r) ? (string) ($r['headers'][strtolower($h)] ?? ($r['headers'][$h] ?? '')) : ''; }
+}
+
 }

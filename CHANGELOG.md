@@ -1,3 +1,23 @@
+## [2.18.11] — 2026-12-11
+
+### Añadido
+
+- **El archivo del CPT y su slug se configuran** (enroll#192). Ajustes → General: casilla «Publicar el
+  archivo de actividades» y campo de slug. Con el archivo apagado, `/actividades/` deja de resolverse
+  —no queda una URL viva que solo redirige— y las fichas siguen públicas. Cambiar cualquiera de los dos
+  refresca las reglas de reescritura una vez, no en cada guardado. Por defecto todo sigue como estaba.
+- **«Entrada del sitio relacionada»** en el editor de actividades: si la actividad se publica como
+  entrada, la ficha **redirige 301 a esa entrada** y queda una sola URL pública por actividad. Solo
+  redirige si la entrada existe y está publicada; con el campo vacío, la ficha es la URL.
+- **Diagnóstico del archivo**: Estado comprueba de verdad la URL del archivo (HEAD, cacheado 6 h) y avisa
+  si responde 3xx —con el destino— en vez de dejarlo invisible. Con el archivo apagado, lo dice.
+
+### Pruebas
+
+- `ArchivoYEntradaRelacionadaTest`: valores por defecto, ajustes saneados, registro del CPT, redirección
+  solo a entradas publicadas y el campo en el editor.
+- El arnés gana `wp_remote_head` configurable para poder simular un archivo redirigido.
+
 ## [2.18.10] — 2026-12-11
 
 ### Corregido

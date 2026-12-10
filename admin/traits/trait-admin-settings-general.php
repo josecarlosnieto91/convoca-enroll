@@ -63,6 +63,20 @@ trait Admin_Settings_General {
 		</div>
 
 		<div class="convoca-field">
+			<div class="convoca-check-group">
+				<input type="checkbox" id="cpt_archivo" name="conv[cpt_archivo]" value="1" <?php checked( (int) ( $s['cpt_archivo'] ?? 1 ) === 1 ); ?>>
+				<label for="cpt_archivo"><?php esc_html_e( 'Publicar el archivo de actividades en /actividades/', 'convoca-enroll' ); ?></label>
+			</div>
+			<small class="convoca-small"><?php esc_html_e( 'Si el sitio tiene su propia sección de actividades, desmárcalo: el archivo deja de resolverse (no hay URL que redirigir ni contenido duplicado). La ficha de cada actividad sigue siendo pública.', 'convoca-enroll' ); ?></small>
+		</div>
+
+		<div class="convoca-field">
+			<label for="cpt_slug"><?php esc_html_e( 'Slug del archivo y de las fichas', 'convoca-enroll' ); ?></label>
+			<input type="text" id="cpt_slug" name="conv[cpt_slug]" value="<?php echo esc_attr( $s['cpt_slug'] ?? 'actividades' ); ?>">
+			<small class="convoca-small"><?php esc_html_e( 'Dirección base de las actividades. Cámbialo si choca con una sección del sitio; al guardar se refrescan las reglas de reescritura.', 'convoca-enroll' ); ?></small>
+		</div>
+
+		<div class="convoca-field">
 			<label for="rgpd_version"><?php esc_html_e( 'Versión RGPD', 'convoca-enroll' ); ?></label>
 			<input type="text" id="rgpd_version" name="conv[rgpd_version]"
 				value="<?php echo esc_attr( $s['rgpd_version'] ?? '1.0' ); ?>">

@@ -175,6 +175,21 @@ class Admin_Settings {
 			if ( ! defined( 'CONV_ENROLL_GOOGLE_SHEETS_API_KEY' ) ) {
 				$settings['sheets_api_key'] = sanitize_text_field( $conv['sheets_api_key'] ?? '' );
 			}
+			// Archivo público del CPT (enroll#192): un sitio con su propia sección de actividades lo
+			// apaga y deja de haber una URL viva que redirige.
+			$slug_antes = (string) ( $settings['cpt_slug'] ?? 'actividades' );
+			$arch_antes = isset( $settings['cpt_archivo'] ) ? (int) $settings['cpt_archivo'] : 1;
+
+			$settings['cpt_archivo'] = ! empty( $conv['cpt_archivo'] ) ? 1 : 0;
+			$slug_cpt                = sanitize_title( $conv['cpt_slug'] ?? 'actividades' );
+			$settings['cpt_slug']    = '' !== $slug_cpt ? $slug_cpt : 'actividades';
+
+			// Las reglas de reescritura solo se recalculan si cambió algo: hacerlo en cada guardado
+			// obliga a regenerar `.htaccess` sin motivo.
+			if ( $slug_antes !== $settings['cpt_slug'] || $arch_antes !== (int) $settings['cpt_archivo'] ) {
+				flush_rewrite_rules( false );
+			}
+
 			$settings['log_retention_days'] = absint( $conv['log_retention_days'] ?? 30 );
 			$settings['webhook_url']        = esc_url_raw( $conv['webhook_url'] ?? '' );
 			$settings['webhook_secret']     = sanitize_text_field( $conv['webhook_secret'] ?? '' );
@@ -440,7 +455,109 @@ class Admin_Settings {
 			'fix'     => $checkin_ok ? '' : __( 'Guarda Ajustes → Enlaces permanentes para regenerar las reglas (el check-in no funciona con enlaces simples).', 'convoca-enroll' ),
 		);
 
+		// Archivo del CPT (enroll#192): con el archivo activo, si la URL responde 3xx es que algo del
+		// sitio la redirige —el archivo queda vivo pero inútil—. Se comprueba de verdad, no por
+		// formato, y se cachea 6 horas para no pedir la web en cada visita al panel.
+		$checks[] = self::check_archivo_actividades( true );
+
 		return $checks;
+	}
+
+	/**
+	 * ¿Responde el archivo de actividades?
+	 *
+	 * @param bool $usar_cache Si se reutiliza el resultado guardado.
+	 * @return array<string, string>
+	 */
+	private static function check_archivo_actividades( bool $usar_cache ): array {
+		$titulo = __( 'Archivo de actividades', 'convoca-enroll' );
+
+		if ( ! CPT_Actividad::archivo_publico() ) {
+			return array(
+				'title'   => $titulo,
+				'status'  => 'ok',
+				'message' => __( 'Desactivado en Ajustes: no hay archivo público (las fichas siguen activas).', 'convoca-enroll' ),
+				'fix'     => '',
+			);
+		}
+
+		$url = (string) get_post_type_archive_link( CPT_Actividad::TYPE );
+		if ( '' === $url ) {
+			return array(
+				'title'   => $titulo,
+				'status'  => 'warning',
+				'message' => __( 'El archivo está activo pero su URL no resuelve.', 'convoca-enroll' ),
+				'fix'     => __( 'Guarda Ajustes → Enlaces permanentes para regenerar las reglas.', 'convoca-enroll' ),
+			);
+		}
+
+		$clave  = 'convoca_enroll_archivo_estado';
+		$estado = $usar_cache ? get_transient( $clave ) : false;
+
+		if ( ! is_array( $estado ) ) {
+			$respuesta = wp_remote_head(
+				$url,
+				array(
+					'timeout'     => 5,
+					'redirection' => 0,
+				)
+			);
+
+			// `wp_remote_retrieve_header()` puede devolver una lista de cabeceras.
+			$cabecera = is_wp_error( $respuesta ) ? '' : wp_remote_retrieve_header( $respuesta, 'location' );
+			$cabecera = is_array( $cabecera ) ? (string) ( $cabecera[0] ?? '' ) : (string) $cabecera;
+
+			$estado = array(
+				'codigo'     => is_wp_error( $respuesta ) ? 0 : (int) wp_remote_retrieve_response_code( $respuesta ),
+				'destino'    => $cabecera,
+				'error'      => is_wp_error( $respuesta ) ? $respuesta->get_error_message() : '',
+				'comprobado' => time(),
+			);
+
+			set_transient( $clave, $estado, 6 * HOUR_IN_SECONDS );
+		}
+
+		$codigo  = (int) $estado['codigo'];
+		$destino = (string) $estado['destino'];
+
+		if ( 200 === $codigo ) {
+			return array(
+				'title'   => $titulo,
+				'status'  => 'ok',
+				'message' => sprintf( /* translators: %s: URL */ __( 'Responde 200 en %s', 'convoca-enroll' ), $url ),
+				'fix'     => '',
+			);
+		}
+
+		if ( $codigo >= 300 && $codigo < 400 ) {
+			return array(
+				'title'   => $titulo,
+				'status'  => 'warning',
+				'message' => sprintf(
+					/* translators: 1: código HTTP, 2: URL de destino */
+					__( 'El archivo responde %1$d y redirige a %2$s: las actividades del plugin no se listan ahí.', 'convoca-enroll' ),
+					$codigo,
+					'' !== $destino ? $destino : '—'
+				),
+				'fix'     => __( 'Si el sitio tiene su propia sección de actividades, desactiva el archivo en Ajustes → General. Si no, quita la redirección.', 'convoca-enroll' ),
+			);
+		}
+
+		if ( 0 === $codigo ) {
+			return array(
+				'title'   => $titulo,
+				'status'  => 'warning',
+				'message' => __( 'No se pudo comprobar el archivo (la petición de prueba falló).', 'convoca-enroll' ),
+				'fix'     => (string) ( $estado['error'] ?? '' ),
+			);
+		}
+
+		return array(
+			'title'   => $titulo,
+			'status'  => 'error',
+			'message' => sprintf( /* translators: 1: código HTTP, 2: URL */ __( 'El archivo responde %1$d en %2$s.', 'convoca-enroll' ), $codigo, $url ),
+			'fix'     => __( 'Revisa Ajustes → Enlaces permanentes y la configuración del servidor.', 'convoca-enroll' ),
+		);
 	}
 
 	/**

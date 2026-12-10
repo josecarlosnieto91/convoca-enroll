@@ -276,6 +276,25 @@ class Admin_Actividades extends \Convoca\Core\Admin\Pantalla_Admin {
 								</div>
 							</div>
 
+							<div class="conv-field">
+								<label for="entrada_relacionada"><?php esc_html_e( 'Entrada del sitio relacionada', 'convoca-enroll' ); ?></label>
+								<input type="number" name="entrada_relacionada" id="entrada_relacionada" min="0" step="1"
+									value="<?php echo esc_attr( (string) ( $meta['entrada_relacionada'] ?? '' ) ); ?>">
+								<p class="description">
+									<?php esc_html_e( 'Si la actividad se publica como entrada del sitio, pon aquí su ID: la ficha de la actividad redirige a esa entrada (301) y queda una sola URL pública. Vacío = la ficha es la URL.', 'convoca-enroll' ); ?>
+									<?php
+									$entrada_rel = (int) ( $meta['entrada_relacionada'] ?? 0 );
+									if ( $entrada_rel > 0 && get_post( $entrada_rel ) ) {
+										printf(
+											' <a href="%1$s" target="_blank" rel="noopener">%2$s</a>',
+											esc_url( (string) get_permalink( $entrada_rel ) ),
+											esc_html__( 'Ver la entrada', 'convoca-enroll' )
+										);
+									}
+									?>
+								</p>
+							</div>
+
 							<?php
 							// Opciones del CPT que antes solo existían en el editor nativo —inalcanzable, porque
 							// el plugin redirige edit.php y post.php a esta pantalla—: sin esto no había forma de
@@ -487,6 +506,9 @@ class Admin_Actividades extends \Convoca\Core\Admin\Pantalla_Admin {
 
 		$responsables = isset( $_POST['responsables'] ) ? array_map( 'intval', $_POST['responsables'] ) : array();
 		update_post_meta( $post_id, '_convoca_responsables', implode( ',', $responsables ) );
+
+		// Entrada del sitio a la que apunta la ficha (enroll#192). Vacío = sin redirección.
+		update_post_meta( $post_id, '_convoca_entrada_relacionada', absint( $_POST['entrada_relacionada'] ?? 0 ) );
 
 		$this->guardar_campos_extra( $post_id );
 

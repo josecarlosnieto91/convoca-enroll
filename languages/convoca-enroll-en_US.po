@@ -3411,3 +3411,39 @@ msgstr "This post has no responsables assigned: only an administrator will be ab
 #: includes/Metabox_Recordatorios_Entrada.php:99
 msgid "Sin responsables: solo un administrador podrá validar el QR de esta entrada."
 msgstr "No responsables: only an administrator will be able to validate this post's QR."
+
+#: admin/class-admin-actividades.php:280
+msgid "Entrada del sitio relacionada"
+msgstr "Related site post"
+
+#: admin/class-admin-actividades.php:284
+msgid "Si la actividad se publica como entrada del sitio, pon aquí su ID: la ficha de la actividad redirige a esa entrada (301) y queda una sola URL pública. Vacío = la ficha es la URL."
+msgstr "If the activity is published as a site post, put its ID here: the activity page redirects to that post (301) and there is a single public URL. Empty = the activity page is the URL."
+
+#: admin/class-admin-actividades.php:291
+msgid "Ver la entrada"
+msgstr "View the post"
+
+#: admin/class-admin-settings.php:473
+msgid "Archivo de actividades"
+msgstr "Activities archive"
+
+#: admin/class-admin-settings.php:479
+msgid "Desactivado en Ajustes: no hay archivo público (las fichas siguen activas)."
+msgstr "Disabled in Settings: no public archive (single pages stay active)."
+
+#: admin/traits/trait-admin-settings-general.php:68
+msgid "Publicar el archivo de actividades en /actividades/"
+msgstr "Publish the activities archive at /actividades/"
+
+#: admin/traits/trait-admin-settings-general.php:70
+msgid "Si el sitio tiene su propia sección de actividades, desmárcalo: el archivo deja de resolverse (no hay URL que redirigir ni contenido duplicado). La ficha de cada actividad sigue siendo pública."
+msgstr "If the site has its own activities section, untick it: the archive stops resolving (no URL to redirect, no duplicate content). Each activity page stays public."
+
+#: admin/traits/trait-admin-settings-general.php:74
+msgid "Slug del archivo y de las fichas"
+msgstr "Archive and single-page slug"
+
+#: admin/traits/trait-admin-settings-general.php:76
+msgid "Dirección base de las actividades. Cámbialo si choca con una sección del sitio; al guardar se refrescan las reglas de reescritura."
+msgstr "Base address for activities. Change it if it clashes with a site section; saving refreshes the rewrite rules."
