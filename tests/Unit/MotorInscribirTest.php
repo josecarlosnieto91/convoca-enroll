@@ -326,7 +326,7 @@ final class MotorInscribirTest extends TestCase {
 				'name'  => 'Socia Titular',
 				'email' => 'socia@example.test',
 				'phone' => '600111111',
-				'dni'   => '11111111H',
+				'dni'   => '00000000T',
 			),
 		);
 
@@ -351,7 +351,7 @@ final class MotorInscribirTest extends TestCase {
 				'name'  => 'Ana López',
 				'email' => 'ana@example.com',
 				'phone' => '600000000',
-				'dni'   => '11111111H',
+				'dni'   => '00000000T',
 			),
 		);
 
@@ -360,7 +360,7 @@ final class MotorInscribirTest extends TestCase {
 
 		$this->assertSame( 'socio', $meta['_convoca_tipo_inscripcion'] );
 		$this->assertSame( '1', $meta['_convoca_es_socio'] );
-		$this->assertSame( '11111111H', $meta['_convoca_dni'], 'el DNI sale de la ficha' );
+		$this->assertSame( '00000000T', $meta['_convoca_dni'], 'el DNI sale de la ficha' );
 	}
 
 	/**
