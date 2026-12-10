@@ -1,3 +1,20 @@
+## [2.18.1] — 2026-12-11
+
+### Corregido
+
+- **El formulario ya no sale dos veces cuando el shortcode está en el contenido de la actividad**
+  (enroll#186). El guardia miraba el texto ya filtrado, y en un tema de bloques `do_blocks` lo había
+  convertido en HTML: `has_shortcode()` decía que no y se añadía un segundo formulario con el mismo
+  `id`. Ahora se comprueba también el contenido crudo.
+- **El listado de inscripciones vuelve a mostrar las entradas con evento**, con la casilla de
+  inscripción abierta o no: hay sitios que publican sus actividades como entradas con su propio
+  formulario en el contenido y el listado es su puerta de entrada (decisión de JC, 11/12/2026).
+
+### Pruebas
+
+- Una prueba nueva: bloque de shortcode ya convertido en HTML y contenido crudo con el shortcode →
+  un solo formulario en la ficha.
+
 ## [2.18.0] — 2026-12-11
 
 ### Añadido

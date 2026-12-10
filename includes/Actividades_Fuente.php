@@ -259,7 +259,11 @@ final class Actividades_Fuente {
 	}
 
 	/**
-	 * Filtro de las entradas que se pueden inscribir: evento, casilla abierta y fecha futura.
+	 * Filtro de las entradas con evento y fecha futura.
+	 *
+	 * No se exige la casilla de inscripción de Convoca: hay sitios que publican sus actividades como
+	 * entradas con su propio formulario en el contenido, y el listado es su puerta de entrada. La
+	 * casilla solo decide si además se pinta el formulario del plugin.
 	 *
 	 * @param string $ahora Fecha actual del sitio.
 	 * @return array<int, array<string, mixed>>
@@ -268,13 +272,6 @@ final class Actividades_Fuente {
 		return array(
 			array(
 				'key'     => self::META_EVENTO,
-				'value'   => '1',
-				'compare' => '=',
-			),
-			// Solo las que tienen la inscripción abierta: listar un anuncio que no admite
-			// inscripción es mandar a la persona a una ficha sin formulario (enroll#185).
-			array(
-				'key'     => self::META_INSCRIPCION,
 				'value'   => '1',
 				'compare' => '=',
 			),

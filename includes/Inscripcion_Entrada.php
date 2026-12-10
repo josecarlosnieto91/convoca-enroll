@@ -70,6 +70,31 @@ final class Inscripcion_Entrada {
 	}
 
 	/**
+	 * ¿El contenido de la ficha ya trae el formulario de inscripción?
+	 *
+	 * Mira el texto filtrado **y el crudo**: en un tema de bloques, `do_blocks` ya convirtió el bloque
+	 * de shortcode en HTML antes de que el filtro `the_content` reciba el texto, así que
+	 * `has_shortcode( $content )` dice que no y el plugin añadía un segundo formulario con el mismo
+	 * `id` (enroll#186).
+	 *
+	 * @param string $content      Contenido tal y como llega al filtro.
+	 * @param int    $actividad_id Actividad o entrada.
+	 * @return bool
+	 */
+	public static function contenido_trae_formulario( string $content, int $actividad_id ): bool {
+		$crudo  = (string) get_post_field( 'post_content', $actividad_id );
+		$marcas = array( 'convoca_inscripcion_actual', 'convoca_form_inscripcion' );
+
+		foreach ( $marcas as $marca ) {
+			if ( has_shortcode( $content, $marca ) || has_shortcode( $crudo, $marca ) ) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/**
 	 * Engancha el guardado de una entrada.
 	 *
 	 * @return void

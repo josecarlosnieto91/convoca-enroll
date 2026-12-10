@@ -143,7 +143,7 @@ class CPT_Actividad {
 
 		// Sin ficha inscribible no se toca el contenido (una entrada sin la casilla de Core es un
 		// anuncio). Y si el texto ya trae el formulario, no se duplica.
-		if ( '' === $tipo || has_shortcode( $content, 'convoca_inscripcion_actual' ) || has_shortcode( $content, 'convoca_form_inscripcion' ) ) {
+		if ( '' === $tipo || Inscripcion_Entrada::contenido_trae_formulario( (string) $content, $actividad_id ) ) {
 			return $content;
 		}
 

@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-10T11:53:03+00:00\n"
-"Project-Id-Version: Convoca Enroll 2.18.0\n"
+"POT-Creation-Date: 2026-12-10T13:31:20+00:00\n"
+"Project-Id-Version: Convoca Enroll 2.18.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/convoca-enroll\n"
 "X-Domain: convoca-enroll\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -39,12 +39,12 @@ msgstr ""
 #: admin/class-admin-actividades.php:90
 #: admin/class-admin-actividades.php:91
 #: admin/class-admin-page.php:120
-#: includes/CPT_Actividad.php:202
+#: includes/CPT_Actividad.php:162
 msgid "Actividades"
 msgstr ""
 
 #: admin/class-admin-actividades.php:99
-#: includes/CPT_Actividad.php:205
+#: includes/CPT_Actividad.php:165
 msgid "Añadir nueva actividad"
 msgstr ""
 
@@ -64,7 +64,7 @@ msgid "Actividad guardada."
 msgstr ""
 
 #: admin/class-admin-actividades.php:133
-#: includes/CPT_Actividad.php:208
+#: includes/CPT_Actividad.php:168
 msgid "Buscar actividades"
 msgstr ""
 
@@ -101,17 +101,17 @@ msgid "Fecha y Hora Inicio"
 msgstr ""
 
 #: admin/class-admin-actividades.php:229
-#: includes/CPT_Actividad.php:276
+#: includes/CPT_Actividad.php:236
 msgid "Fecha y Hora Fin"
 msgstr ""
 
 #: admin/class-admin-actividades.php:235
-#: includes/CPT_Actividad.php:293
+#: includes/CPT_Actividad.php:253
 msgid "Ubicación / Punto de encuentro"
 msgstr ""
 
 #: admin/class-admin-actividades.php:241
-#: includes/CPT_Actividad.php:299
+#: includes/CPT_Actividad.php:259
 msgid "Plazas Totales"
 msgstr ""
 
@@ -120,17 +120,17 @@ msgid "Precio Socio (€)"
 msgstr ""
 
 #: admin/class-admin-actividades.php:253
-#: includes/CPT_Actividad.php:322
+#: includes/CPT_Actividad.php:282
 msgid "Requiere pago previo"
 msgstr ""
 
 #: admin/class-admin-actividades.php:260
-#: includes/CPT_Actividad.php:328
+#: includes/CPT_Actividad.php:288
 msgid "Es una actividad externa"
 msgstr ""
 
 #: admin/class-admin-actividades.php:265
-#: includes/CPT_Actividad.php:333
+#: includes/CPT_Actividad.php:293
 msgid "Monitores / Responsables"
 msgstr ""
 
@@ -497,7 +497,7 @@ msgstr ""
 #: admin/class-admin-monitor-crm.php:189
 #: admin/class-admin-page.php:907
 #: admin/class-admin-reports.php:1188
-#: includes/CPT_Actividad.php:203
+#: includes/CPT_Actividad.php:163
 #: includes/plantillas-defecto.php:33
 #: includes/plantillas-defecto.php:73
 #: includes/plantillas-defecto.php:92
@@ -932,7 +932,7 @@ msgid "Aforo"
 msgstr ""
 
 #: admin/class-admin-page.php:377
-#: includes/CPT_Actividad.php:720
+#: includes/CPT_Actividad.php:649
 #: includes/plantillas-defecto.php:45
 #: includes/plantillas-defecto.php:104
 #: includes/plantillas-defecto.php:130
@@ -1027,7 +1027,7 @@ msgid "Nota guardada."
 msgstr ""
 
 #: admin/class-admin-reports.php:48
-#: includes/CPT_Actividad.php:721
+#: includes/CPT_Actividad.php:650
 msgid "Ocupación"
 msgstr ""
 
@@ -1112,7 +1112,7 @@ msgid "Recordatorios de evaluación"
 msgstr ""
 
 #: admin/class-admin-settings.php:68
-#: includes/CPT_Actividad.php:798
+#: includes/CPT_Actividad.php:727
 msgid "Google Photos"
 msgstr ""
 
@@ -1725,126 +1725,126 @@ msgstr ""
 msgid "Seguimiento post-evento"
 msgstr ""
 
-#: includes/CPT_Actividad.php:204
+#: includes/CPT_Actividad.php:164
 msgid "Añadir actividad"
 msgstr ""
 
-#: includes/CPT_Actividad.php:206
+#: includes/CPT_Actividad.php:166
 msgid "Editar actividad"
 msgstr ""
 
-#: includes/CPT_Actividad.php:207
+#: includes/CPT_Actividad.php:167
 msgid "Ver actividad"
 msgstr ""
 
-#: includes/CPT_Actividad.php:209
+#: includes/CPT_Actividad.php:169
 msgid "No se encontraron actividades"
 msgstr ""
 
-#: includes/CPT_Actividad.php:254
+#: includes/CPT_Actividad.php:214
 msgid "Datos de la actividad"
 msgstr ""
 
-#: includes/CPT_Actividad.php:269
+#: includes/CPT_Actividad.php:229
 msgid "Fecha y Hora Inicio *"
 msgstr ""
 
-#: includes/CPT_Actividad.php:283
+#: includes/CPT_Actividad.php:243
 msgid "Horas que acredita"
 msgstr ""
 
-#: includes/CPT_Actividad.php:288
+#: includes/CPT_Actividad.php:248
 msgid "Horas de voluntariado que suma la actividad a quien participa y a quien la imparte. Si lo dejas vacío se estiman los días de la actividad × 4 h (ajustable en los ajustes de Enroll)."
 msgstr ""
 
-#: includes/CPT_Actividad.php:306
+#: includes/CPT_Actividad.php:266
 msgid "Recordatorio (horas antes)"
 msgstr ""
 
-#: includes/CPT_Actividad.php:310
+#: includes/CPT_Actividad.php:270
 msgid "Horas de antelación para el recordatorio automático de actividad (0 = 24h por defecto)."
 msgstr ""
 
-#: includes/CPT_Actividad.php:718
+#: includes/CPT_Actividad.php:647
 msgid "Fecha Actividad"
 msgstr ""
 
-#: includes/CPT_Actividad.php:719
+#: includes/CPT_Actividad.php:648
 msgid "Responsables"
 msgstr ""
 
-#: includes/CPT_Actividad.php:809
+#: includes/CPT_Actividad.php:738
 msgid "La integración con Google Photos está desactivada."
 msgstr ""
 
-#: includes/CPT_Actividad.php:815
+#: includes/CPT_Actividad.php:744
 msgid "Google Photos no está configurado."
 msgstr ""
 
-#: includes/CPT_Actividad.php:815
+#: includes/CPT_Actividad.php:744
 msgid "Configurar"
 msgstr ""
 
-#: includes/CPT_Actividad.php:825
+#: includes/CPT_Actividad.php:754
 msgid "Crear álbum"
 msgstr ""
 
-#: includes/CPT_Actividad.php:827
+#: includes/CPT_Actividad.php:756
 msgid "Álbum:"
 msgstr ""
 
-#: includes/CPT_Actividad.php:829
+#: includes/CPT_Actividad.php:758
 msgid "Ver álbum"
 msgstr ""
 
-#: includes/CPT_Actividad.php:832
+#: includes/CPT_Actividad.php:761
 msgid "✓ Compartido con participantes"
 msgstr ""
 
-#: includes/CPT_Actividad.php:858
+#: includes/CPT_Actividad.php:787
 msgid "¿Compartir el álbum con todos los participantes confirmados?"
 msgstr ""
 
-#: includes/CPT_Actividad.php:923
-#: includes/CPT_Actividad.php:948
+#: includes/CPT_Actividad.php:852
+#: includes/CPT_Actividad.php:877
 msgid "Sin permisos"
 msgstr ""
 
-#: includes/CPT_Actividad.php:931
+#: includes/CPT_Actividad.php:860
 msgid "No se pudo compartir el álbum"
 msgstr ""
 
-#: includes/CPT_Actividad.php:956
+#: includes/CPT_Actividad.php:885
 msgid "No se pudo crear el álbum"
 msgstr ""
 
-#: includes/CPT_Actividad.php:977
-#: includes/CPT_Actividad.php:1002
+#: includes/CPT_Actividad.php:906
+#: includes/CPT_Actividad.php:931
 msgid "Permisos insuficientes."
 msgstr ""
 
-#: includes/CPT_Actividad.php:982
-#: includes/CPT_Actividad.php:1007
+#: includes/CPT_Actividad.php:911
+#: includes/CPT_Actividad.php:936
 msgid "La integración con Google Calendar no está configurada."
 msgstr ""
 
-#: includes/CPT_Actividad.php:990
+#: includes/CPT_Actividad.php:919
 msgid "Error al sincronizar con Google Calendar."
 msgstr ""
 
-#: includes/CPT_Actividad.php:1012
+#: includes/CPT_Actividad.php:941
 msgid "No hay un evento asociado a esta actividad."
 msgstr ""
 
-#: includes/CPT_Actividad.php:1027
+#: includes/CPT_Actividad.php:956
 msgid "Error al eliminar el evento: "
 msgstr ""
 
-#: includes/CPT_Actividad.php:1087
+#: includes/CPT_Actividad.php:1015
 msgid "💡 Este shortcode debe usarse en la página de una actividad."
 msgstr ""
 
-#: includes/CPT_Actividad.php:1099
+#: includes/CPT_Actividad.php:1027
 #: includes/Motor_Inscripcion.php:195
 msgid "Esta actividad ya ha finalizado."
 msgstr ""

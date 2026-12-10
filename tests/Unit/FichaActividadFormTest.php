@@ -202,4 +202,23 @@ class FichaActividadFormTest extends TestCase
 		$this->assertSame( 'contenido', $salida );
 		$this->assertStringNotContainsString( 'convoca-ficha-form', $salida );
 	}
+
+	/**
+	 * Un tema de bloques convierte el bloque de shortcode en HTML antes del filtro: el shortcode ya no
+	 * está en `$content`, pero sí en el contenido crudo. Antes se añadía un segundo formulario con el
+	 * mismo `id` (enroll#186).
+	 */
+	public function test_no_duplica_si_el_bloque_de_shortcode_ya_se_convirtio(): void {
+		$cpt = $this->preparar();
+
+		$post               = new \WP_Post();
+		$post->ID           = 812;
+		$post->post_type    = 'actividad';
+		$post->post_content = '<p>Texto</p>[convoca_form_inscripcion]';
+		$GLOBALS['_wp_stores']['posts'][812] = $post;
+
+		$filtrado = '<div class="wp-block-shortcode">' . self::MARCA . '</div>';
+
+		$this->assertSame( $filtrado, $cpt->append_registration_form( $filtrado ), 'un solo formulario' );
+	}
 }
