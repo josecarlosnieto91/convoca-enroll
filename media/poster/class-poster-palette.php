@@ -161,6 +161,65 @@ class Poster_Palette {
 	}
 
 	/**
+	 * Devuelve el color más cercano al pedido que cumple el contraste mínimo sobre un fondo.
+	 *
+	 * Red de seguridad para los carteles: un color calculado contra un fondo teórico puede acabar
+	 * sobre otro (una banda con el acento encima de una foto, una fila sobre un panel teñido) y el
+	 * texto deja de leerse. Aquí se mide el fondo real y, si no llega, se oscurece o se aclara hasta
+	 * que cumpla (enroll#198: medido 2,96:1 en la banda «ACTIVIDAD»).
+	 *
+	 * @param string $hex   Color deseado (#rrggbb).
+	 * @param string $fondo Fondo real sobre el que se pinta (#rrggbb).
+	 * @param float  $min   Contraste mínimo (4.5 = AA en texto normal).
+	 * @return string Color que cumple, en #rrggbb.
+	 */
+	public static function texto_garantizado( string $hex, string $fondo, float $min = 4.5 ): string {
+		if ( self::contraste( $hex, $fondo ) >= $min ) {
+			return $hex;
+		}
+
+		$hacia_negro = self::contraste( '#000000', $fondo ) >= self::contraste( '#ffffff', $fondo );
+
+		for ( $k = 0.9; $k >= 0.0; $k -= 0.1 ) {
+			$candidato = $hacia_negro
+				? self::mezcla( $hex, '#000000', 1 - $k )
+				: self::mezcla( $hex, '#ffffff', 1 - $k );
+
+			if ( self::contraste( $candidato, $fondo ) >= $min ) {
+				return $candidato;
+			}
+		}
+
+		return $hacia_negro ? '#000000' : '#ffffff';
+	}
+
+	/**
+	 * Mezcla dos colores.
+	 *
+	 * @param string $a   #rrggbb.
+	 * @param string $b   #rrggbb.
+	 * @param float  $peso Peso de `$b` (0..1).
+	 * @return string
+	 */
+	private static function mezcla( string $a, string $b, float $peso ): string {
+		$a = ltrim( $a, '#' );
+		$b = ltrim( $b, '#' );
+		if ( 6 !== strlen( $a ) || 6 !== strlen( $b ) ) {
+			return '#000000';
+		}
+
+		$peso = max( 0.0, min( 1.0, $peso ) );
+		$out  = array();
+		for ( $i = 0; $i < 3; $i++ ) {
+			$ca    = hexdec( substr( $a, $i * 2, 2 ) );
+			$cb    = hexdec( substr( $b, $i * 2, 2 ) );
+			$out[] = (int) round( $ca * ( 1 - $peso ) + $cb * $peso );
+		}
+
+		return sprintf( '#%02x%02x%02x', $out[0], $out[1], $out[2] );
+	}
+
+	/**
 	 * Convierte un color a rgba() con opacidad, para las capas decorativas.
 	 *
 	 * @param string $hex     #rgb o #rrggbb (o ya un rgb()/rgba()).

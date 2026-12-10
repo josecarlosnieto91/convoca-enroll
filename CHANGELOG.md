@@ -1,3 +1,22 @@
+## [2.18.14] — 2026-12-11
+
+### Corregido
+
+- **La hora del cartel va sin segundos** (enroll#198): el meta guarda `10:00:00` y se pintaba tal cual.
+  Ahora `10:00`, y `10:00 – 13:30` cuando hay fin.
+- **El texto de la banda «ACTIVIDAD» se lee siempre** (enroll#198): medido 2,96:1 en el cartel de una
+  actividad. Nuevo `Poster_Palette::texto_garantizado()`, que mide el color contra **el fondo real** y lo
+  oscurece o aclara hasta cumplir 4,5:1. Se usa en la banda y en el botón «Apúntate»; un color que ya
+  cumple no se toca.
+- **Una entrada con evento e inscripción ya puede generar cartel** (enroll#198): el motor exigía el CPT y
+  devolvía «tipo incorrecto». Ahora acepta las dos fuentes y toma fechas, lugar y plazas del tipo que
+  corresponda (`inicio_ts`/`fin_ts`, `_convoca_event_address`, `_convoca_event_places`).
+
+### Pruebas
+
+- `CartelHoraYContrasteTest`: contraste garantizado con el par medido, un color que ya cumple no cambia,
+  recorte de segundos y que el motor acepta entradas-evento.
+
 ## [2.18.13] — 2026-12-11
 
 ### Añadido

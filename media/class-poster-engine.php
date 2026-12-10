@@ -37,6 +37,9 @@
 
 namespace Convoca\Enroll\Media;
 
+use Convoca\Enroll\Actividades_Fuente;
+use Convoca\Enroll\CPT_Actividad;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -162,6 +165,16 @@ class Poster_Engine {
 		);
 	}
 
+	/**
+	 * `10:00:00` → `10:00`. Deja el resto igual (incluidos los rangos ya normalizados).
+	 *
+	 * @param string $hora Hora o rango.
+	 * @return string
+	 */
+	private static function sin_segundos( string $hora ): string {
+		return (string) preg_replace( '/(\d{1,2}:\d{2}):\d{2}/', '$1', $hora );
+	}
+
 	/* ─────────────────────────────────────────────
 	 *  FORMAT HELPERS
 	 * ───────────────────────────────────────────── */
@@ -234,12 +247,26 @@ class Poster_Engine {
 	 */
 	private static function activity_data( int $id, string $template_slug, string $format, array $overrides ): array|\WP_Error {
 		$post = get_post( $id );
-		if ( ! $post || 'actividad' !== $post->post_type ) {
+
+		// Una entrada con evento e inscripción también tiene cartel: hasta ahora solo se aceptaba el
+		// CPT y el motor devolvía «tipo incorrecto» (enroll#198).
+		if ( ! $post || ( CPT_Actividad::TYPE !== $post->post_type && ! Actividades_Fuente::es_entrada_con_evento( $id ) ) ) {
 			return new \WP_Error( 'invalid_activity', __( 'Actividad no encontrada o tipo incorrecto.', 'convoca-enroll' ) );
 		}
 
 		$start_raw = self::meta_first( $id, array( '_convoca_fecha_inicio', 'fecha_inicio', 'fecha' ) );
 		$end_raw   = self::meta_first( $id, array( '_convoca_fecha_fin', 'fecha_fin' ) );
+
+		// En una entrada las fechas viven en las metas del evento: `inicio_ts()` / `fin_ts()` saben
+		// de los dos tipos.
+		if ( '' === $start_raw ) {
+			$ts        = Actividades_Fuente::inicio_ts( $id );
+			$start_raw = $ts > 0 ? (string) wp_date( 'Y-m-d H:i:s', $ts ) : '';
+		}
+		if ( '' === $end_raw ) {
+			$ts      = Actividades_Fuente::fin_ts( $id );
+			$end_raw = $ts > 0 ? (string) wp_date( 'Y-m-d H:i:s', $ts ) : '';
+		}
 		$time_raw  = self::meta_first( $id, array( 'hora', '_convoca_hora' ) );
 
 		list( $start_date, $start_time ) = self::split_datetime( $start_raw );
@@ -272,8 +299,8 @@ class Poster_Engine {
 			'subtitle'   => wp_strip_all_tags( $post->post_excerpt ?: self::plain_trim( $post->post_content, 150 ) ),
 			'date'       => self::date_label( $start_date, $end_date ),
 			'time'       => self::time_label( $start_date, $end_date, $explicit_time ),
-			'location'   => wp_strip_all_tags( self::meta_first( $id, array( '_convoca_lugar', 'lugar', 'ubicacion', '_convoca_ubicacion' ) ) ),
-			'places'     => absint( self::meta_first( $id, array( '_convoca_plazas_totales', 'plazas_totales' ) ) ),
+			'location'   => wp_strip_all_tags( self::meta_first( $id, array( '_convoca_lugar', 'lugar', 'ubicacion', '_convoca_ubicacion', '_convoca_event_address' ) ) ),
+			'places'     => absint( self::meta_first( $id, array( '_convoca_plazas_totales', 'plazas_totales', '_convoca_event_places' ) ) ),
 			'price'      => self::price_label( $id ),
 			'organizer'  => wp_strip_all_tags( self::meta_first( $id, array( '_convoca_organizador', 'organizador', 'organiza', '_convoca_organiza' ) ) ),
 			'age'        => wp_strip_all_tags( self::meta_first( $id, array( '_convoca_edad', 'edad', 'edad_recomendada', '_convoca_edad_recomendada' ) ) ),
@@ -352,7 +379,9 @@ class Poster_Engine {
 
 	private static function time_label( string $start, string $end, string $time ): string {
 		if ( $time ) {
-			return str_replace( '-', '–', $time );
+			// El meta guarda `10:00:00` y el cartel lo pintaba tal cual: los segundos no aportan
+			// nada a quien lee el cartel (enroll#198).
+			return str_replace( '-', '–', self::sin_segundos( (string) $time ) );
 		}
 		$st = $start ? strtotime( $start ) : false;
 		$et = $end ? strtotime( $end ) : false;
@@ -580,7 +609,10 @@ class Poster_Engine {
 			$round_rect( $img, $l['panel'], Poster_Palette::rgba( '#ffffff', 0.95 ), $l['radius'], Poster_Palette::rgba( '#000000', 0.10 ), 2 );
 
 			$round_rect( $img, $l['badge'], $p['accent'], (int) round( $l['badge']['h'] / 2 ) );
-			$text_box( $img, mb_strtoupper( $d['type_label'] ?: __( 'Actividad', 'convoca-enroll' ) ), array( 'x' => $l['badge']['x'] + 18, 'y' => $l['badge']['y'], 'w' => $l['badge']['w'] - 36, 'h' => $l['badge']['h'] ), self::font( self::FONT_MONTSERRAT ), $p['accent_text'], max( 18, (int) round( $l['badge']['h'] * 0.36 ) ), 1.0, 'center', false, 1 );
+			// El texto de la banda se mide contra el acento real: con el color «de diseño» salían
+			// 2,96:1 en algunos tipos de actividad (enroll#198).
+			$badge_text = Poster_Palette::texto_garantizado( $p['accent_text'], $p['accent'] );
+			$text_box( $img, mb_strtoupper( $d['type_label'] ?: __( 'Actividad', 'convoca-enroll' ) ), array( 'x' => $l['badge']['x'] + 18, 'y' => $l['badge']['y'], 'w' => $l['badge']['w'] - 36, 'h' => $l['badge']['h'] ), self::font( self::FONT_MONTSERRAT ), $badge_text, max( 18, (int) round( $l['badge']['h'] * 0.36 ) ), 1.0, 'center', false, 1 );
 
 			$title_size = $l['title_size'];
 			while ( $title_size > max( 28, (int) round( $l['title_size'] * 0.46 ) ) ) { $lines = $wrap( $img, (string) $d['title'], self::font( self::FONT_PLAYFAIR ), $title_size, $l['title']['w'] ); if ( count( $lines ) * (int) round( $title_size * 1.04 ) <= $l['title']['h'] ) { break; } $title_size = (int) round( $title_size * 0.90 ); }
@@ -612,7 +644,7 @@ class Poster_Engine {
 			$round_rect( $img, $l['cta'], $p['accent'], (int) round( $l['cta']['h'] / 2 ) );
 			$cta_text = __( 'Apúntate', 'convoca-enroll' );
 			if ( $d['price'] && __( 'Gratuito', 'convoca-enroll' ) !== $d['price'] ) { $cta_text .= ' · ' . $d['price']; }
-			$text_box( $img, $cta_text, array( 'x' => $l['cta']['x'] + 22, 'y' => $l['cta']['y'], 'w' => $l['cta']['w'] - 44, 'h' => $l['cta']['h'] ), self::font( self::FONT_MONTSERRAT ), $p['accent_text'], max( 20, (int) round( $l['cta']['h'] * 0.36 ) ), 1.0, 'center', false, 1 );
+			$text_box( $img, $cta_text, array( 'x' => $l['cta']['x'] + 22, 'y' => $l['cta']['y'], 'w' => $l['cta']['w'] - 44, 'h' => $l['cta']['h'] ), self::font( self::FONT_MONTSERRAT ), Poster_Palette::texto_garantizado( $p['accent_text'], $p['accent'] ), max( 20, (int) round( $l['cta']['h'] * 0.36 ) ), 1.0, 'center', false, 1 );
 
 			if ( self::has_image( $d['qr_path'] ) ) { $pad = max( 10, (int) round( $l['qr']['size'] * 0.08 ) ); $round_rect( $img, array( 'x' => $l['qr']['x'] - $pad, 'y' => $l['qr']['y'] - $pad, 'w' => $l['qr']['size'] + 2 * $pad, 'h' => $l['qr']['size'] + 2 * $pad ), '#ffffff', max( 14, (int) round( $pad * 1.5 ) ), Poster_Palette::rgba( '#000000', 0.10 ), 1 ); $qr = new \Imagick( $d['qr_path'] ); $qr->resizeImage( $l['qr']['size'], $l['qr']['size'], \Imagick::FILTER_LANCZOS, 1, true ); $img->compositeImage( $qr, \Imagick::COMPOSITE_OVER, $l['qr']['x'], $l['qr']['y'] ); $qr->clear(); $qr->destroy(); }
 			$text_box( $img, $d['org_name'], array( 'x' => $l['logo']['x'], 'y' => $l['logo']['y'], 'w' => $l['logo']['size'], 'h' => max( 60, (int) round( $l['logo']['size'] * 0.34 ) ) ), self::font( self::FONT_MONTSERRAT ), $panel_muted, max( 18, (int) round( $l['logo']['size'] * 0.32 ) ), 1.1, 'right', false, 2 );

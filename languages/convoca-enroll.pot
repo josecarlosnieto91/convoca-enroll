@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-10T19:37:27+00:00\n"
-"Project-Id-Version: Convoca Enroll 2.18.13\n"
+"POT-Creation-Date: 2026-12-10T19:41:48+00:00\n"
+"Project-Id-Version: Convoca Enroll 2.18.14\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/convoca-enroll\n"
 "X-Domain: convoca-enroll\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -321,8 +321,8 @@ msgstr ""
 #: includes/plantillas-defecto.php:178
 #: includes/plantillas-defecto.php:208
 #: includes/plantillas-defecto.php:235
-#: media/class-poster-engine.php:439
-#: media/class-poster-engine.php:583
+#: media/class-poster-engine.php:468
+#: media/class-poster-engine.php:615
 msgid "Actividad"
 msgstr ""
 
@@ -584,7 +584,7 @@ msgstr ""
 #: includes/plantillas-defecto.php:182
 #: includes/plantillas-defecto.php:212
 #: media/class-blog-post-manager.php:223
-#: media/class-poster-engine.php:303
+#: media/class-poster-engine.php:330
 msgid "Fecha"
 msgstr ""
 
@@ -2308,7 +2308,7 @@ msgstr ""
 #: includes/plantillas-defecto.php:186
 #: includes/plantillas-defecto.php:216
 #: includes/plantillas-defecto.php:239
-#: media/class-poster-engine.php:304
+#: media/class-poster-engine.php:331
 msgid "Hora"
 msgstr ""
 
@@ -2561,7 +2561,7 @@ msgid "Fin"
 msgstr ""
 
 #: media/class-blog-post-manager.php:232
-#: media/class-poster-engine.php:307
+#: media/class-poster-engine.php:334
 msgid "Plazas"
 msgstr ""
 
@@ -2621,66 +2621,66 @@ msgstr ""
 msgid "Template not found"
 msgstr ""
 
-#: media/class-poster-engine.php:69
+#: media/class-poster-engine.php:72
 msgid "Imagick no está disponible. Instala/activa la extensión PHP Imagick para generar carteles."
 msgstr ""
 
-#: media/class-poster-engine.php:238
+#: media/class-poster-engine.php:254
 msgid "Actividad no encontrada o tipo incorrecto."
 msgstr ""
 
-#: media/class-poster-engine.php:303
-#: media/class-poster-engine.php:304
-#: media/class-poster-engine.php:305
-#: media/class-poster-engine.php:311
-#: media/class-poster-engine.php:313
+#: media/class-poster-engine.php:330
+#: media/class-poster-engine.php:331
+#: media/class-poster-engine.php:332
+#: media/class-poster-engine.php:338
+#: media/class-poster-engine.php:340
 msgid "Por confirmar"
 msgstr ""
 
-#: media/class-poster-engine.php:305
+#: media/class-poster-engine.php:332
 msgid "Lugar"
 msgstr ""
 
-#: media/class-poster-engine.php:310
+#: media/class-poster-engine.php:337
 #, php-format
 msgid "%d plaza"
 msgid_plural "%d plazas"
 msgstr[0] ""
 msgstr[1] ""
 
-#: media/class-poster-engine.php:313
+#: media/class-poster-engine.php:340
 msgid "Precio"
 msgstr ""
 
-#: media/class-poster-engine.php:316
+#: media/class-poster-engine.php:343
 msgid "Organiza"
 msgstr ""
 
-#: media/class-poster-engine.php:319
+#: media/class-poster-engine.php:346
 #: templates/form-inscripcion.php:268
 msgid "Edad"
 msgstr ""
 
-#: media/class-poster-engine.php:376
-#: media/class-poster-engine.php:614
+#: media/class-poster-engine.php:405
+#: media/class-poster-engine.php:646
 msgid "Gratuito"
 msgstr ""
 
-#: media/class-poster-engine.php:575
+#: media/class-poster-engine.php:604
 msgid "Imagen de la actividad"
 msgstr ""
 
-#: media/class-poster-engine.php:613
+#: media/class-poster-engine.php:645
 msgid "Apúntate"
 msgstr ""
 
 #. translators: %s: error message
-#: media/class-poster-engine.php:633
+#: media/class-poster-engine.php:665
 #, php-format
 msgid "Error generando el cartel: %s"
 msgstr ""
 
-#: media/class-poster-engine.php:636
+#: media/class-poster-engine.php:668
 msgid "No se pudo guardar el cartel generado."
 msgstr ""
 
