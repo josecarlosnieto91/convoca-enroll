@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-10T17:31:20+00:00\n"
-"Project-Id-Version: Convoca Enroll 2.18.3\n"
+"POT-Creation-Date: 2026-12-10T17:41:10+00:00\n"
+"Project-Id-Version: Convoca Enroll 2.18.4\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/convoca-enroll\n"
 "X-Domain: convoca-enroll\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -2794,15 +2794,15 @@ msgstr ""
 msgid "Evaluación enviada con éxito. ¡Gracias por tu colaboración!"
 msgstr ""
 
-#: public/class-pagina-inscripcion.php:57
+#: public/class-pagina-inscripcion.php:100
 msgid "Ir a mi Panel de Reservas"
 msgstr ""
 
-#: public/class-pagina-inscripcion.php:61
+#: public/class-pagina-inscripcion.php:105
 msgid "Actividades Disponibles"
 msgstr ""
 
-#: public/class-pagina-inscripcion.php:83
+#: public/class-pagina-inscripcion.php:127
 msgid "Ver e inscribirme"
 msgstr ""
 

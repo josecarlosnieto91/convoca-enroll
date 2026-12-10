@@ -1,3 +1,19 @@
+## [2.18.4] — 2026-12-11
+
+### Corregido
+
+- **«Ir a mi Panel de Reservas» lleva a algún sitio** (enroll#190). Dos fallos sumados: `??` solo
+  sustituye el `null`, así que con la opción **vacía** —lo normal— la URL salía `''` y el botón se
+  pintaba con `href=""`; y el respaldo apuntaba a `/panel-de-reservas/`, que da 404 (la página es
+  `/panel-reservas/`). Ahora la URL se resuelve con `Pagina_Inscripcion::url_panel()`: ajuste
+  informado → página que lleva `[convoca_panel_reservas]` → y si no hay ninguna, **no se pinta el
+  botón**.
+
+### Pruebas
+
+- `UrlPanelReservasTest`: ajuste informado, ajuste vacío con página del panel y sin página (cadena
+  vacía, sin CTA muerto).
+
 ## [2.18.3] — 2026-12-11
 
 ### Corregido

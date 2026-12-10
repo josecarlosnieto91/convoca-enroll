@@ -151,7 +151,11 @@ class PiezasDeArranqueTest extends TestCase {
 	}
 
 	/**
-	 * Sin texto de introducción no se pinta el hueco vacío, y sin URL propia se usa la de por defecto.
+	 * Sin texto de introducción no se pinta el hueco vacío.
+	 *
+	 * Y sin página de reservas **no se pinta el botón**: el respaldo viejo
+	 * (`/panel-de-reservas/`) daba 404 y con la opción vacía salía un `href=""` (enroll#190). El botón
+	 * con su URL se prueba en `UrlPanelReservasTest`.
 	 */
 	public function test_la_pagina_sin_intro(): void {
 		$GLOBALS['_wp_stores']['options']['convoca_enroll_settings'] = array();
@@ -159,7 +163,8 @@ class PiezasDeArranqueTest extends TestCase {
 		$html = (string) ( new Pagina_Inscripcion() )->shortcode( array() );
 
 		$this->assertStringNotContainsString( 'conv-intro', $html, 'sin intro no queda un hueco' );
-		$this->assertStringContainsString( 'panel-de-reservas', $html, 'y se ofrece el panel por defecto' );
+		$this->assertStringNotContainsString( 'href=""', $html, 'ningún enlace sin destino' );
+		$this->assertStringNotContainsString( 'panel-de-reservas', $html, 'el slug muerto ya no se escribe' );
 	}
 
 	/* ── Instalación de medios ─────────────────────────── */

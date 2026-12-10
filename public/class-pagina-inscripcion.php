@@ -33,10 +33,51 @@ class Pagina_Inscripcion {
 		add_shortcode( 'convoca_inscripcion_page', array( $this, 'shortcode' ) );
 	}
 
+	/**
+	 * URL del panel de reservas.
+	 *
+	 * Prioridad: lo que haya en Ajustes; si está vacío (o no es una URL), la página que lleva el
+	 * shortcode del panel; si no existe ninguna, cadena vacía y no se pinta el botón.
+	 *
+	 * @param array<string, mixed> $settings Ajustes del plugin.
+	 * @return string
+	 */
+	public static function url_panel( array $settings ): string {
+		$opcion = trim( (string) ( $settings['url_panel_reservas'] ?? '' ) );
+
+		if ( '' !== $opcion ) {
+			return (string) esc_url( $opcion );
+		}
+
+		$paginas = get_posts(
+			array(
+				'post_type'      => 'page',
+				'post_status'    => 'publish',
+				'posts_per_page' => 20,
+				's'              => 'convoca_panel_reservas',
+			)
+		);
+
+		foreach ( $paginas as $pagina ) {
+			if ( has_shortcode( (string) $pagina->post_content, 'convoca_panel_reservas' ) ) {
+				$url = get_permalink( $pagina );
+				if ( $url ) {
+					return (string) $url;
+				}
+			}
+		}
+
+		return '';
+	}
+
 	public function shortcode( mixed $atts ): string {
-		$settings  = get_option( 'convoca_enroll_settings', array() );
-		$intro     = wp_kses_post( $settings['texto_introduccion'] ?? '' );
-		$url_panel = esc_url( $settings['url_panel_reservas'] ?? home_url( '/panel-de-reservas/' ) );
+		$settings = get_option( 'convoca_enroll_settings', array() );
+		$intro    = wp_kses_post( $settings['texto_introduccion'] ?? '' );
+		// El enlace al panel se resolvía con `??`, que solo sustituye el `null`: con la opción
+		// **vacía** (lo normal) devolvía '' y el botón se pintaba con `href=""` — recargaba la misma
+		// página. Y el respaldo apuntaba a `/panel-de-reservas/`, que da 404; la página es
+		// `/panel-reservas/` (enroll#190).
+		$url_panel = self::url_panel( $settings );
 
 		// Query upcoming activities.
 		$actividades = CPT_Actividad::get_upcoming( 100 );
@@ -52,11 +93,14 @@ class Pagina_Inscripcion {
 				</div>
 			<?php endif; ?>
 
-			<div class="conv-panel-link-wrapper" style="margin-bottom: 2rem;">
-				<a href="<?php echo esc_url( $url_panel ); ?>" class="conv-btn conv-btn--secondary">
-					<?php esc_html_e( 'Ir a mi Panel de Reservas', 'convoca-enroll' ); ?>
-				</a>
-			</div>
+			<?php // Sin página de reservas no se pinta un botón muerto: mejor sin CTA que con uno que no lleva a nada. ?>
+			<?php if ( '' !== $url_panel ) : ?>
+				<div class="conv-panel-link-wrapper" style="margin-bottom: 2rem;">
+					<a href="<?php echo esc_url( $url_panel ); ?>" class="conv-btn conv-btn--secondary">
+						<?php esc_html_e( 'Ir a mi Panel de Reservas', 'convoca-enroll' ); ?>
+					</a>
+				</div>
+			<?php endif; ?>
 
 			<h2 class="conv-titulo-actividades"><?php esc_html_e( 'Actividades Disponibles', 'convoca-enroll' ); ?></h2>
 
