@@ -1,3 +1,19 @@
+## [2.18.21] — 2026-12-11
+
+### Corregido
+
+- **La nota del cartel pisaba la píldora**: iba a un salto fijo y ahora se coloca debajo con el alto real
+  de la píldora más 26 px.
+- **El titular baja a media altura** (700 en vez de 546), como en los carteles de referencia: se apoya
+  sobre la foto en lugar de flotar en el tercio superior.
+
+### Añadido
+
+- **QR en el pie del cartel**: apunta a la **entrada del evento** (`_convoca_entrada_relacionada`) y, si
+  no hay entrada publicada, a la ficha de la actividad. Se genera con el cartel
+  (`QR_Generator::generate_for_url()`), va a la derecha de la banda crema y el texto de contacto se
+  aparta para no tocarlo.
+
 ## [2.18.20] — 2026-12-11
 
 ### Cambiado

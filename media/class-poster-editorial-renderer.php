@@ -44,7 +44,7 @@ class Poster_Editorial_Renderer {
 	 * el texto salga nítido.
 	 */
 	public const FORMATOS = array(
-		'feed' => array( 'w' => 1080, 'h' => 1350, 'k' => 1.0, 'titulo' => 546 ),
+		'feed' => array( 'w' => 1080, 'h' => 1350, 'k' => 1.0, 'titulo' => 700 ),
 	);
 
 	/**
@@ -357,8 +357,8 @@ class Poster_Editorial_Renderer {
 		$base_pildora     = $fy + (int) round( $alto_pildora / 2 + ( $metricas_pildora['ascender'] + $metricas_pildora['descender'] ) / 2 );
 		$this->linea( $img, $texto_pildora, $x + $pad_x, $base_pildora, 'barlow-700', $tam_pildora, self::texto_sobre( self::secundario_para( $d ) ), $k, 0 );
 
-		// Nota.
-		$fy += (int) round( 66 * $k );
+		// Nota: debajo de la píldora, con su alto real. Antes iba a un salto fijo y la pisaba.
+		$fy += $alto_pildora + (int) round( 26 * $k );
 		$nota = (string) ( $d['nota'] ?? '' );
 		if ( '' !== $nota ) {
 			$this->linea( $img, $nota, $x, $fy, 'inter-400', (int) round( 23 * $k ), '#ffffff', $k, 0 );
@@ -404,8 +404,25 @@ class Poster_Editorial_Renderer {
 		$base += (int) round( 38 * $k );
 		$this->linea( $img, (string) ( $d['localidad'] ?? '' ), $texto_x, $base, 'inter-400', (int) round( 20 * $k ), '#0a1a29', $k, 0 );
 
-		// Contacto, alineado a la derecha y en tres líneas.
-		$derecha = $w - $x;
+		// QR a la derecha del pie: lleva a la entrada del evento.
+		$qr        = (string) ( $d['qr_path'] ?? '' );
+		$lado_qr   = (int) round( 118 * $k );
+		$derecha   = $w - $x;
+		if ( '' !== $qr && is_readable( $qr ) ) {
+			$qr_img = new \Imagick( $qr );
+			$qr_img->resizeImage( $lado_qr, $lado_qr, \Imagick::FILTER_LANCZOS, 1 );
+			$qr_img->setImageBackgroundColor( new \ImagickPixel( '#ffffff' ) );
+			$qr_img->setImageAlphaChannel( \Imagick::ALPHACHANNEL_REMOVE );
+
+			$qr_x = $w - $x - $lado_qr;
+			$qr_y = $y + (int) round( ( $alto - $lado_qr ) / 2 );
+			$img->compositeImage( $qr_img, \Imagick::COMPOSITE_OVER, $qr_x, $qr_y );
+			$qr_img->clear();
+			$qr_img->destroy();
+
+			// El texto de contacto se aparta del QR.
+			$derecha = $qr_x - (int) round( 26 * $k );
+		}
 		$lineas  = array(
 			(string) ( $d['contacto_1'] ?? '' ),
 			(string) ( $d['contacto_2'] ?? '' ),

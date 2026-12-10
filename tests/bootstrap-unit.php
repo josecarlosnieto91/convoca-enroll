@@ -948,6 +948,9 @@ if (!function_exists('wp_remote_post')) {
         return array('response' => array('code' => (int) ($r['code'] ?? 200)), 'body' => (string) ($r['body'] ?? '{}'));
     }
 }
+if (!function_exists('sanitize_file_name')) {
+    function sanitize_file_name($nombre) { return preg_replace('/[^A-Za-z0-9._-]/', '-', (string) $nombre); }
+}
 if (!function_exists('sanitize_hex_color')) {
     function sanitize_hex_color($color) { return preg_match('/^#([A-Fa-f0-9]{3}){1,2}$/', (string) $color) ? (string) $color : null; }
 }

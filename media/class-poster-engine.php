@@ -319,7 +319,8 @@ class Poster_Engine {
 			'org_name'   => get_bloginfo( 'name' ),
 			'image_id'   => $image_id,
 			'image_path' => $image_id ? get_attached_file( $image_id ) : '',
-			'qr_path'    => $qr_path && file_exists( $qr_path ) ? $qr_path : '',
+			// El QR del cartel lleva a la entrada del evento (o a la ficha): se genera con el cartel.
+			'qr_path'    => self::qr_del_cartel( $id ),
 			'logo_path'  => $logo_path && file_exists( $logo_path ) ? $logo_path : '',
 			'palette'    => Poster_Palette::para( $template_slug, $style['color'] ),
 			'color'      => (string) ( $overrides['color'] ?? '' ),
@@ -333,6 +334,30 @@ class Poster_Engine {
 			'contacto_2' => self::dato_editorial( 'poster_contacto_2' ),
 			'contacto_3' => self::dato_editorial( 'poster_contacto_3' ),
 		);
+	}
+
+	/**
+	 * QR del cartel: apunta a la entrada del evento y, si no la hay, a la ficha.
+	 *
+	 * Se genera junto con el cartel, no aparte: el cartel y la entrada se publican a la vez
+	 * (enroll#199).
+	 *
+	 * @param int $id Actividad o entrada.
+	 * @return string Ruta del PNG, o '' si no se pudo.
+	 */
+	private static function qr_del_cartel( int $id ): string {
+		$entrada = absint( get_post_meta( $id, CPT_Actividad::META_ENTRADA, true ) );
+		$url     = $entrada > 0 && 'publish' === get_post_status( $entrada )
+			? (string) get_permalink( $entrada )
+			: (string) get_permalink( $id );
+
+		if ( '' === $url ) {
+			return '';
+		}
+
+		$ruta = QR_Generator::generate_for_url( 'cartel-' . $id, $url, array( 'size' => 400 ) );
+
+		return is_string( $ruta ) ? $ruta : '';
 	}
 
 	/**

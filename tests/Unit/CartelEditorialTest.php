@@ -85,6 +85,46 @@ final class CartelEditorialTest extends TestCase {
 	}
 
 	/**
+	 * El QR del cartel entra en la banda sin pisar el contacto.
+	 */
+	public function test_el_qr_entra_en_la_banda(): void {
+		if ( ! Poster_Editorial_Renderer::disponible() ) {
+			$this->markTestSkipped( 'sin Imagick en este entorno' );
+		}
+
+		// QR de mentira con el mismo tamaño que el real.
+		$qr = sys_get_temp_dir() . '/convoca-qr-' . wp_rand( 1000, 9999 ) . '.png';
+		$img = new \Imagick();
+		$img->newImage( 400, 400, new \ImagickPixel( '#ffffff' ) );
+		$lapiz = new \ImagickDraw();
+		$lapiz->setFillColor( new \ImagickPixel( '#000000' ) );
+		$lapiz->rectangle( 40, 40, 360, 360 );
+		$img->drawImage( $lapiz );
+		$img->setImageFormat( 'png' );
+		$img->writeImage( $qr );
+
+		$datos = $this->datos();
+		$datos['qr_path'] = $qr;
+
+		$salida = sys_get_temp_dir() . '/convoca-cartel-qr-' . wp_rand( 1000, 9999 ) . '.png';
+		$png    = $this->render()->render( $datos, 'feed', $salida );
+
+		$this->assertFileExists( (string) $png );
+
+		// La esquina inferior derecha (donde va el QR) tiene que estar oscura.
+		$lienzo = new \Imagick( (string) $png );
+		$muestra = $lienzo->getImagePixelColor( 1000, 1290 );
+		$color   = $muestra->getColorAsString();
+		$lienzo->clear();
+		$lienzo->destroy();
+
+		$this->assertNotSame( 'srgb(247,244,237)', $color, 'el QR ocupa la esquina del pie' );
+
+		unlink( $qr );
+		unlink( (string) $png );
+	}
+
+	/**
 	 * Sin Imagick o sin fuentes, se dice; no se genera un cartel a medias.
 	 */
 	public function test_la_disponibilidad_se_declara(): void {
