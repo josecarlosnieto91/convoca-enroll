@@ -158,7 +158,7 @@ final class ReportsOcupacionTest extends TestCase {
 		$html = $this->pintar();
 
 		$this->assertStringContainsString( 'No se encontraron actividades', $html );
-		$this->assertStringContainsString( 'Exportar CSV', $html );
+		$this->assertStringContainsString( 'Exportar ocupación (CSV)', $html, 'el botón dice qué exporta (enroll#189)' );
 		$this->assertStringContainsString( 'name="start_date"', $html, 'los filtros están' );
 	}
 

@@ -3328,3 +3328,30 @@ msgstr "This form has already been submitted. Reload the page to register someon
 #: public/class-form-inscripcion.php:332
 msgid "Un momento: espera un segundo y vuelve a enviar."
 msgstr "One moment: wait a second and submit again."
+
+#: admin/class-admin-page.php:190
+#: admin/class-admin-reports.php:117
+msgid "Informes de actividad"
+msgstr "Activity reports"
+
+#. translators: %s: enlace a la pantalla de Inscripciones.
+#: admin/class-admin-reports.php:122
+#, php-format
+msgid "Ocupación, lista de espera y financiero por actividad. El listado de inscripciones —con su exportación— está en %s: aquí no se duplica."
+msgstr "Occupancy, waiting list and financials per activity. The enrolment list —with its export— lives in %s: it is not duplicated here."
+
+#: admin/class-admin-reports.php:312
+msgid "Exportar ocupación (CSV)"
+msgstr "Export occupancy (CSV)"
+
+#: admin/class-admin-reports.php:627
+msgid "Exportar lista de espera (CSV)"
+msgstr "Export waiting list (CSV)"
+
+#: admin/class-admin-reports.php:726
+msgid "Exportar financiero (CSV)"
+msgstr "Export financials (CSV)"
+
+#: admin/class-admin-reports.php:1192
+msgid "Exportar evaluaciones (CSV)"
+msgstr "Export evaluations (CSV)"

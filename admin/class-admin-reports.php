@@ -114,7 +114,16 @@ class Admin_Reports {
 				.conv-mb-4 { margin-bottom: 1rem; }
 				.conv-mt-4 { margin-top: 1rem; }
 			</style>
-			<h1><?php esc_html_e( 'Informes de Inscripciones', 'convoca-enroll' ); ?></h1>
+			<h1><?php esc_html_e( 'Informes de actividad', 'convoca-enroll' ); ?></h1>
+			<p class="description" style="max-width: 760px;">
+				<?php
+				printf(
+					/* translators: %s: enlace a la pantalla de Inscripciones. */
+					esc_html__( 'Ocupación, lista de espera y financiero por actividad. El listado de inscripciones —con su exportación— está en %s: aquí no se duplica.', 'convoca-enroll' ),
+					'<a href="' . esc_url( admin_url( 'admin.php?page=convoca-enroll' ) ) . '">' . esc_html__( 'Inscripciones', 'convoca-enroll' ) . '</a>'
+				);
+				?>
+			</p>
 
 			<nav class="nav-tab-wrapper">
 				<?php
@@ -300,7 +309,7 @@ class Admin_Reports {
 				</div>
 				<div class="conv-filter-actions">
 					<button type="submit" class="button button-primary">Filtrar</button>
-					<a href="<?php echo esc_url( wp_nonce_url( add_query_arg( 'export', 'ocupacion' ), 'convoca_enroll_export_csv' ) ); ?>" class="button">Exportar CSV</a>
+					<a href="<?php echo esc_url( wp_nonce_url( add_query_arg( 'export', 'ocupacion' ), 'convoca_enroll_export_csv' ) ); ?>" class="button"><?php esc_html_e( 'Exportar ocupación (CSV)', 'convoca-enroll' ); ?></a>
 				</div>
 			</form>
 		</div>
@@ -615,7 +624,7 @@ endif;
 		$activities = $this->get_waitlist_data();
 		?>
 		<div class="conv-mb-4">
-			<a href="<?php echo esc_url( wp_nonce_url( add_query_arg( 'export', 'espera' ), 'convoca_enroll_export_csv' ) ); ?>" class="button">Exportar CSV</a>
+			<a href="<?php echo esc_url( wp_nonce_url( add_query_arg( 'export', 'espera' ), 'convoca_enroll_export_csv' ) ); ?>" class="button"><?php esc_html_e( 'Exportar lista de espera (CSV)', 'convoca-enroll' ); ?></a>
 		</div>
 		<table class="wp-list-table widefat fixed striped">
 			<thead>
@@ -714,7 +723,7 @@ endif;
 		$financials = $this->get_financial_data();
 		?>
 		<div class="conv-mb-4">
-			<a href="<?php echo esc_url( wp_nonce_url( add_query_arg( 'export', 'financiero' ), 'convoca_enroll_export_csv' ) ); ?>" class="button">Exportar CSV</a>
+			<a href="<?php echo esc_url( wp_nonce_url( add_query_arg( 'export', 'financiero' ), 'convoca_enroll_export_csv' ) ); ?>" class="button"><?php esc_html_e( 'Exportar financiero (CSV)', 'convoca-enroll' ); ?></a>
 		</div>
 		<table class="wp-list-table widefat fixed striped">
 			<thead>
@@ -1180,7 +1189,7 @@ endif;
 				)
 			);
 			?>
-						" class="button"><?php esc_html_e( 'Exportar CSV', 'convoca-enroll' ); ?></a>
+						" class="button"><?php esc_html_e( 'Exportar evaluaciones (CSV)', 'convoca-enroll' ); ?></a>
 		</div>
 		<table class="wp-list-table widefat fixed striped">
 			<thead>

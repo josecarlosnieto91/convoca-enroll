@@ -1,3 +1,19 @@
+## [2.18.3] — 2026-12-11
+
+### Corregido
+
+- **La pantalla de informes se llama por lo que mide** (enroll#189): era «Informes de Inscripciones» y
+  enseñaba ocupación por actividad. Pasa a **«Informes de actividad»**, con una línea que dice qué
+  mide y dónde está el listado de inscripciones —con su exportación—, que no se duplica aquí.
+- **Cada exportación se identifica** (enroll#189): había cuatro botones «Exportar CSV» para datos
+  distintos. Ahora son «Exportar ocupación», «Exportar lista de espera», «Exportar financiero» y
+  «Exportar evaluaciones». Los filtros de fecha siguen donde estaban.
+
+### Pruebas
+
+- `InformesDeActividadTest`: el título y el menú con el nombre nuevo, el enlace a Inscripciones y
+  ninguna etiqueta genérica de exportación.
+
 ## [2.18.2] — 2026-12-11
 
 ### Corregido

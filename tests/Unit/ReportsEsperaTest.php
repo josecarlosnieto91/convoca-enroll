@@ -181,7 +181,7 @@ final class ReportsEsperaTest extends TestCase {
 		$html = $this->pintar();
 
 		$this->assertStringContainsString( 'No hay actividades con lista de espera', $html );
-		$this->assertStringContainsString( 'Exportar CSV', $html );
+		$this->assertStringContainsString( 'Exportar lista de espera (CSV)', $html, 'el botón dice qué exporta (enroll#189)' );
 		$this->assertStringContainsString( 'ratio de promoción', $html, 'con su explicación' );
 	}
 }

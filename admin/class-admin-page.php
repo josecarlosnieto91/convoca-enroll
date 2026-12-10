@@ -183,9 +183,11 @@ class Admin_Page {
 		// Note: "Añadir evaluación" submenu is registered.
 		// by Admin_Evaluaciones_Editor::add_menu() with a custom editor page.
 
+		// «Informes de Inscripciones» medía ocupación por actividad, no inscripciones: el título
+		// prometía una cosa y la tabla enseñaba otra (enroll#189).
 		add_submenu_page(
 			'convoca-enroll',
-			__( 'Informes', 'convoca-enroll' ),
+			__( 'Informes de actividad', 'convoca-enroll' ),
 			__( 'Informes', 'convoca-enroll' ),
 			'manage_inscripciones',
 			'conv-informes',

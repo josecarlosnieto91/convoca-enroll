@@ -89,7 +89,7 @@ final class InformesDespachoTest extends TestCase {
 	public function test_por_defecto_ocupacion(): void {
 		$html = $this->pagina();
 
-		$this->assertStringContainsString( 'Informes de Inscripciones', $html );
+		$this->assertStringContainsString( 'Informes de actividad', $html, 'la pantalla se llama por lo que mide (enroll#189)' );
 		$this->assertStringContainsString( '>Desde<', $html );
 		$this->assertStringContainsString( '>Hasta<', $html );
 	}
