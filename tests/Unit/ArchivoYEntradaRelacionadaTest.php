@@ -105,4 +105,16 @@ final class ArchivoYEntradaRelacionadaTest extends TestCase {
 		$this->assertStringContainsString( 'name="entrada_relacionada"', $editor );
 		$this->assertStringContainsString( "'_convoca_entrada_relacionada'", $editor );
 	}
+
+	/**
+	 * El ajuste no puede usar `flush_rewrite_rules()` en la misma petición: el CPT ya está registrado
+	 * con los valores viejos y escribiría las reglas antiguas (enroll#192).
+	 */
+	public function test_el_ajuste_obliga_a_regenerar_las_reglas(): void {
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- fichero local del repo.
+		$ajustes = (string) file_get_contents( __DIR__ . '/../../admin/class-admin-settings.php' );
+
+		$this->assertStringContainsString( "delete_option( 'rewrite_rules' )", $ajustes );
+		$this->assertStringNotContainsString( 'flush_rewrite_rules( false );', $ajustes, 'sin flush en el guardado' );
+	}
 }

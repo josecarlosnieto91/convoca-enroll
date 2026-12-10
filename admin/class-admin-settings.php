@@ -184,10 +184,13 @@ class Admin_Settings {
 			$slug_cpt                = sanitize_title( $conv['cpt_slug'] ?? 'actividades' );
 			$settings['cpt_slug']    = '' !== $slug_cpt ? $slug_cpt : 'actividades';
 
-			// Las reglas de reescritura solo se recalculan si cambió algo: hacerlo en cada guardado
-			// obliga a regenerar `.htaccess` sin motivo.
+			// **No** se llama a `flush_rewrite_rules()` aquí: el CPT ya se registró en `init` de esta
+			// misma petición con los valores viejos, así que el flush escribiría las reglas antiguas y el
+			// ajuste no surtiría efecto hasta el siguiente guardado (medido en demo con enroll#192).
+			// Borrar la opción obliga a WordPress a regenerarlas en la siguiente petición, ya con los
+			// ajustes nuevos.
 			if ( $slug_antes !== $settings['cpt_slug'] || $arch_antes !== (int) $settings['cpt_archivo'] ) {
-				flush_rewrite_rules( false );
+				delete_option( 'rewrite_rules' );
 			}
 
 			$settings['log_retention_days'] = absint( $conv['log_retention_days'] ?? 30 );

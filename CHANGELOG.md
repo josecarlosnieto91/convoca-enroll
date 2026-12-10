@@ -1,3 +1,13 @@
+## [2.18.12] — 2026-12-11
+
+### Corregido
+
+- **El ajuste del archivo surte efecto al guardar** (enroll#192). Se llamaba a `flush_rewrite_rules()`
+  en la misma petición del guardado, cuando el CPT ya se había registrado en `init` con los valores
+  viejos: las reglas que se escribían eran las antiguas y `/actividades/` seguía respondiendo 200 con el
+  archivo apagado (medido en demo). Ahora se borra la opción `rewrite_rules` y WordPress las regenera en
+  la petición siguiente, ya con los ajustes nuevos.
+
 ## [2.18.11] — 2026-12-11
 
 ### Añadido
