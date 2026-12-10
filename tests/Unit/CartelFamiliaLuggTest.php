@@ -1,6 +1,6 @@
 <?php
 /**
- * Cartel de la familia Lugg: HTML rasterizado (enroll#199).
+ * Cartel editorial en HTML rasterizado (enroll#199).
  *
  * Foto a sangre, velo navy, titular Anton a dos líneas y píldora amarilla no salen con calidad del
  * motor GD. Aquí se fija el contrato del renderizador y su degradación honesta sin Chromium.
@@ -15,7 +15,7 @@ use Convoca\Enroll\Media\Template_Defaults;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Familia Lugg.
+ * Cartel editorial.
  */
 final class CartelFamiliaLuggTest extends TestCase {
 

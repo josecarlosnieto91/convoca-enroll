@@ -3568,3 +3568,7 @@ msgstr "The QR could not be generated."
 #: media/class-template-defaults.php:445
 msgid "Actividad (familia Lugg)"
 msgstr "Activity (Lugg family)"
+
+#: media/class-template-defaults.php:445
+msgid "Actividad (cartel editorial)"
+msgstr "Activity (editorial poster)"

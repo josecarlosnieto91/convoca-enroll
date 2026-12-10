@@ -118,7 +118,7 @@ class Poster_Engine {
 				continue;
 			}
 
-			// La familia «Lugg» se rasteriza del HTML: tipografías, velo y píldora no salen bien en GD
+			// La familia editorial se rasteriza del HTML: tipografías, velo y píldora no salen bien en GD
 			// (enroll#199). Sin Chromium devuelve error explícito y el resto de plantillas siguen.
 			$result = 'actividad' === $template_slug
 				? ( static function ( array $d, string $destino, string $formato ) {

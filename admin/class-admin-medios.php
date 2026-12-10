@@ -137,7 +137,7 @@ class Admin_Medios {
 
 		$plantillas = Template_Manager::get_all();
 
-		// Sin Chromium la familia «Lugg» no se puede rasterizar: se avisa antes de que alguien pulse
+		// Sin Chromium la familia editorial no se puede rasterizar: se avisa antes de que alguien pulse
 		// y se marca la opción, en vez de dejar que falle al generar (enroll#199).
 		$render_html  = new Poster_Html_Renderer();
 		$sin_chromium = is_wp_error( $render_html->binario() );
@@ -154,7 +154,7 @@ class Admin_Medios {
 
 			<?php if ( $sin_chromium ) : ?>
 				<div class="notice notice-warning inline">
-					<p><?php esc_html_e( 'Este servidor no tiene Chromium: la plantilla «Actividad (familia Lugg)» no puede generar carteles aquí. Las demás plantillas siguen funcionando.', 'convoca-enroll' ); ?></p>
+					<p><?php esc_html_e( 'Este servidor no tiene Chromium: la plantilla «Actividad (cartel editorial)» no puede generar carteles aquí. Las demás plantillas siguen funcionando.', 'convoca-enroll' ); ?></p>
 				</div>
 			<?php endif; ?>
 

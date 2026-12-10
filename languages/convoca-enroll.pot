@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-10T19:55:14+00:00\n"
+"POT-Creation-Date: 2026-12-10T19:58:09+00:00\n"
 "Project-Id-Version: Convoca Enroll 2.18.16\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/convoca-enroll\n"
 "X-Domain: convoca-enroll\n"
@@ -777,7 +777,7 @@ msgid "Volver a la actividad"
 msgstr ""
 
 #: admin/class-admin-medios.php:157
-msgid "Este servidor no tiene Chromium: la plantilla «Actividad (familia Lugg)» no puede generar carteles aquí. Las demás plantillas siguen funcionando."
+msgid "Este servidor no tiene Chromium: la plantilla «Actividad (cartel editorial)» no puede generar carteles aquí. Las demás plantillas siguen funcionando."
 msgstr ""
 
 #: admin/class-admin-medios.php:164
@@ -2823,7 +2823,7 @@ msgid "El cartel no se pudo rasterizar. Revisa que Chromium funcione en el servi
 msgstr ""
 
 #: media/class-poster-html-renderer.php:159
-msgid "No hay Chromium en este servidor: el cartel de la familia Lugg necesita el renderizador. Las demás plantillas siguen funcionando."
+msgid "No hay Chromium en este servidor: el cartel editorial necesita el renderizador. Las demás plantillas siguen funcionando."
 msgstr ""
 
 #. translators: %d: places
@@ -2855,7 +2855,7 @@ msgid "Estilo profesional con bloques de color y tipografía limpia. Ideal para 
 msgstr ""
 
 #: media/class-template-defaults.php:445
-msgid "Actividad (familia Lugg)"
+msgid "Actividad (cartel editorial)"
 msgstr ""
 
 #: media/class-template-defaults.php:447

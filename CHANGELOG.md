@@ -2,7 +2,7 @@
 
 ### Añadido
 
-- **Plantilla «Actividad (familia Lugg)»** (enroll#199): foto a sangre, velo navy, titular Anton a dos
+- **Plantilla «Actividad (cartel editorial)»** (enroll#199): foto a sangre, velo navy, titular Anton a dos
   líneas (blanca y celeste), filete y píldora amarilla, banda crema con entidad y contacto. Se maqueta
   en HTML+CSS y se rasteriza con **Chromium headless** —`Poster_Html_Renderer`— porque tipografías,
   degradado y radios no salen con calidad del motor GD.

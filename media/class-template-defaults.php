@@ -433,7 +433,7 @@ class Template_Defaults {
 	}
 
 	/**
-	 * Plantilla «Lugg»: foto a sangre, velo navy, titular Anton y píldora amarilla.
+	 * Plantilla del cartel editorial: foto a sangre, velo navy, titular Anton y píldora amarilla.
 	 *
 	 * No la dibuja GD: su render es HTML rasterizado con Chromium (`Poster_Html_Renderer`), porque las
 	 * tipografías, el degradado y la píldora no salen con calidad del motor de imágenes (enroll#199).
@@ -442,7 +442,7 @@ class Template_Defaults {
 	 */
 	private static function familia_lgt(): array {
 		return array(
-			'name'        => __( 'Actividad (familia Lugg)', 'convoca-enroll' ),
+			'name'        => __( 'Actividad (cartel editorial)', 'convoca-enroll' ),
 			'slug'        => 'actividad',
 			'description' => __( 'Foto a sangre con velo navy, titular Anton a dos líneas, píldora amarilla y banda crema. Formatos: 4:5, story y A4.', 'convoca-enroll' ),
 			'config'      => wp_json_encode(

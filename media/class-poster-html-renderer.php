@@ -2,7 +2,7 @@
 /**
  * Cartel en HTML rasterizado con Chromium.
  *
- * La familia «Lugg» (foto a sangre, velo navy, titular Anton, píldora amarilla) no sale con calidad
+ * La familia editorial (foto a sangre, velo navy, titular Anton, píldora amarilla) no sale con calidad
  * del motor GD: tipografías, degradados y radios se ven duros. Aquí la plantilla es HTML+CSS y se
  * fotografía con Chromium headless (enroll#199).
  *
@@ -156,7 +156,7 @@ class Poster_Html_Renderer {
 
 		return new \WP_Error(
 			'poster_renderer_missing',
-			__( 'No hay Chromium en este servidor: el cartel de la familia Lugg necesita el renderizador. Las demás plantillas siguen funcionando.', 'convoca-enroll' )
+			__( 'No hay Chromium en este servidor: el cartel editorial necesita el renderizador. Las demás plantillas siguen funcionando.', 'convoca-enroll' )
 		);
 	}
 
