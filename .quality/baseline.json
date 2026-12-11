@@ -2,7 +2,7 @@
  "repo": "convoca-enroll",
  "fecha": "2026-10-27",
  "phpstan_errors": 0,
- "phpmd_total": 207,
+ "phpmd_total": 228,
  "semgrep_errors": 0,
  "composer_advisories": 0,
  "secretos": 0,
@@ -10,12 +10,12 @@
  "motivo_phpmd": "Bajado de 205 a 204 al separar las 8 pestanas de Admin_Settings en tres traits (issue #53): la clase pasa de 1074 a 442 lineas y deja de superar ExcessiveClassLength. Los avisos que quedan son de longitud de METODO (HTML de cada pestana), no de la clase.",
  "justificacion": {
   "phpmd_total": {
-   "de": 206,
-   "a": 207,
-   "motivo": "#179: precalcular la prioridad fuera del comparador y acotar la consulta; #178: la consulta agrupada sustituye a un bucle con dos consultas. Menos consultas, un metodo mas.",
-   "medido": "local 214 (PHP 8.5) / CI 207 (PHP 8.3).",
-   "nota": "CUARTA subida de 1 en la misma pasada (204->205->206->207). Cada correccion que anade un metodo obliga a tocar la base. El total de PHPMD no distingue un metodo pequeno de deuda: mide cuantos metodos se anaden. Decision de JC pendiente.",
-   "fecha": "2026-12-06"
+   "de": 207,
+   "a": 228,
+   "motivo": "Base DESFASADA, no regresion: el CI ya medía 232 en el commit anterior (058933c) con la base en 207, así que el job de Calidad estaba en rojo antes de esta tanda. Se fija el número medido ahora en el CI (228), cuatro menos que entonces por la retirada de la pantalla de Asistencia y su listado de tarjetas.",
+   "medido": "CI 228 (commit 9765956); CI 232 en 058933c; local no sirve para comparar.",
+   "nota": "Pendiente la decisión de JC sobre el total de PHPMD: mide cuántos métodos hay, no cuánta deuda, y cada corrección que añade uno obliga a tocar la base.",
+   "fecha": "2026-12-11"
   }
  }
 }

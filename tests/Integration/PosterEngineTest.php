@@ -39,35 +39,36 @@ class PosterEngineTest extends IntegrationTestCase {
 	}
 
 	public function test_render_returns_array(): void {
-		$result = Poster_Engine::render( $this->actividad_id, 'nature-classic' );
+		$result = Poster_Engine::render( $this->actividad_id, 'actividad' );
 		$this->assertNotWPError( $result );
 		$this->assertArrayHasKey( 'files', $result );
 		$this->assertArrayHasKey( 'url', $result );
 	}
 
 	public function test_render_with_invalid_activity_returns_error(): void {
-		$result = Poster_Engine::render( 99999, 'nature-classic' );
+		$result = Poster_Engine::render( 99999, 'actividad' );
 		$this->assertWPError( $result );
 	}
 
 	public function test_templates_list(): void {
 		$templates = Template_Manager::get_all();
 		$this->assertNotEmpty( $templates );
-		$this->assertGreaterThanOrEqual( 3, count( $templates ) );
+		// Una sola plantilla por decisión de producto: el cartel editorial (enroll#199).
+		$this->assertGreaterThanOrEqual( 1, count( $templates ) );
 	}
 
 	public function test_template_has_required_fields(): void {
-		$tpl = Template_Manager::get( 'nature-classic' );
+		$tpl = Template_Manager::get( 'actividad' );
 		$this->assertNotNull( $tpl );
 		$this->assertArrayHasKey( 'config', $tpl );
 		$this->assertNotEmpty( $tpl['config']['layers'] );
 	}
 
 	public function test_render_jpg_format(): void {
-		$result = Poster_Engine::render( $this->actividad_id, 'nature-classic', array(
+		$result = Poster_Engine::render( $this->actividad_id, 'actividad', array(
 			'export_type' => 'jpg',
 		) );
 		$this->assertNotWPError( $result );
-		$this->assertStringEndsWith( '.jpg', $result['files']['square'] );
+		$this->assertStringEndsWith( '.jpg', $result['files']['portrait'], 'el 4:5 es el formato que se ofrece' );
 	}
 }

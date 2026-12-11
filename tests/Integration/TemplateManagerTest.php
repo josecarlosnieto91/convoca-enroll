@@ -17,9 +17,9 @@ class TemplateManagerTest extends IntegrationTestCase {
 	}
 
 	public function test_get_by_slug(): void {
-		$tpl = Template_Manager::get( 'nature-classic' );
+		$tpl = Template_Manager::get( 'actividad' );
 		$this->assertNotNull( $tpl );
-		$this->assertEquals( 'nature-classic', $tpl['slug'] );
+		$this->assertEquals( 'actividad', $tpl['slug'] );
 	}
 
 	public function test_get_invalid_returns_null(): void {
@@ -27,7 +27,7 @@ class TemplateManagerTest extends IntegrationTestCase {
 	}
 
 	public function test_get_config_returns_array(): void {
-		$config = Template_Manager::get_config( 'nature-classic' );
+		$config = Template_Manager::get_config( 'actividad' );
 		$this->assertIsArray( $config );
 		$this->assertArrayHasKey( 'layers', $config );
 		$this->assertArrayHasKey( 'design_tokens', $config );

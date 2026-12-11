@@ -15,7 +15,11 @@ class CheckinPWAIntegrationTest extends IntegrationTestCase
         $this->assertTrue(class_exists('Convoca\Enroll\Checkin_PWA'));
     }
 
-    public function test_sin_licencia_no_registra_la_ruta(): void
+    /**
+     * La ruta del escáner se registra SIEMPRE: la puerta de licencia se retiró a propósito,
+     * porque el manifiesto y el service worker se servían igual (decisión de producto).
+     */
+    public function test_la_ruta_se_registra_sin_licencia(): void
     {
         delete_option('convoca_license');
 
@@ -23,28 +27,6 @@ class CheckinPWAIntegrationTest extends IntegrationTestCase
         do_action('rest_api_init');
 
         $routes = rest_get_server()->get_routes();
-        $this->assertArrayNotHasKey('/convoca-enroll/v1/checkin/flush', $routes, 'sin licencia no hay endpoint PWA');
-    }
-
-    public function test_con_licencia_registra_la_ruta(): void
-    {
-        update_option(
-            'convoca_license',
-            array(
-                'key'      => 'TEST-LICENSE',
-                'status'   => 'active',
-                'type'     => 'unlimited',
-                'features' => array(),
-                'expires'  => '',
-            )
-        );
-
-        Checkin_PWA::init();
-        do_action('rest_api_init');
-
-        $routes = rest_get_server()->get_routes();
-        $this->assertArrayHasKey('/convoca-enroll/v1/checkin/flush', $routes);
-
-        delete_option('convoca_license');
+        $this->assertArrayHasKey('/convoca-enroll/v1/checkin/flush', $routes, 'la cola offline no depende de licencia');
     }
 }
