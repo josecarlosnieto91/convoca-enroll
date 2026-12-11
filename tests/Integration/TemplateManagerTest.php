@@ -34,9 +34,15 @@ class TemplateManagerTest extends IntegrationTestCase {
 	}
 
 	public function test_validate_valid_config(): void {
-		$config = Template_Manager::get_config( 'nature-classic' );
+		// El cartel editorial es la única plantilla de fábrica desde enroll#199; las del motor GD
+		// (`nature-classic` y compañía) se retiraron, así que ya no hay campo `layout.gd`.
+		$config = Template_Manager::get_config( 'actividad' );
 		$errors = Template_Manager::validate_config( $config );
 		$this->assertEmpty( $errors );
+	}
+
+	public function test_validate_config_nulo_no_revienta(): void {
+		$this->assertNull( Template_Manager::get_config( 'nature-classic' ), 'la plantilla retirada ya no existe' );
 	}
 
 	public function test_validate_invalid_config(): void {

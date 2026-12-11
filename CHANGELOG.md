@@ -1,3 +1,10 @@
+## [2.18.34] — 2026-12-11
+
+### Cambiado
+
+- **La integracion valida el cartel editorial, no la plantilla retirada**
+- test_validate_valid_config pedia nature-classic, retirada en enroll#199, y recibia null.
+
 ## [2.18.33] — 2026-12-11
 
 ### Cambiado
