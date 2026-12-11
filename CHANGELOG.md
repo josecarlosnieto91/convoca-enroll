@@ -1,3 +1,10 @@
+## [2.18.38] — 2026-12-12
+
+### Cambiado
+
+- **Capacidades por entrada con nombre propio y puente a manage_inscripciones**
+- Mapear edit_post/read_post/delete_post a una capacidad global mete esos nombres en post_type_meta_caps y tira el panel de todo el sitio: medido en la demo el 12/12/2026.
+
 ## [2.18.37] — 2026-12-12
 
 ### Cambiado

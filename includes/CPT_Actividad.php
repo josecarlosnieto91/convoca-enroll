@@ -96,6 +96,20 @@ class CPT_Actividad {
 		);
 	}
 
+	/**
+	 * Capacidades POR ENTRADA de la actividad.
+	 *
+	 * No pueden ser capacidades globales: WordPress mete el valor de `edit_post`/`read_post`/
+	 * `delete_post` en `$post_type_meta_caps`, y a partir de ahí cualquier `current_user_can()` de esa
+	 * capacidad SIN id de entrada se resuelve como `do_not_allow`. Medido en la demo el 12/12/2026:
+	 * al mapearlas a `manage_inscripciones`, el administrador se quedó sin `read` ni
+	 * `manage_options` y el panel entero dejó de abrirse. Van con nombre propio y se traducen a la
+	 * puerta real en `bridge_meta_caps()`.
+	 */
+	public const CAP_EDIT_ACTIVIDAD   = 'convoca_edit_actividad';
+	public const CAP_READ_ACTIVIDAD   = 'convoca_read_actividad';
+	public const CAP_DELETE_ACTIVIDAD = 'convoca_delete_actividad';
+
 	/** Evita pintar el formulario de inscripción dos veces en la misma petición. */
 	private static bool $formulario_pintado = false;
 
@@ -110,6 +124,7 @@ class CPT_Actividad {
 		add_action( 'wp_ajax_convoca_google_calendar_sync', array( $this, 'ajax_sync_google_calendar' ) );
 		add_action( 'wp_ajax_convoca_google_calendar_delete', array( $this, 'ajax_delete_google_calendar' ) );
 		add_action( 'wp_ajax_convoca_google_photos_create', array( $this, 'ajax_create_google_album' ) );
+		add_filter( 'map_meta_cap', array( $this, 'bridge_meta_caps' ), 9, 4 );
 		add_filter( 'map_meta_cap', array( $this, 'map_monitor_caps' ), 10, 4 );
 		add_filter( 'manage_actividad_posts_columns', array( $this, 'list_columns' ) );
 		add_action( 'manage_actividad_posts_custom_column', array( $this, 'list_custom_column' ), 10, 2 );
@@ -191,12 +206,9 @@ class CPT_Actividad {
 				'capability_type' => array( 'actividad', 'actividades' ),
 				'map_meta_cap'    => true,
 				'capabilities'    => array(
-					'edit_post'              => 'manage_inscripciones',
-					// NO usar 'read' aquí: WordPress mete este valor en $post_type_meta_caps y
-					// `current_user_can('read')` acaba resolviéndose como do_not_allow para TODO el
-					// mundo, administrador incluido (medido en la demo con otra tanda).
-					'read_post'              => 'manage_inscripciones',
-					'delete_post'            => 'manage_inscripciones',
+					'edit_post'              => self::CAP_EDIT_ACTIVIDAD,
+					'read_post'              => self::CAP_READ_ACTIVIDAD,
+					'delete_post'            => self::CAP_DELETE_ACTIVIDAD,
 					'edit_posts'             => 'manage_inscripciones',
 					'edit_others_posts'      => 'manage_inscripciones',
 					'edit_published_posts'   => 'manage_inscripciones',
@@ -669,6 +681,28 @@ class CPT_Actividad {
 		}
 
 		return ! empty( $ids ) ? array_map( 'intval', $ids ) : array( 0 );
+	}
+
+	/**
+	 * Traduce las capacidades por entrada de la actividad a la puerta real del producto.
+	 *
+	 * Va a prioridad 9 para que `map_monitor_caps` (10) siga decidiendo por objeto: un monitor
+	 * asignado edita, uno que no lo está no, y nadie borra desde el panel de monitores.
+	 *
+	 * @param array<int,string> $caps    Capacidades primitivas ya mapeadas.
+	 * @param string            $cap     Capacidad comprobada.
+	 * @param int               $user_id Usuario.
+	 * @param array<int,mixed>  $args    Argumentos; el primero es el ID de la actividad.
+	 * @return array<int,string>
+	 */
+	public function bridge_meta_caps( array $caps, string $cap, int $user_id, array $args ): array {
+		unset( $user_id, $args );
+
+		if ( in_array( $cap, array( self::CAP_EDIT_ACTIVIDAD, self::CAP_READ_ACTIVIDAD, self::CAP_DELETE_ACTIVIDAD ), true ) ) {
+			return array( 'manage_inscripciones' );
+		}
+
+		return $caps;
 	}
 
 	/**

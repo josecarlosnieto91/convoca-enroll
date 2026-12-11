@@ -225,9 +225,19 @@ final class TandaDiciembreTest extends TestCase {
 		$this->assertSame( array( 'actividad', 'actividades' ), $args['capability_type'] ?? null );
 		$this->assertTrue( ! empty( $args['map_meta_cap'] ) );
 		$this->assertSame( 'manage_inscripciones', $args['capabilities']['edit_posts'] ?? null );
-		$this->assertSame( 'manage_inscripciones', $args['capabilities']['edit_post'] ?? null );
-		// `read` está prohibido: revienta el acceso al panel de todo el sitio.
-		$this->assertSame( 'manage_inscripciones', $args['capabilities']['read_post'] ?? null );
+		// Las tres POR ENTRADA van con nombre propio, nunca con una capacidad global: si el valor es
+		// `manage_inscripciones` o `read`, WordPress lo mete en $post_type_meta_caps y la comprobación
+		// global se resuelve como do_not_allow para todo el sitio (medido en la demo el 12/12/2026).
+		$this->assertSame( \Convoca\Enroll\CPT_Actividad::CAP_EDIT_ACTIVIDAD, $args['capabilities']['edit_post'] ?? null );
+		$this->assertSame( \Convoca\Enroll\CPT_Actividad::CAP_READ_ACTIVIDAD, $args['capabilities']['read_post'] ?? null );
+		$this->assertSame( \Convoca\Enroll\CPT_Actividad::CAP_DELETE_ACTIVIDAD, $args['capabilities']['delete_post'] ?? null );
+		foreach ( array( 'edit_post', 'read_post', 'delete_post' ) as $por_entrada ) {
+			$this->assertNotContains(
+				$args['capabilities'][ $por_entrada ],
+				array( 'read', 'manage_inscripciones' ),
+				"{$por_entrada} no puede apuntar a una capacidad global"
+			);
+		}
 		$this->assertArrayNotHasKey( 'post', (array) ( $args['capability_type'] ?? array() ) );
 	}
 }
