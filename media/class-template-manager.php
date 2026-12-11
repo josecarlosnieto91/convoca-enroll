@@ -126,7 +126,18 @@ class Template_Manager {
 	 */
 	public static function get_config( mixed $slug_or_id ): ?array {
 		$tpl = self::get( $slug_or_id );
-		return $tpl ? $tpl['config'] : null;
+		if ( ! $tpl ) {
+			return null;
+		}
+
+		$config = $tpl['config'];
+
+		// Filas viejas con el JSON codificado dos veces: si sigue siendo texto, se abre otra vez.
+		if ( is_string( $config ) ) {
+			$config = json_decode( $config, true );
+		}
+
+		return is_array( $config ) ? $config : null;
 	}
 
 	/**

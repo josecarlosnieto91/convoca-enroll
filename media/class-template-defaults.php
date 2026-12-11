@@ -43,14 +43,28 @@ class Template_Defaults {
 		$table = $wpdb->prefix . 'convoca_media_templates';
 
 		// Only seed if no system templates exist
-		$existing = $wpdb->get_var( "SELECT COUNT(*) FROM {$table} WHERE is_system = 1" );
+		$existing = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$table} WHERE is_system = 1 AND config IS NOT NULL AND config <> ''" );
 		if ( $existing > 0 ) {
 			return;
 		}
 
 		$templates = self::get_defaults();
 		foreach ( $templates as $tpl ) {
-			$wpdb->replace( $table, $tpl, array( '%s', '%s', '%s', '%s', '%s', '%d' ) );
+			// Fila explícita: `is_system` tiene que ir a 1 o el guardián de arriba no ve la
+			// plantilla y la siembra en cada instalación; y el `config` se guarda como JSON, no
+			// como array (con `%s` un array se escribía vacío y `get_config()` devolvía null,
+			// que es lo que rompía la validación del cartel).
+			$fila = array(
+				'name'        => (string) ( $tpl['name'] ?? '' ),
+				'slug'        => (string) ( $tpl['slug'] ?? '' ),
+				'description' => (string) ( $tpl['description'] ?? '' ),
+				'config'      => is_array( $tpl['config'] ?? null )
+					? (string) wp_json_encode( $tpl['config'], JSON_UNESCAPED_UNICODE )
+					: (string) ( $tpl['config'] ?? '{}' ),
+				'is_system'   => 1,
+			);
+
+			$wpdb->replace( $table, $fila, array( '%s', '%s', '%s', '%s', '%d' ) );
 		}
 	}
 

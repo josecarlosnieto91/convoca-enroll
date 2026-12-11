@@ -1,3 +1,10 @@
+## [2.18.32] — 2026-12-11
+
+### Cambiado
+
+- **La plantilla del cartel se siembra con su configuracion**
+- La fila de la plantilla editorial se escribia sin is_system y con el config vacio: get_config() devolvia null y la validacion del cartel fallaba.
+
 ## [2.18.31] — 2026-12-11
 
 ### Cambiado
