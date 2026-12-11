@@ -1,3 +1,10 @@
+## [2.18.36] — 2026-12-11
+
+### Cambiado
+
+- **Las plantillas de fabrica se sincronizan una vez por version de plugin**
+- La siembra y la limpieza colgaban del DB_VERSION: un sitio con el esquema al dia se quedaba con las plantillas GD y sin el cartel.
+
 ## [2.18.35] — 2026-12-11
 
 ### Cambiado

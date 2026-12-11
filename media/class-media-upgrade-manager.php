@@ -32,17 +32,50 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 class Media_Upgrade_Manager {
 
+	/**
+	 * Opción que recuerda con qué versión se sincronizaron las plantillas de fábrica.
+	 */
+	private const OPCION_SINCRONIA = 'convoca_enroll_plantillas_sincronizadas';
+
 	public function __construct() {
 		add_action( 'admin_init', array( $this, 'check_upgrade' ) );
 	}
 
 	public function check_upgrade(): void {
 		$current = get_option( Media_Installer::DB_VERSION_OPTION, '0.0.0' );
+
 		if ( version_compare( $current, Media_Installer::DB_VERSION, '<' ) ) {
 			Media_Installer::install();
-			$this->retirar_plantillas_antiguas();
 		}
+
+		$this->sincronizar_plantillas_de_fabrica();
 	}
+
+	/**
+	 * Deja la tabla de plantillas como manda el producto: el cartel editorial y nada más.
+	 *
+	 * Va aparte del `DB_VERSION` a propósito. Antes, la limpieza y la siembra colgaban del cambio de
+	 * esquema, así que un sitio que ya tenía el esquema al día se quedaba con las plantillas del motor
+	 * GD para siempre —y sin el cartel— aunque actualizara el plugin. Medido en producción: cinco
+	 * plantillas retiradas y ninguna `actividad`. Ahora se sincroniza una vez por versión de plugin:
+	 * `seed()` es idempotente por slug y la limpieza solo toca las de sistema.
+	 *
+	 * @return void
+	 */
+	public function sincronizar_plantillas_de_fabrica(): void {
+		$hecho = (string) get_option( self::OPCION_SINCRONIA, '' );
+		$toca  = Media_Installer::DB_VERSION . '-' . ( defined( 'CONVOCA_ENROLL_VERSION' ) ? CONVOCA_ENROLL_VERSION : '0' );
+
+		if ( $hecho === $toca ) {
+			return;
+		}
+
+		Template_Defaults::seed();
+		$this->retirar_plantillas_antiguas();
+
+		update_option( self::OPCION_SINCRONIA, $toca, false );
+	}
+
 	/**
 	 * Retira las plantillas de fábrica que ya no se ofrecen.
 	 *
