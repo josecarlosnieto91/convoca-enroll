@@ -240,4 +240,26 @@ final class TandaDiciembreTest extends TestCase {
 		}
 		$this->assertArrayNotHasKey( 'post', (array) ( $args['capability_type'] ?? array() ) );
 	}
+
+	/**
+	 * Enroll aporta al panel las inscripciones pendientes, contadas como las cuenta el listado.
+	 *
+	 * core#150: misma meta, mismo tipo de entrada y mismo estado que el filtro de la pantalla; y el
+	 * enlace va ya filtrado, para que el número y el listado no puedan discrepar.
+	 */
+	public function test_las_inscripciones_pendientes_llegan_al_panel(): void {
+		$GLOBALS['_wp_stores']['get_var_cola'] = array( 7 );
+
+		$items = \Convoca\Enroll\CPT_Inscripcion::anunciar_pendientes( array() );
+
+		$this->assertArrayHasKey( 'inscripciones_pendientes', $items );
+		$this->assertSame( 7, $items['inscripciones_pendientes']['cuenta'] );
+		$this->assertStringContainsString( 'estado_filter=pendiente', $items['inscripciones_pendientes']['url'] );
+		$this->assertStringContainsString( 'pendientes de confirmar', $items['inscripciones_pendientes']['texto'] );
+
+		$consultas = implode( "\n", (array) ( $GLOBALS['db_prepares'] ?? array() ) );
+		$this->assertStringContainsString( 'pm.meta_key', $consultas, 'cuenta por la meta del estado' );
+		$this->assertStringContainsString( "post_type = 'inscripcion'", $consultas, 'mismo tipo que el listado' );
+		$this->assertStringContainsString( "post_status = 'publish'", $consultas, 'mismo estado de entrada' );
+	}
 }

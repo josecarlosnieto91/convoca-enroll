@@ -99,6 +99,51 @@ class CPT_Inscripcion {
 		add_action( 'load-post-new.php', array( __CLASS__, 'redirect_default_editor' ) );
 		add_action( 'load-post.php', array( __CLASS__, 'redirect_default_editor' ) );
 		add_action( 'save_post_inscripcion', array( __CLASS__, 'on_save_link_member' ), 10, 3 );
+		// Panel de Control: lo que hoy pide decisión (core#150).
+		add_filter( 'convoca_dashboard_pendientes', array( __CLASS__, 'anunciar_pendientes' ) );
+	}
+
+	/**
+	 * Cuenta las inscripciones en un estado, con el mismo criterio que el listado.
+	 *
+	 * Mismo tipo, mismo estado de entrada y misma meta que `Admin_Inscripciones` al filtrar: si se
+	 * contara de otra forma, el panel diría un número y el listado otro.
+	 *
+	 * @param string $estado Estado (`pendiente`, `pendiente_pago`…).
+	 * @return int
+	 */
+	public static function contar_por_estado( string $estado ): int {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- contador del panel, se refresca al abrirlo.
+		$total = $wpdb->get_var(
+			$wpdb->prepare(
+				"SELECT COUNT(*) FROM {$wpdb->postmeta} pm
+				 JOIN {$wpdb->posts} p ON p.ID = pm.post_id
+				 WHERE pm.meta_key = %s AND pm.meta_value = %s
+				   AND p.post_type = 'inscripcion' AND p.post_status = 'publish'",
+				self::META_PREFIX . 'estado',
+				$estado
+			)
+		);
+
+		return (int) $total;
+	}
+
+	/**
+	 * Aporta al panel las inscripciones pendientes de confirmar.
+	 *
+	 * @param array<string, array{texto: string, cuenta: int, url: string}> $items Avisos ya aportados.
+	 * @return array<string, array{texto: string, cuenta: int, url: string}>
+	 */
+	public static function anunciar_pendientes( array $items ): array {
+		$items['inscripciones_pendientes'] = array(
+			'texto'  => __( 'inscripciones pendientes de confirmar', 'convoca-enroll' ),
+			'cuenta' => self::contar_por_estado( 'pendiente' ),
+			'url'    => admin_url( 'admin.php?page=convoca-enroll&estado_filter=pendiente' ),
+		);
+
+		return $items;
 	}
 
 	/**

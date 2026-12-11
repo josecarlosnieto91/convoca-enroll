@@ -1,3 +1,10 @@
+## [2.18.39] — 2026-12-12
+
+### Cambiado
+
+- **Las inscripciones pendientes llegan al panel de control**
+- core#150: cuenta por la meta del estado con el mismo criterio que el listado y enlaza a la pantalla ya filtrada.
+
 ## [2.18.38] — 2026-12-12
 
 ### Cambiado
