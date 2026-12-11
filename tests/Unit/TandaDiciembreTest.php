@@ -160,4 +160,22 @@ final class TandaDiciembreTest extends TestCase {
 		$this->assertStringContainsString( 'Tel. %s', $fuente, 'el número sin rótulo se lee como parte del enlace' );
 		$this->assertStringContainsString( 'data-etiqueta="' . "' . esc_attr__( 'Contacto'", $fuente, 'la celda lleva su etiqueta en móvil' );
 	}
+
+	/**
+	 * Una fila sembrada sin configuración no deja `get_config()` a null: se sirve la de fábrica.
+	 *
+	 * La siembra antigua escribía el array de formatos sobre el `config` y dejaba la columna vacía;
+	 * `validate_config()` recibía null y reventaba en la suite de integración.
+	 */
+	public function test_la_configuracion_de_fabrica_del_cartel(): void {
+		require_once dirname( __DIR__, 2 ) . '/media/class-template-defaults.php';
+		require_once dirname( __DIR__, 2 ) . '/media/class-template-manager.php';
+
+		$config = \Convoca\Enroll\Media\Template_Manager::config_de_fabrica( 'actividad' );
+
+		$this->assertIsArray( $config, 'el cartel editorial tiene configuración de fábrica' );
+		$this->assertArrayHasKey( 'layers', $config );
+		$this->assertArrayHasKey( 'design_tokens', $config );
+		$this->assertNull( \Convoca\Enroll\Media\Template_Manager::config_de_fabrica( 'no-existe' ) );
+	}
 }

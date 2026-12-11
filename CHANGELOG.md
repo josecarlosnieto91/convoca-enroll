@@ -1,3 +1,10 @@
+## [2.18.33] — 2026-12-11
+
+### Cambiado
+
+- **get_config sirve la configuracion de fabrica si la fila esta vacia**
+- Las instalaciones sembradas con la version antigua dejan la columna config vacia: el cartel se validaba con null y reventaba. Ahora se cae a la configuracion de fabrica.
+
 ## [2.18.32] — 2026-12-11
 
 ### Cambiado

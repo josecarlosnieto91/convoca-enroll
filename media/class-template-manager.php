@@ -137,7 +137,37 @@ class Template_Manager {
 			$config = json_decode( $config, true );
 		}
 
-		return is_array( $config ) ? $config : null;
+		if ( is_array( $config ) && array() !== $config ) {
+			return $config;
+		}
+
+		// La fila está pero sin configuración —así la dejaba la siembra antigua—: se sirve la de
+		// fábrica, que es la que dibuja el cartel. Antes devolvía null y quien validaba reventaba.
+		return self::config_de_fabrica( (string) ( $tpl['slug'] ?? '' ) );
+	}
+
+	/**
+	 * Configuración de fábrica de una plantilla del sistema.
+	 *
+	 * @param string $slug Slug de la plantilla.
+	 * @return array<string,mixed>|null
+	 */
+	public static function config_de_fabrica( string $slug ): ?array {
+		foreach ( Template_Defaults::get_defaults() as $def ) {
+			if ( (string) ( $def['slug'] ?? '' ) !== $slug ) {
+				continue;
+			}
+
+			$config = $def['config'] ?? null;
+
+			if ( is_string( $config ) ) {
+				$config = json_decode( $config, true );
+			}
+
+			return is_array( $config ) ? $config : null;
+		}
+
+		return null;
 	}
 
 	/**
