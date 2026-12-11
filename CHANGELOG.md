@@ -1,3 +1,10 @@
+## [2.18.35] — 2026-12-11
+
+### Cambiado
+
+- **La plantilla del cartel se siembra por slug, tambien en sitios con las antiguas**
+- Medido en lugg: 3 plantillas del motor GD y ninguna 'actividad'; el guardia contaba cualquier plantilla de sistema y decia que ya estaba.
+
 ## [2.18.34] — 2026-12-11
 
 ### Cambiado

@@ -42,21 +42,33 @@ class Template_Defaults {
 		global $wpdb;
 		$table = $wpdb->prefix . 'convoca_media_templates';
 
-		// Only seed if no system templates exist
-		$existing = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$table} WHERE is_system = 1 AND config IS NOT NULL AND config <> ''" );
-		if ( $existing > 0 ) {
-			return;
-		}
-
 		$templates = self::get_defaults();
 		foreach ( $templates as $tpl ) {
-			// Fila explícita: `is_system` tiene que ir a 1 o el guardián de arriba no ve la
-			// plantilla y la siembra en cada instalación; y el `config` se guarda como JSON, no
-			// como array (con `%s` un array se escribía vacío y `get_config()` devolvía null,
-			// que es lo que rompía la validación del cartel).
+			$slug = (string) ( $tpl['slug'] ?? '' );
+			if ( '' === $slug ) {
+				continue;
+			}
+
+			// Se comprueba **por slug**, no «¿hay alguna plantilla de sistema?»: en un sitio que
+			// aún tiene las del motor GD la respuesta era «sí» y el cartel editorial no se sembraba
+			// nunca (medido en producción: tres filas antiguas, ninguna `actividad`). Y cuando la
+			// limpieza de la actualización borraba las viejas, el sitio se quedaba sin ninguna.
+			$ya = (int) $wpdb->get_var(
+				$wpdb->prepare(
+					"SELECT COUNT(*) FROM {$table} WHERE slug = %s AND is_system = 1 AND config IS NOT NULL AND config <> ''",
+					$slug
+				)
+			);
+			if ( $ya > 0 ) {
+				continue;
+			}
+
+			// Fila explícita: `is_system` tiene que ir a 1 (si no, la plantilla no se reconoce como
+			// de fábrica) y el `config` se guarda como JSON, no como array: con `%s` un array se
+			// escribía vacío y `get_config()` devolvía null, que es lo que reventaba al validar.
 			$fila = array(
 				'name'        => (string) ( $tpl['name'] ?? '' ),
-				'slug'        => (string) ( $tpl['slug'] ?? '' ),
+				'slug'        => $slug,
 				'description' => (string) ( $tpl['description'] ?? '' ),
 				'config'      => is_array( $tpl['config'] ?? null )
 					? (string) wp_json_encode( $tpl['config'], JSON_UNESCAPED_UNICODE )
