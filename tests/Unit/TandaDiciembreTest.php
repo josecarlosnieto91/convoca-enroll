@@ -178,4 +178,34 @@ final class TandaDiciembreTest extends TestCase {
 		$this->assertArrayHasKey( 'design_tokens', $config );
 		$this->assertNull( \Convoca\Enroll\Media\Template_Manager::config_de_fabrica( 'no-existe' ) );
 	}
+
+	/**
+	 * La sincronización de plantillas corre una vez por versión y no repite trabajo.
+	 *
+	 * Colgaba del `DB_VERSION`, así que en un sitio con el esquema al día no volvía a correr: se
+	 * quedaba con las plantillas retiradas y sin el cartel. Aquí se fija que siembre el cartel con
+	 * `is_system = 1` y que la segunda llamada no toque nada.
+	 */
+	public function test_la_sincronizacion_de_plantillas_corre_una_vez_por_version(): void {
+		require_once dirname( __DIR__, 2 ) . '/media/class-template-defaults.php';
+		require_once dirname( __DIR__, 2 ) . '/media/class-media-upgrade-manager.php';
+
+		$GLOBALS['_wp_stores']['options'] = array();
+		$GLOBALS['db_inserts']            = array();
+		$GLOBALS['_wp_stores']['get_var_cola'] = array( 0, 0 );
+
+		$gestor = new \Convoca\Enroll\Media\Media_Upgrade_Manager();
+		$gestor->sincronizar_plantillas_de_fabrica();
+
+		$this->assertNotEmpty( $GLOBALS['db_inserts'], 'siembra la plantilla de fábrica' );
+		$fila = $GLOBALS['db_inserts'][0]['datos'];
+		$this->assertSame( 'actividad', $fila['slug'] );
+		$this->assertSame( 1, $fila['is_system'] );
+		$this->assertIsString( $fila['config'], 'el config va como JSON, no como array' );
+		$this->assertNotSame( '', $fila['config'] );
+
+		$sembradas = count( $GLOBALS['db_inserts'] );
+		$gestor->sincronizar_plantillas_de_fabrica();
+		$this->assertCount( $sembradas, $GLOBALS['db_inserts'], 'la segunda vez no vuelve a sembrar' );
+	}
 }
