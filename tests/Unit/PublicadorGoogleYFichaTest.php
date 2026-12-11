@@ -35,9 +35,10 @@ final class PublicadorGoogleYFichaTest extends TestCase {
 	}
 
 	public function test_el_checkin_lee_la_clave_canonica_de_socio(): void {
-		$src = $this->fuente( 'admin/class-admin-checkin.php' );
+		// La tabla de asistencia vive ahora en el detalle del panel de monitores (enroll#206).
+		$src = $this->fuente( 'admin/class-admin-monitor-crm.php' );
 
-		$this->assertStringContainsString( "'_convoca_member_id'", $src );
-		$this->assertStringNotContainsString( "'_convoca_miembro_id'", $src );
+		$this->assertStringContainsString( "'member_id'", $src );
+		$this->assertStringNotContainsString( 'miembro_id', $src );
 	}
 }

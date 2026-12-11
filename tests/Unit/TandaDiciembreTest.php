@@ -1,0 +1,163 @@
+<?php
+/**
+ * Tanda de issues de diciembre: el escáner a pantalla completa, las etiquetas de las tablas en móvil
+ * y el ancho de las tarjetas de asistencia.
+ *
+ * Los tres defectos se midieron en un móvil real (390×844) y el verde de la suite no los veía: dos
+ * son de CSS y uno de la barra de administración, que el arnés no pinta. Aquí se vigila el contrato
+ * que sí se puede medir sin navegador —el HTML y el CSS que recibe la persona— para que no vuelva.
+ *
+ * @package Convoca\Enroll\Tests
+ */
+
+namespace Convoca\Enroll\Tests;
+
+use Convoca\Enroll\Checkin_Handler;
+use PHPUnit\Framework\TestCase;
+
+require_once dirname( __DIR__, 2 ) . '/includes/CPT_Inscripcion.php';
+require_once dirname( __DIR__, 2 ) . '/includes/CPT_Actividad.php';
+require_once dirname( __DIR__, 2 ) . '/includes/Checkin_Link.php';
+require_once dirname( __DIR__, 2 ) . '/includes/Checkin_Handler.php';
+
+/**
+ * Regresiones de la tanda de diciembre.
+ */
+final class TandaDiciembreTest extends TestCase {
+
+	/**
+	 * Estado global previo.
+	 *
+	 * @var array<string, mixed>
+	 */
+	private array $previo = array();
+
+	/**
+	 * Prepara el caso.
+	 */
+	protected function setUp(): void {
+		$this->previo = array(
+			'filters' => $GLOBALS['_wp_filters'] ?? array(),
+			'query'   => $GLOBALS['_wp_query_vars'] ?? array(),
+			'stores'  => $GLOBALS['_wp_stores'] ?? array(),
+		);
+
+		$GLOBALS['_wp_filters'] = array();
+		$GLOBALS['_wp_query_vars'] = array();
+		$GLOBALS['_wp_stores']  = array(
+			'options'    => array(),
+			'post_meta'  => array(),
+			'transients' => array(),
+			'posts'      => array(),
+			'usuarios'   => array(),
+		);
+	}
+
+	/**
+	 * Devuelve el estado global.
+	 */
+	protected function tearDown(): void {
+		$GLOBALS['_wp_filters']    = $this->previo['filters'];
+		$GLOBALS['_wp_query_vars'] = $this->previo['query'];
+		$GLOBALS['_wp_stores']     = $this->previo['stores'];
+	}
+
+	/**
+	 * El escáner es una pantalla de app y no hereda la barra de administración (enroll#203).
+	 *
+	 * La barra añade un `margin-top: 46px` al documento y deja el pie del escáner fuera del
+	 * viewport. El filtro va enganchado antes de que el núcleo arranque la barra.
+	 */
+	public function test_el_escaner_no_lleva_barra_de_administracion(): void {
+		$GLOBALS['_wp_query_vars'] = array( 'convoca_enroll_checkin_page' => 1 );
+
+		$handler = new Checkin_Handler();
+		$handler->desactivar_admin_bar_en_escaner();
+
+		$registrados = (array) ( $GLOBALS['_wp_filters']['show_admin_bar'][10] ?? array() );
+
+		$this->assertContains( '__return_false', $registrados, 'el escáner no debe pintar la barra' );
+	}
+
+	/**
+	 * El filtro de la barra solo se cierra en el escáner: en el resto del sitio se queda como está.
+	 */
+	public function test_la_barra_no_se_toca_fuera_del_escaner(): void {
+		$GLOBALS['_wp_query_vars'] = array();
+
+		$handler = new Checkin_Handler();
+		$handler->desactivar_admin_bar_en_escaner();
+
+		$this->assertArrayNotHasKey( 'show_admin_bar', (array) $GLOBALS['_wp_filters'] );
+	}
+
+	/**
+	 * El escáner se mide en `dvh` y el flex tiene permiso para encoger (enroll#203).
+	 */
+	public function test_el_escaner_cabe_en_el_viewport(): void {
+		$metodo = new \ReflectionMethod( Checkin_Handler::class, 'render_scanner_page' );
+
+		ob_start();
+		try {
+			$metodo->invoke( new Checkin_Handler() );
+		} finally {
+			$html = (string) ob_get_clean();
+		}
+
+		$this->assertStringContainsString( 'height: 100dvh', $html, 'con la barra del navegador, 100vh desborda' );
+		$this->assertStringContainsString( 'min-height: 0', $html, 'sin min-height el flex no encoge' );
+		$this->assertStringContainsString( 'env(safe-area-inset-bottom', $html, 'los controles respetan el área segura' );
+	}
+
+	/**
+	 * Todas las celdas de los informes llevan su etiqueta: en móvil la cabecera desaparece (enroll#204).
+	 */
+	public function test_las_tablas_de_informes_etiquetan_sus_celdas(): void {
+		$fuente = (string) file_get_contents( dirname( __DIR__, 2 ) . '/admin/class-admin-reports.php' );
+
+		preg_match_all( '/<td\b([^>]*)>/', $fuente, $coincidencias );
+
+		$sin_etiqueta = array();
+		foreach ( $coincidencias[1] as $atributos ) {
+			if ( false !== strpos( $atributos, 'colspan' ) ) {
+				continue; // La fila de «sin datos» ocupa la tabla entera: no es una columna.
+			}
+			if ( false === strpos( $atributos, 'data-etiqueta' ) ) {
+				$sin_etiqueta[] = trim( $atributos );
+			}
+		}
+
+		$this->assertSame( array(), $sin_etiqueta, 'hay celdas que en móvil se quedan sin nombre' );
+	}
+
+	/**
+	 * El CSS convierte la tabla en tarjetas a ancho completo y pinta la etiqueta solo si existe (enroll#205).
+	 */
+	public function test_el_css_de_tarjetas_ocupa_el_ancho_y_etiqueta_solo_lo_que_la_tiene(): void {
+		$css = (string) file_get_contents( dirname( __DIR__, 2 ) . '/assets/css/convoca-enroll-admin.css' );
+
+		$this->assertMatchesRegularExpression(
+			'/\.conv-admin table\.wp-list-table tbody\s*\{[^}]*display:\s*block/s',
+			$css,
+			'sin esto el tbody se queda a 258 de 368 px'
+		);
+		$this->assertStringContainsString( 'td[data-etiqueta]::before', $css, 'una fila sin datos no debe empezar por «: »' );
+		$this->assertMatchesRegularExpression(
+			'/\.conv-checkin-stats a\s*\{[^}]*color:\s*#fff/s',
+			$css,
+			'los enlaces de la cabecera de cifras eran ilegibles (1,22:1)'
+		);
+	}
+
+	/**
+	 * El teléfono del inscrito se anuncia como teléfono y no se pega al enlace (enroll#205).
+	 *
+	 * La tabla vive ahora en el detalle del panel de monitores (enroll#206).
+	 */
+	public function test_el_telefono_lleva_etiqueta_en_la_tarjeta(): void {
+		$fuente = (string) file_get_contents( dirname( __DIR__, 2 ) . '/admin/class-admin-monitor-crm.php' );
+
+		$this->assertStringContainsString( 'Tel. %s', $fuente, 'el número sin rótulo se lee como parte del enlace' );
+		$this->assertStringContainsString( 'data-etiqueta="' . "' . esc_attr__( 'Contacto'", $fuente, 'la celda lleva su etiqueta en móvil' );
+	}
+}

@@ -72,6 +72,13 @@ final class AdminActividadesSaveTest extends TestCase {
 		$GLOBALS['convoca_test_caps']  = array();
 		$GLOBALS['_wp_posts_creados']  = array();
 		$_POST                         = array();
+
+		// Lo que siembra esta suite y no limpiaba: la cola de `get_posts()` y el mapa de tipos se
+		// los comía la siguiente clase. Antes lo tapaba otra suite que vaciaba el estado global;
+		// al retirarla (enroll#206) el veneno salió a la luz: AdminInscripcionFormTest dejó de ver
+		// sus actividades. Se limpia donde se ensucia.
+		$GLOBALS['convoca_test_get_posts_cola'] = null;
+		unset( $GLOBALS['convoca_test_tipos'][61] );
 	}
 
 	/**

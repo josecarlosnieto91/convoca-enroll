@@ -1,3 +1,14 @@
+## [2.18.31] — 2026-12-11
+
+### Cambiado
+
+- **El escáner cabe en el móvil, la asistencia vive en un solo sitio y los informes se leen**
+- enroll#203: sin barra de administración y con 100dvh en el escáner.
+- enroll#204: data-etiqueta en las tablas de informes.
+- enroll#205: tbody a bloque, enlaces legibles y teléfono con rótulo.
+- enroll#206: control de asistencia en el detalle del panel; se retira la pantalla Asistencia.
+- enroll#207: un solo listado de actividades y una acción Asistencia por fila.
+
 ## [2.18.30] — 2026-12-11
 
 ### Corregido

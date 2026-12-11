@@ -31,9 +31,26 @@ class Checkin_Handler {
 
 	public function __construct() {
 		add_action( 'init', array( $this, 'register_rewrite_rules' ) );
+		add_action( 'template_redirect', array( $this, 'desactivar_admin_bar_en_escaner' ), 1 );
 		add_action( 'template_redirect', array( $this, 'handle_checkin_page' ) );
 		add_action( 'wp_ajax_convoca_qr_checkin', array( $this, 'ajax_qr_checkin' ) );
 		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_checkin_assets' ) );
+	}
+
+	/**
+	 * El escáner es una pantalla de app: no lleva la barra de administración.
+	 *
+	 * La barra añade un `margin-top: 46px` al documento y deja el pie del escáner
+	 * (panel manual y controles) fuera del viewport (enroll#203). Va con prioridad 1
+	 * porque es el propio núcleo quien arranca la barra en `template_redirect` con la 10:
+	 * filtrarla desde el render ya llega tarde.
+	 */
+	public function desactivar_admin_bar_en_escaner(): void {
+		if ( ! get_query_var( 'convoca_enroll_checkin_page' ) ) {
+			return;
+		}
+
+		add_filter( 'show_admin_bar', '__return_false' );
 	}
 
 	/**
@@ -251,6 +268,7 @@ class Checkin_Handler {
 					margin: 0;
 					padding: 0;
 					height: 100vh;
+					height: 100dvh; /* Con la barra del navegador, 100vh desborda (enroll#203). */
 					overflow: hidden;
 				}
 
@@ -258,6 +276,7 @@ class Checkin_Handler {
 					display: flex;
 					flex-direction: column;
 					height: 100%;
+					min-height: 0; /* Sin esto el flex no encoge y el pie sale del viewport. */
 					max-width: 500px;
 					margin: 0 auto;
 					position: relative;
@@ -277,6 +296,7 @@ class Checkin_Handler {
 
 				.scanner-wrapper {
 					flex: 1;
+					min-height: 0; /* El flex necesita permiso explícito para encoger. */
 					position: relative;
 					background: #000;
 					display: flex;
@@ -285,7 +305,7 @@ class Checkin_Handler {
 					overflow: hidden;
 				}
 
-				#reader { width: 100% !important; height: 100% !important; border: none !important; }
+				#reader { width: 100% !important; height: 100% !important; min-height: 0 !important; border: none !important; }
 				#reader__scan_region video { object-fit: cover !important; width: 100% !important; height: 100% !important; }
 
 				/* Hide default UI elements from library */
@@ -294,7 +314,7 @@ class Checkin_Handler {
 
 				.overlay-controls {
 					position: absolute;
-					bottom: 40px;
+					bottom: calc(40px + env(safe-area-inset-bottom, 0px));
 					left: 0;
 					right: 0;
 					display: flex;
@@ -302,6 +322,7 @@ class Checkin_Handler {
 					align-items: center;
 					gap: 15px;
 					z-index: 50;
+					padding: 0 8px;
 				}
 
 				.status-badge {

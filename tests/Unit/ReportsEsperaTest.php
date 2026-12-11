@@ -127,7 +127,7 @@ final class ReportsEsperaTest extends TestCase {
 		$html = $this->pintar();
 
 		$this->assertStringContainsString( 'Ruta', $html );
-		$this->assertStringContainsString( '<td>4</td>', $html, 'cuatro en espera' );
+		$this->assertStringContainsString( '<td data-etiqueta="Personas en espera">4</td>', $html, 'cuatro en espera' );
 		$this->assertStringContainsString( '20%', $html, '1 de 5 pasaron: 20 %' );
 
 		// Y una sola consulta: sin `SELECT DISTINCT` sobre todo `postmeta` ni una por actividad.
@@ -144,7 +144,7 @@ final class ReportsEsperaTest extends TestCase {
 		$this->assertCount( 0, $sueltas, 'sin el DISTINCT sobre todo postmeta' );
 		// La vista castea a `(float)`: 'N/A' acaba pintado como «0», que se lee como «0 días». Se fija el
 		// comportamiento actual y se deja anotado como defecto a decidir (no se cambia producto desde una prueba).
-		$this->assertStringContainsString( '<td>0</td>', $html, 'el tiempo medio sale como 0, no como N/A' );
+		$this->assertStringContainsString( '<td data-etiqueta="Tiempo medio de espera (días)">0</td>', $html, 'el tiempo medio sale como 0, no como N/A' );
 	}
 
 	/**

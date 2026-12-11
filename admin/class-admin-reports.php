@@ -359,19 +359,19 @@ class Admin_Reports {
 							: esc_html( $act['title'] );
 						?>
 						<tr class="<?php echo esc_attr( $row_class ); ?>">
-							<td><strong><?php echo wp_kses_post( $convoca_titulo ); ?></strong></td>
-						<td><?php echo esc_html( date_i18n( 'd/m/Y', strtotime( $act['fecha'] ) ) ); ?></td>
-						<td><?php echo (int) $act['plazas_totales']; ?></td>
-						<td><?php echo (int) $act['confirmadas']; ?></td>
-						<td><?php echo (int) $act['plazas_disponibles']; ?></td>
-						<td>
-							<div class="conv-progress-bar" style="width: 100px; background: #eee; height: 10px; border-radius: 5px; position: relative;">
-								<div style="width: <?php echo (int) min( 100, $pct ); ?>%; background: <?php echo $pct >= 90 ? '#4caf50' : ( $pct < 30 ? '#ff9800' : '#2196f3' ); ?>; height: 100%; border-radius: 5px;"></div>
-								<span style="font-size: 10px; position: absolute; right: -35px; top: -3px;"><?php echo esc_html( (string) $pct ); ?>%</span>
-							</div>
-						</td>
-						<td><?php echo (int) $act['asistentes']; ?></td>
-					</tr>
+							<td data-etiqueta="<?php esc_attr_e( 'Actividad', 'convoca-enroll' ); ?>"><strong><?php echo wp_kses_post( $convoca_titulo ); ?></strong></td>
+							<td data-etiqueta="<?php esc_attr_e( 'Fecha', 'convoca-enroll' ); ?>"><?php echo esc_html( date_i18n( 'd/m/Y', strtotime( $act['fecha'] ) ) ); ?></td>
+							<td data-etiqueta="<?php esc_attr_e( 'Plazas totales', 'convoca-enroll' ); ?>"><?php echo (int) $act['plazas_totales']; ?></td>
+							<td data-etiqueta="<?php esc_attr_e( 'Ocupadas', 'convoca-enroll' ); ?>"><?php echo (int) $act['confirmadas']; ?></td>
+							<td data-etiqueta="<?php esc_attr_e( 'Disponibles', 'convoca-enroll' ); ?>"><?php echo (int) $act['plazas_disponibles']; ?></td>
+							<td data-etiqueta="<?php esc_attr_e( '% Ocupación', 'convoca-enroll' ); ?>">
+								<div class="conv-progress-bar" style="width: 100px; background: #eee; height: 10px; border-radius: 5px; position: relative;">
+									<div style="width: <?php echo (int) min( 100, $pct ); ?>%; background: <?php echo $pct >= 90 ? '#4caf50' : ( $pct < 30 ? '#ff9800' : '#2196f3' ); ?>; height: 100%; border-radius: 5px;"></div>
+									<span style="font-size: 10px; position: absolute; right: -35px; top: -3px;"><?php echo esc_html( (string) $pct ); ?>%</span>
+								</div>
+							</td>
+							<td data-etiqueta="<?php esc_attr_e( 'Asistentes reales', 'convoca-enroll' ); ?>"><?php echo (int) $act['asistentes']; ?></td>
+						</tr>
 									<?php
 				endforeach;
 endif;
@@ -643,10 +643,10 @@ endif;
 					foreach ( $activities as $act ) :
 						?>
 					<tr>
-						<td><strong><?php echo esc_html( $act['title'] ); ?></strong></td>
-						<td><?php echo (int) $act['en_espera']; ?></td>
-						<td><?php echo (float) $act['ratio_promocion']; ?>%</td>
-						<td><?php echo (float) $act['tiempo_medio']; ?></td>
+						<td data-etiqueta="<?php esc_attr_e( 'Actividad', 'convoca-enroll' ); ?>"><strong><?php echo esc_html( $act['title'] ); ?></strong></td>
+						<td data-etiqueta="<?php esc_attr_e( 'Personas en espera', 'convoca-enroll' ); ?>"><?php echo (int) $act['en_espera']; ?></td>
+						<td data-etiqueta="<?php esc_attr_e( 'Ratio de promoción', 'convoca-enroll' ); ?>"><?php echo (float) $act['ratio_promocion']; ?>%</td>
+						<td data-etiqueta="<?php esc_attr_e( 'Tiempo medio de espera (días)', 'convoca-enroll' ); ?>"><?php echo (float) $act['tiempo_medio']; ?></td>
 					</tr>
 									<?php
 									endforeach;
@@ -744,16 +744,16 @@ endif;
 						$total_general += $fin['total'];
 						?>
 					<tr>
-						<td><strong><?php echo esc_html( $fin['title'] ); ?></strong></td>
-						<td><?php echo number_format( $fin['total'], 2, ',', '.' ); ?> €</td>
-						<td><?php echo number_format( $fin['tarjeta'], 2, ',', '.' ); ?> €</td>
-						<td><?php echo number_format( $fin['bizum'], 2, ',', '.' ); ?> €</td>
-						<td><span style="color: #f44336;"><?php echo number_format( $fin['pendiente'], 2, ',', '.' ); ?> €</span></td>
+						<td data-etiqueta="<?php esc_attr_e( 'Actividad', 'convoca-enroll' ); ?>"><strong><?php echo esc_html( $fin['title'] ); ?></strong></td>
+						<td data-etiqueta="<?php esc_attr_e( 'Ingresos totales (€)', 'convoca-enroll' ); ?>"><?php echo number_format( $fin['total'], 2, ',', '.' ); ?> €</td>
+						<td data-etiqueta="<?php esc_attr_e( 'Tarjeta (€)', 'convoca-enroll' ); ?>"><?php echo number_format( $fin['tarjeta'], 2, ',', '.' ); ?> €</td>
+						<td data-etiqueta="<?php esc_attr_e( 'Bizum (€)', 'convoca-enroll' ); ?>"><?php echo number_format( $fin['bizum'], 2, ',', '.' ); ?> €</td>
+						<td data-etiqueta="<?php esc_attr_e( 'Pendientes de cobro (€)', 'convoca-enroll' ); ?>"><span style="color: #f44336;"><?php echo number_format( $fin['pendiente'], 2, ',', '.' ); ?> €</span></td>
 					</tr>
 									<?php endforeach; ?>
 				<tr style="background: #f9f9f9; font-weight: bold;">
-					<td>TOTAL GENERAL</td>
-					<td><?php echo number_format( $total_general, 2, ',', '.' ); ?> €</td>
+					<td data-etiqueta="<?php esc_attr_e( 'Total', 'convoca-enroll' ); ?>">TOTAL GENERAL</td>
+					<td data-etiqueta="<?php esc_attr_e( 'Ingresos totales (€)', 'convoca-enroll' ); ?>"><?php echo number_format( $total_general, 2, ',', '.' ); ?> €</td>
 					<td colspan="3"></td>
 				</tr>
 				<?php endif; ?>
@@ -864,11 +864,11 @@ endif;
 					foreach ( $activities as $row ) :
 						?>
 					<tr>
-						<td><strong><?php echo esc_html( (string) $row['monitor'] ); ?></strong></td>
-						<td><?php echo esc_html( (string) $row['actividad'] ); ?></td>
-						<td><?php echo (int) $row['confirmadas']; ?></td>
-						<td><?php echo (int) $row['canceladas']; ?></td>
-						<td><?php echo (int) $row['checkins']; ?></td>
+						<td data-etiqueta="<?php esc_attr_e( 'Monitor', 'convoca-enroll' ); ?>"><strong><?php echo esc_html( (string) $row['monitor'] ); ?></strong></td>
+						<td data-etiqueta="<?php esc_attr_e( 'Actividad', 'convoca-enroll' ); ?>"><?php echo esc_html( (string) $row['actividad'] ); ?></td>
+						<td data-etiqueta="<?php esc_attr_e( 'Confirmaciones', 'convoca-enroll' ); ?>"><?php echo (int) $row['confirmadas']; ?></td>
+						<td data-etiqueta="<?php esc_attr_e( 'Cancelaciones', 'convoca-enroll' ); ?>"><?php echo (int) $row['canceladas']; ?></td>
+						<td data-etiqueta="<?php esc_attr_e( 'Check-ins', 'convoca-enroll' ); ?>"><?php echo (int) $row['checkins']; ?></td>
 					</tr>
 									<?php
 									endforeach;
@@ -1056,12 +1056,12 @@ endif;
 					foreach ( $memoria as $row ) :
 						?>
 					<tr>
-						<td><strong><?php echo esc_html( $row['title'] ); ?></strong></td>
-						<td><?php echo esc_html( date_i18n( 'd/m/Y', strtotime( $row['fecha'] ) ) ); ?></td>
-						<td><?php echo esc_html( $row['responsables'] ); ?></td>
-						<td><?php echo (int) $row['participantes']; ?></td>
-						<td><?php echo (int) $row['socios']; ?></td>
-						<td><?php echo esc_html( $row['ubicacion'] ); ?></td>
+						<td data-etiqueta="<?php esc_attr_e( 'Actividad', 'convoca-enroll' ); ?>"><strong><?php echo esc_html( $row['title'] ); ?></strong></td>
+						<td data-etiqueta="<?php esc_attr_e( 'Fecha', 'convoca-enroll' ); ?>"><?php echo esc_html( date_i18n( 'd/m/Y', strtotime( $row['fecha'] ) ) ); ?></td>
+						<td data-etiqueta="<?php esc_attr_e( 'Responsables', 'convoca-enroll' ); ?>"><?php echo esc_html( $row['responsables'] ); ?></td>
+						<td data-etiqueta="<?php esc_attr_e( 'Participantes', 'convoca-enroll' ); ?>"><?php echo (int) $row['participantes']; ?></td>
+						<td data-etiqueta="<?php esc_attr_e( 'Socios/as', 'convoca-enroll' ); ?>"><?php echo (int) $row['socios']; ?></td>
+						<td data-etiqueta="<?php esc_attr_e( 'Ubicación', 'convoca-enroll' ); ?>"><?php echo esc_html( $row['ubicacion'] ); ?></td>
 					</tr>
 									<?php
 									endforeach;
@@ -1211,13 +1211,13 @@ endif;
 					foreach ( $activities as $act ) :
 						?>
 					<tr>
-						<td><strong><a href="<?php echo esc_url( admin_url( 'edit.php?post_type=convoca_evaluacion&filter_actividad=' . $act['id'] ) ); ?>"><?php echo esc_html( $act['title'] ); ?></a></strong></td>
-						<td><?php echo (int) $act['count']; ?></td>
-						<td><?php echo number_format( $act['media_global'], 1 ); ?>/5</td>
-						<td><?php echo number_format( $act['gestion'], 1 ); ?>/5</td>
-						<td><?php echo number_format( $act['instalaciones'], 1 ); ?>/5</td>
-						<td><?php echo number_format( $act['participantes'], 1 ); ?>/5</td>
-						<td><?php echo number_format( $act['comunicacion'], 1 ); ?>/5</td>
+						<td data-etiqueta="<?php esc_attr_e( 'Actividad', 'convoca-enroll' ); ?>"><strong><a href="<?php echo esc_url( admin_url( 'edit.php?post_type=convoca_evaluacion&filter_actividad=' . $act['id'] ) ); ?>"><?php echo esc_html( $act['title'] ); ?></a></strong></td>
+						<td data-etiqueta="<?php esc_attr_e( 'Nº Evals', 'convoca-enroll' ); ?>"><?php echo (int) $act['count']; ?></td>
+						<td data-etiqueta="<?php esc_attr_e( 'Media Global', 'convoca-enroll' ); ?>"><?php echo number_format( $act['media_global'], 1 ); ?>/5</td>
+						<td data-etiqueta="<?php esc_attr_e( 'Gestión', 'convoca-enroll' ); ?>"><?php echo number_format( $act['gestion'], 1 ); ?>/5</td>
+						<td data-etiqueta="<?php esc_attr_e( 'Instalaciones', 'convoca-enroll' ); ?>"><?php echo number_format( $act['instalaciones'], 1 ); ?>/5</td>
+						<td data-etiqueta="<?php esc_attr_e( 'Participantes', 'convoca-enroll' ); ?>"><?php echo number_format( $act['participantes'], 1 ); ?>/5</td>
+						<td data-etiqueta="<?php esc_attr_e( 'Comunicación', 'convoca-enroll' ); ?>"><?php echo number_format( $act['comunicacion'], 1 ); ?>/5</td>
 					</tr>
 									<?php
 									endforeach;

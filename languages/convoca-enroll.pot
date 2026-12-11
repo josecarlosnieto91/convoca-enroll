@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "POT-Creation-Date: 2026-12-10T23:16:34+00:00\n"
-"Project-Id-Version: Convoca Enroll 2.18.30\n"
+"Project-Id-Version: Convoca Enroll 2.18.31\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/convoca-enroll\n"
 "X-Domain: convoca-enroll\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -3664,4 +3664,86 @@ msgstr ""
 #: blocks/panel-reservas/block.json
 msgctxt "block keyword"
 msgid "consultar"
+msgstr ""
+
+#: admin/class-admin-reports.php
+msgid "% Ocupación"
+msgstr ""
+
+#: admin/class-admin-monitor-crm.php
+#, php-format
+msgid "Actividad: %s"
+msgstr ""
+
+#: admin/class-admin-reports.php
+msgid "Asistentes reales"
+msgstr ""
+
+#: admin/class-admin-reports.php
+msgid "Bizum (€)"
+msgstr ""
+
+#: admin/class-admin-reports.php
+msgid "Cancelaciones"
+msgstr ""
+
+#: admin/class-admin-reports.php
+msgid "Check-ins"
+msgstr ""
+
+#: admin/class-admin-reports.php
+msgid "Confirmaciones"
+msgstr ""
+
+#: admin/class-admin-reports.php
+msgid "Disponibles"
+msgstr ""
+
+#: admin/class-admin-reports.php
+msgid "Ingresos totales (€)"
+msgstr ""
+
+#: admin/class-admin-reports.php
+msgid "Monitor"
+msgstr ""
+
+#: admin/class-admin-reports.php
+msgid "Ocupadas"
+msgstr ""
+
+#: admin/class-admin-reports.php
+msgid "Pendientes de cobro (€)"
+msgstr ""
+
+#: admin/class-admin-reports.php
+msgid "Personas en espera"
+msgstr ""
+
+#: admin/class-admin-reports.php
+msgid "Plazas totales"
+msgstr ""
+
+#: admin/class-admin-reports.php
+msgid "Ratio de promoción"
+msgstr ""
+
+#: admin/class-admin-reports.php
+msgid "Socios/as"
+msgstr ""
+
+#: admin/class-admin-reports.php
+msgid "Tarjeta (€)"
+msgstr ""
+
+#: admin/class-admin-monitor-crm.php
+#, php-format
+msgid "Tel. %s"
+msgstr ""
+
+#: admin/class-admin-reports.php
+msgid "Tiempo medio de espera (días)"
+msgstr ""
+
+#: admin/class-admin-reports.php
+msgid "Total"
 msgstr ""

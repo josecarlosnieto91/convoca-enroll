@@ -43,6 +43,36 @@ class Admin_Page {
 		add_action( 'admin_post_convoca_enroll_export_inscripciones_pdf', array( $this, 'handle_export_inscripciones_pdf' ) );
 		add_action( 'admin_post_convoca_enroll_retry_email', array( $this, 'handle_retry_email' ) );
 		add_action( 'wp_ajax_convoca_save_nota', array( $this, 'ajax_save_nota' ) );
+		add_filter( 'admin_body_class', array( $this, 'clase_listado_actividades' ) );
+	}
+
+	/**
+	 * El listado del CPT de actividades es la pantalla de trabajo del monitor (enroll#207).
+	 *
+	 * La hoja de estilos del plugin convierte las tablas en tarjetas por debajo de 480 px, pero
+	 * cuelga de `.conv-admin`, que en las pantallas propias es el `div.wrap`. Aquí hay que poner
+	 * la clase en el `body`.
+	 *
+	 * @param string $clases Clases del body.
+	 * @return string
+	 */
+	public function clase_listado_actividades( $clases ) {
+		if ( ! $this->es_listado_actividades() ) {
+			return (string) $clases;
+		}
+
+		return trim( (string) $clases . ' conv-admin' );
+	}
+
+	/**
+	 * ¿Estamos en el listado del CPT de actividades?
+	 */
+	private function es_listado_actividades(): bool {
+		global $pagenow;
+
+		return 'edit.php' === $pagenow
+			&& isset( $_GET['post_type'] )
+			&& 'actividad' === sanitize_key( wp_unslash( $_GET['post_type'] ) );
 	}
 
 	/**
@@ -159,7 +189,8 @@ class Admin_Page {
 		);
 
 		// Quien entra con rol de monitor aterriza en su herramienta, no en el escritorio (enroll#188):
-		// al hacer login y al pasar por `index.php`. El administrador no se toca.
+		// al hacer login y al pasar por `index.php`. El administrador no se toca. El destino es el
+		// listado de actividades del CPT, que ya le enseña solo las suyas (enroll#207).
 		add_filter(
 			'login_redirect',
 			static function ( $destino, $pedido, $usuario ) {
@@ -169,7 +200,7 @@ class Admin_Page {
 					&& in_array( 'monitor_actividad', (array) $usuario->roles, true )
 					&& ! in_array( 'administrator', (array) $usuario->roles, true )
 				) {
-					return admin_url( 'admin.php?page=conv-checkin' );
+					return admin_url( 'edit.php?post_type=actividad' );
 				}
 
 				return (string) $destino;
@@ -194,22 +225,15 @@ class Admin_Page {
 
 				$roles = (array) $usuario->roles;
 				if ( in_array( 'monitor_actividad', $roles, true ) && ! in_array( 'administrator', $roles, true ) ) {
-					wp_safe_redirect( admin_url( 'admin.php?page=conv-checkin' ) );
+					wp_safe_redirect( admin_url( 'edit.php?post_type=actividad' ) );
 					exit;
 				}
 			}
 		);
 
-		// «Asistencia» y no «Check-in»: es el hub desde el que se ve la lista, se marca a mano y se
-		// abre el escáner (enroll#188).
-		add_submenu_page(
-			'convoca-enroll',
-			__( 'Asistencia', 'convoca-enroll' ),
-			__( 'Asistencia', 'convoca-enroll' ),
-			'convoca_manage_checkin',
-			'conv-checkin',
-			array( Admin_Checkin::class, 'render' )
-		);
+		// «Asistencia» ya no es una pantalla propia: el control vive en el detalle de la actividad
+		// (`conv-monitor-crm`, enroll#206) y la URL vieja la reenvía `Admin_Monitor_CRM` en
+		// `admin_init`. Aquí quedaba un submenú que llevaba a un cuarto camino al mismo sitio.
 
 		// La lista de evaluaciones es la del propio CPT: se enlaza directamente en vez
 		// de registrar una página que reenvía. Un `wp_safe_redirect()` dentro del
@@ -278,6 +302,13 @@ class Admin_Page {
 	/* ── Assets ────────────────────────────────── */
 
 	public function assets( string $hook ): void {
+		// El listado del CPT de actividades es la pantalla de actividades del monitor: lleva la
+		// misma hoja para que la tabla se lea como tarjetas en móvil (enroll#207).
+		if ( 'edit.php' === $hook && $this->es_listado_actividades() ) {
+			wp_enqueue_style( 'conv-admin', CONVOCA_ENROLL_URL . 'assets/css/convoca-enroll-admin.css', array( 'convoca-core' ), CONVOCA_ENROLL_VERSION );
+			return;
+		}
+
 		if ( strpos( $hook, 'conv-' ) === false && strpos( $hook, 'page_conv' ) === false ) {
 			return;
 		}

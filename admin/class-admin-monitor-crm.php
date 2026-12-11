@@ -31,23 +31,62 @@ class Admin_Monitor_CRM {
 
 	public function __construct() {
 		add_action( 'admin_menu', array( $this, 'register_menu' ) );
+		add_action( 'admin_init', array( $this, 'redirigir_pantallas_retiradas' ) );
 		add_action( 'admin_init', array( $this, 'handle_actions' ) );
 		add_action( 'admin_init', array( $this, 'handle_exports' ) );
 		add_action( 'wp_ajax_convoca_mark_attendance', array( $this, 'ajax_mark_attendance' ) );
 	}
 
 	/**
-	 * Register the "Mis actividades" sub-menu.
+	 * Registra el detalle de actividad y lo esconde del menú.
+	 *
+	 * «Mis actividades» era un segundo listado de lo mismo que ya enseña el listado del CPT
+	 * (enroll#207): se queda el nativo y este detalle pasa a ser la pantalla de asistencia.
+	 * La página sigue registrada —los enlaces y marcadores viejos no se rompen— pero no pinta
+	 * entrada de menú.
 	 */
 	public function register_menu(): void {
 		add_submenu_page(
 			'convoca-enroll',
-			__( 'Mis actividades', 'convoca-enroll' ),
-			__( 'Mis actividades', 'convoca-enroll' ),
+			__( 'Actividad', 'convoca-enroll' ),
+			__( 'Actividad', 'convoca-enroll' ),
 			'manage_inscripciones',
 			'conv-monitor-crm',
 			array( $this, 'render_page' )
 		);
+
+		remove_submenu_page( 'convoca-enroll', 'conv-monitor-crm' );
+	}
+
+	/**
+	 * Las pantallas retiradas llevan a su sustituta.
+	 *
+	 * - `conv-monitor-crm` sin actividad → listado del CPT (antes: «Mis actividades»).
+	 * - `conv-checkin[&actividad_id=N]` → detalle del panel (antes: la pantalla «Asistencia»).
+	 *
+	 * Va en `admin_init` y no en el callback de la página: allí las cabeceras ya están enviadas
+	 * y el `wp_safe_redirect()` no sale.
+	 */
+	public function redirigir_pantallas_retiradas(): void {
+		$pagina = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
+
+		if ( ! in_array( $pagina, array( 'conv-monitor-crm', 'conv-checkin' ), true ) ) {
+			return;
+		}
+
+		$actividad_id = isset( $_GET['actividad_id'] ) ? (int) $_GET['actividad_id'] : 0;
+
+		if ( $actividad_id > 0 ) {
+			if ( 'conv-checkin' === $pagina ) {
+				wp_safe_redirect( admin_url( 'admin.php?page=conv-monitor-crm&actividad_id=' . $actividad_id ), 301 );
+				exit;
+			}
+
+			return; // El detalle se sirve en esta misma página.
+		}
+
+		wp_safe_redirect( admin_url( 'edit.php?post_type=actividad' ), 301 );
+		exit;
 	}
 
 	/**
@@ -290,104 +329,14 @@ class Admin_Monitor_CRM {
 	public function render_page(): void {
 		$actividad_id = isset( $_GET['actividad_id'] ) ? (int) $_GET['actividad_id'] : 0;
 
-		echo '<div class="wrap conv-crm-wrap">';
+		echo '<div class="wrap conv-admin conv-crm-wrap">';
 
-		if ( $actividad_id ) {
-			$this->render_activity_panel( $actividad_id );
-		} else {
-			$this->render_activities_list();
-		}
+		// Un `wp_safe_redirect()` aquí no saldría (cabeceras enviadas): el caso «sin actividad»
+		// lo resuelve `redirigir_pantallas_retiradas()` en `admin_init`.
+		$this->render_activity_panel( $actividad_id );
 
 		echo '</div>';
 		$this->render_styles();
-	}
-
-	/**
-	 * Render the list of activities assigned to the monitor.
-	 */
-	private function render_activities_list(): void {
-		global $wpdb;
-
-		echo '<div class="conv-crm-header-main">';
-		echo '<h1>' . esc_html__( 'Panel de Control - Monitores', 'convoca-enroll' ) . '</h1>';
-		echo '<div class="header-actions">';
-		echo '<a href="' . esc_url( home_url( '/checkin/' ) ) . '" target="_blank" class="conv-btn-premium conv-btn-qr">';
-		echo '<span class="dashicons dashicons-qrcode"></span>';
-		echo esc_html__( 'Escáner QR Móvil', 'convoca-enroll' );
-		echo '</a>';
-		echo '</div>';
-		echo '</div>';
-
-		$args = array(
-			'post_type'      => 'actividad',
-			'posts_per_page' => -1,
-			'post_status'    => 'publish',
-		);
-
-		$allowed_ids = CPT_Actividad::get_allowed_activities_ids();
-		if ( $allowed_ids !== null ) {
-			$args['post__in'] = $allowed_ids;
-		}
-
-		$activities = get_posts( $args );
-
-		if ( empty( $activities ) ) {
-			echo '<div class="conv-empty-state">';
-			echo '<span class="dashicons dashicons-calendar-alt"></span>';
-			echo '<p>' . esc_html__( 'No tienes actividades asignadas actualmente.', 'convoca-enroll' ) . '</p>';
-			echo '</div>';
-			return;
-		}
-
-		echo '<div class="conv-activity-grid">';
-		foreach ( $activities as $act ) {
-			$fecha       = get_post_meta( $act->ID, '_convoca_fecha', true );
-			$total       = (int) get_post_meta( $act->ID, '_convoca_plazas_totales', true );
-			$disponibles = (int) get_post_meta( $act->ID, '_convoca_plazas_disponibles', true );
-			$ocupadas    = $total - $disponibles;
-
-			// Waitlist count.
-			$espera = (int) $wpdb->get_var(
-				$wpdb->prepare(
-					"SELECT COUNT(*) FROM {$wpdb->postmeta} pm
-                 INNER JOIN {$wpdb->posts} p ON p.ID = pm.post_id AND p.post_type = 'inscripcion'
-                 WHERE pm.meta_key = %s AND pm.meta_value = %s
-                   AND p.ID IN (
-                       SELECT post_id FROM {$wpdb->postmeta}
-                       WHERE meta_key = %s AND meta_value = %d
-                   )",
-					CPT_Inscripcion::META_PREFIX . 'estado',
-					'lista_espera',
-					CPT_Inscripcion::META_PREFIX . 'actividad_id',
-					$act->ID
-				)
-			);
-
-			$percent      = $total > 0 ? floor( ( $ocupadas / $total ) * 100 ) : 0;
-			$status_class = $percent >= 100 ? 'status-full' : ( $percent >= 80 ? 'status-warning' : 'status-ok' );
-
-			echo '<div class="convoca-activity-card ' . esc_attr( $status_class ) . '">';
-			echo '<div class="card-header">';
-			echo '<h3>' . esc_html( $act->post_title ) . '</h3>';
-			echo '<span class="badge">' . esc_html( $fecha ) . '</span>';
-			echo '</div>';
-			echo '<div class="card-body">';
-			echo '<div class="stat-row">';
-			echo '<span class="label">' . esc_html__( 'Inscritos:', 'convoca-enroll' ) . '</span>';
-			echo '<span class="value">' . sprintf( '%d / %d', (int) $ocupadas, (int) $total ) . '</span>';
-			echo '</div>';
-			echo '<div class="progress-bar"><div class="progress" style="width: ' . (int) $percent . '%;"></div></div>';
-			echo '<div class="stat-row">';
-			echo '<span class="label">' . esc_html__( 'En espera:', 'convoca-enroll' ) . '</span>';
-			echo '<span class="value">' . (int) $espera . '</span>';
-			echo '</div>';
-			echo '</div>';
-			echo '<div class="card-footer">';
-			echo '<a href="' . esc_url( add_query_arg( 'actividad_id', $act->ID ) ) . '" class="conv-btn-premium conv-btn-block">' . esc_html__( 'Gestionar Actividad', 'convoca-enroll' ) . '</a>';
-			echo '</div>';
-			echo '</div>';
-		}
-		echo '</div>';
 	}
 
 	/**
@@ -409,21 +358,16 @@ class Admin_Monitor_CRM {
 		$fecha = get_post_meta( $actividad_id, '_convoca_fecha', true );
 		$total = (int) get_post_meta( $actividad_id, '_convoca_plazas_totales', true );
 
-		$checkin_mode = isset( $_GET['checkin'] ) && '1' === $_GET['checkin'];
-
-		// Nav.
-		echo '<div style="margin-bottom: 20px; display: flex; gap: 10px;">';
-		echo '<a href="' . esc_url( remove_query_arg( array( 'actividad_id', 'checkin' ) ) ) . '" class="conv-btn-premium" style="background: #fff; border: 1px solid var(--conv-border); color: var(--conv-text);">&larr; ' . esc_html__( 'Volver', 'convoca-enroll' ) . '</a>';
-		if ( $checkin_mode ) {
-			echo '<a href="' . esc_url( remove_query_arg( 'checkin' ) ) . '" class="conv-btn-premium" style="background: #fff; border: 1px solid var(--conv-border); color: var(--conv-text);">' . esc_html__( 'Panel normal', 'convoca-enroll' ) . '</a>';
-		} else {
-			echo '<a href="' . esc_url( add_query_arg( 'checkin', 1 ) ) . '" class="conv-btn-premium conv-btn-qr">' . esc_html__( 'Modo Check-in Rápido', 'convoca-enroll' ) . '</a>';
-		}
+		// Nav: se vuelve al listado nativo, que es el único punto de entrada (enroll#207), y el
+		// escáner se abre con la actividad ya puesta (enroll#206).
+		echo '<div style="margin-bottom: 20px; display: flex; gap: 10px; flex-wrap: wrap;">';
+		echo '<a href="' . esc_url( admin_url( 'edit.php?post_type=actividad' ) ) . '" class="conv-btn-premium" style="background: #fff; border: 1px solid var(--conv-border); color: var(--conv-text);">&larr; ' . esc_html__( 'Actividades', 'convoca-enroll' ) . '</a>';
+		echo '<a href="' . esc_url( add_query_arg( 'actividad_id', $actividad_id, home_url( '/checkin/' ) ) ) . '" target="_blank" rel="noopener" class="conv-btn-premium conv-btn-qr">' . esc_html__( 'Abrir escáner', 'convoca-enroll' ) . '</a>';
 		echo '</div>';
 
 		// Header Card.
 		echo '<div class="conv-activity-header">';
-		echo '<h1>' . esc_html( $act->post_title ) . '</h1>';
+		echo '<h1>' . esc_html( sprintf( /* translators: %s: título de la actividad. */ __( 'Actividad: %s', 'convoca-enroll' ), $act->post_title ) ) . '</h1>';
 		echo '<div class="conv-activity-info">';
 		echo '<div class="info-item"><span class="dashicons dashicons-calendar-alt"></span> ' . esc_html( $fecha ) . '</div>';
 		echo '<div class="info-item"><span class="dashicons dashicons-groups"></span> ' . (int) $total . ' ' . esc_html__( 'plazas', 'convoca-enroll' ) . '</div>';
@@ -451,6 +395,13 @@ class Admin_Monitor_CRM {
 		echo '<a href="' . esc_url( $export_all ) . '" class="conv-btn-premium" style="background: #f1f5f9; color: #475569;">' . esc_html__( 'Exportar Todas', 'convoca-enroll' ) . '</a>';
 		echo '</div>';
 		echo '</div>';
+
+		// Una entrada sin responsables deja el QR sin quien lo valide, y antes fallaba en silencio
+		// (enroll#195): se avisa aquí, que es donde se abre el escáner.
+		$sin_responsables = '' === trim( (string) get_post_meta( $actividad_id, '_convoca_responsables', true ) );
+		if ( $sin_responsables && Actividades_Fuente::es_entrada_con_evento( $actividad_id ) && ! current_user_can( 'manage_options' ) ) {
+			echo '<div class="notice notice-warning inline"><p>' . esc_html__( 'Esta entrada no tiene responsables asignados: solo un administrador podrá validar su QR. Asígnalos en «Monitores / Responsables», dentro de la entrada.', 'convoca-enroll' ) . '</p></div>';
+		}
 
 		// Counters Logic.
 		$inscripciones = get_posts(
@@ -509,41 +460,20 @@ class Admin_Monitor_CRM {
 		echo '<div class="stat-box warning"><span>' . (int) ( $no_marcados + $pendientes ) . '</span>' . esc_html__( 'Pendientes', 'convoca-enroll' ) . '</div>';
 		echo '</div>';
 
-		if ( $checkin_mode ) {
-			echo '<div class="checkin-container">';
-			echo '<h2 style="margin-bottom: 20px;">' . esc_html__( 'Check-in de Participantes', 'convoca-enroll' ) . '</h2>';
-			if ( empty( $list_c ) ) {
-				echo '<p>' . esc_html__( 'No hay inscripciones confirmadas aún.', 'convoca-enroll' ) . '</p>';
-			} else {
-				foreach ( $list_c as $ins ) {
-					$nombre     = CPT_Inscripcion::get_meta( $ins->ID, 'nombre' );
-					$asistencia = CPT_Inscripcion::asistencia( $ins->ID );
-					$row_class  = 'si' === $asistencia ? 'checked-in' : ( 'no' === $asistencia ? 'absent' : '' );
-					echo '<div class="checkin-row ' . esc_attr( $row_class ) . '" data-id="' . (int) $ins->ID . '">';
-					echo '<div class="checkin-name">' . esc_html( $nombre ) . '</div>';
-					echo '<div class="checkin-actions">';
-					echo '<button class="conv-btn-premium conv-btn-qr mark-attendance" data-status="1" style="font-size:16px;">' . esc_html__( 'Confirmar', 'convoca-enroll' ) . ' ✅</button>';
-					echo '</div>';
-					echo '</div>';
-				}
-			}
-			echo '</div>';
-		} else {
-			// Table: Participants.
-			echo '<div class="conv-section">';
-			echo '<h2>' . esc_html__( 'Listado de Inscripciones', 'convoca-enroll' ) . '</h2>';
-			$this->render_summary( array_merge( $list_p, $list_c ) );
-			$this->render_table( array_merge( $list_p, $list_c ), $actividad_id, false );
-			echo '</div>';
+		// Table: Participants.
+		echo '<div class="conv-section">';
+		echo '<h2>' . esc_html__( 'Listado de Inscripciones', 'convoca-enroll' ) . '</h2>';
+		$this->render_summary( array_merge( $list_p, $list_c ) );
+		$this->render_table( array_merge( $list_p, $list_c ), $actividad_id, false );
+		echo '</div>';
 
-			// Table: Waitlist.
-			if ( ! empty( $list_e ) ) {
-				echo '<div class="conv-section" style="margin-top:50px;">';
-				echo '<h2>' . esc_html__( 'Lista de Espera', 'convoca-enroll' ) . '</h2>';
-				$this->render_summary( $list_e );
-				$this->render_table( $list_e, $actividad_id, true );
-				echo '</div>';
-			}
+		// Table: Waitlist.
+		if ( ! empty( $list_e ) ) {
+			echo '<div class="conv-section" style="margin-top:50px;">';
+			echo '<h2>' . esc_html__( 'Lista de Espera', 'convoca-enroll' ) . '</h2>';
+			$this->render_summary( $list_e );
+			$this->render_table( $list_e, $actividad_id, true );
+			echo '</div>';
 		}
 	}
 
@@ -582,26 +512,33 @@ class Admin_Monitor_CRM {
 			$email    = CPT_Inscripcion::get_meta( $item->ID, 'email' );
 			$tel      = CPT_Inscripcion::get_meta( $item->ID, 'telefono' );
 			$estado   = CPT_Inscripcion::get_meta( $item->ID, 'estado' );
+			$miembro  = (int) CPT_Inscripcion::get_meta( $item->ID, 'member_id' );
 
 			echo '<tr>';
-			echo '<td><div style="font-weight:700; font-size:14px;">' . esc_html( $fullName ) . '</div></td>';
-			echo '<td><div style="font-size:12px; color:var(--conv-text-light);">';
+			echo '<td data-etiqueta="' . esc_attr__( 'Participante', 'convoca-enroll' ) . '"><div style="font-weight:700; font-size:14px;">' . esc_html( $fullName ) . '</div></td>';
+			echo '<td data-etiqueta="' . esc_attr__( 'Contacto', 'convoca-enroll' ) . '"><div style="font-size:12px; color:var(--conv-text-light);">';
 			if ( $email ) {
 				echo '<a href="mailto:' . esc_attr( $email ) . '" style="color:var(--conv-primary);text-decoration:underline;">' . esc_html( $email ) . '</a>';
 			}
 			echo '</div><div style="font-weight:600; font-size:12px;">';
 			if ( $tel ) {
-				echo '<a href="tel:' . esc_attr( $tel ) . '" style="color:var(--conv-text);text-decoration:none;">' . esc_html( $tel ) . '</a>';
+				// Con rótulo: en la tarjeta el número se leía como parte del enlace anterior (enroll#205).
+				echo '<a href="tel:' . esc_attr( $tel ) . '" style="color:var(--conv-text);text-decoration:none;">' . esc_html( sprintf( /* translators: %s: teléfono de la persona inscrita. */ __( 'Tel. %s', 'convoca-enroll' ), (string) $tel ) ) . '</a>';
 			}
-			echo '</div></td>';
-			echo '<td><span class="status-badge status-' . esc_attr( $estado ) . '">' . esc_html( $estado ) . '</span></td>';
+			echo '</div>';
+			// La ficha de la persona, que es la que se busca cuando alguien no aparece (enroll#25).
+			if ( $miembro > 0 ) {
+				echo '<div style="font-size:12px;"><a href="' . esc_url( admin_url( 'post.php?post=' . $miembro . '&action=edit' ) ) . '">' . esc_html__( 'Ficha de socio', 'convoca-enroll' ) . '</a></div>';
+			}
+			echo '</td>';
+			echo '<td data-etiqueta="' . esc_attr__( 'Estado', 'convoca-enroll' ) . '"><span class="status-badge status-' . esc_attr( $estado ) . '">' . esc_html( $estado ) . '</span></td>';
 
 			if ( $is_waitlist ) {
-				echo '<td><span style="font-weight:700; color:var(--conv-waiting);">#' . (int) ( $pos++ ) . '</span></td>';
+				echo '<td data-etiqueta="' . esc_attr__( 'Posición', 'convoca-enroll' ) . '"><span style="font-weight:700; color:var(--conv-waiting);">#' . (int) ( $pos++ ) . '</span></td>';
 			}
 
 			if ( ! $is_waitlist ) {
-				echo '<td style="text-align:center;">';
+				echo '<td data-etiqueta="' . esc_attr__( 'Check-in', 'convoca-enroll' ) . '" style="text-align:center;">';
 				if ( $estado === 'confirmada' ) {
 					$asistencia = CPT_Inscripcion::asistencia( $item->ID );
 					echo '<div class="attendance-control" style="justify-content:center;" data-id="' . (int) $item->ID . '">';
@@ -614,7 +551,7 @@ class Admin_Monitor_CRM {
 				echo '</td>';
 			}
 
-			echo '<td>';
+			echo '<td data-etiqueta="' . esc_attr__( 'Acciones', 'convoca-enroll' ) . '">';
 			echo '<div style="display:flex; gap:5px;">';
 			if ( $estado !== 'confirmada' ) {
 				$confirm_action = $is_waitlist ? 'promover' : 'confirmar';
@@ -767,86 +704,6 @@ class Admin_Monitor_CRM {
 			.info-item .dashicons {
 				margin-right: 5px;
 				color: var(--conv-primary);
-			}
-
-			.conv-activity-grid {
-				display: grid;
-				grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
-				gap: 25px;
-			}
-
-			.convoca-activity-card {
-				background: white;
-				border-radius: 16px;
-				overflow: hidden;
-				box-shadow: var(--conv-shadow);
-				display: flex;
-				flex-direction: column;
-				border: 1px solid var(--conv-border);
-				transition: transform 0.2s;
-			}
-
-			.convoca-activity-card:hover {
-				transform: translateY(-5px);
-			}
-
-			.card-header {
-				padding: 20px;
-				background: #f8fafc;
-				border-bottom: 1px solid #f1f5f9;
-			}
-
-			.card-header h3 {
-				margin: 0 0 10px 0;
-				font-size: 18px;
-				color: var(--conv-text);
-			}
-
-			.card-header .badge {
-				background: #f1f5f9;
-				padding: 4px 10px;
-				border-radius: 20px;
-				font-size: 12px;
-				color: var(--conv-text-light);
-				font-weight: 600;
-			}
-
-			.card-body {
-				padding: 20px;
-				flex-grow: 1;
-			}
-
-			.stat-row {
-				display: flex;
-				justify-content: space-between;
-				margin-bottom: 8px;
-				font-size: 14px;
-			}
-
-			.stat-row .label { color: var(--conv-text-light); }
-			.stat-row .value { font-weight: 700; color: var(--conv-text); }
-
-			.progress-bar {
-				height: 8px;
-				background: #f1f5f9;
-				border-radius: 4px;
-				margin: 10px 0 20px 0;
-				overflow: hidden;
-			}
-
-			.progress {
-				height: 100%;
-				background: var(--conv-primary);
-				border-radius: 4px;
-			}
-
-			.status-warning .progress { background: var(--conv-warning); }
-			.status-full .progress { background: var(--conv-danger); }
-
-			.card-footer {
-				padding: 15px 20px;
-				background: #f8fafc;
-				border-top: 1px solid #f1f5f9;
 			}
 
 			/* Stats Boxes */

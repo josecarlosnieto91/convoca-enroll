@@ -29,13 +29,13 @@ final class CheckinEntradasTest extends TestCase {
 	}
 
 	/**
-	 * El selector del panel pide las dos fuentes.
+	 * El listado de actividades pide las dos fuentes (enroll#207: es el único listado).
 	 */
-	public function test_el_selector_lista_las_dos_fuentes(): void {
-		$src = $this->fuente( 'admin/class-admin-checkin.php' );
+	public function test_el_listado_consulta_las_dos_fuentes(): void {
+		$src = $this->fuente( 'admin/class-admin-actividades.php' );
 
-		$this->assertStringContainsString( 'Actividades_Fuente::ids_inscribibles(', $src );
-		$this->assertStringContainsString( "array( Actividades_Fuente::CPT, 'post' )", $src );
+		$this->assertStringContainsString( 'ids_de_ambas_fuentes(', $src );
+		$this->assertStringContainsString( "array( 'actividad', 'post' )", $src, 'une CPT y entradas-evento' );
 		$this->assertStringNotContainsString( "'post_type'      => 'actividad',", $src, 'ya no consulta solo el CPT' );
 	}
 
@@ -53,7 +53,7 @@ final class CheckinEntradasTest extends TestCase {
 	 * Una entrada sin responsables lo dice en el panel, no falla en silencio.
 	 */
 	public function test_avisa_si_no_hay_responsables(): void {
-		$src = $this->fuente( 'admin/class-admin-checkin.php' );
+		$src = $this->fuente( 'admin/class-admin-monitor-crm.php' );
 
 		$this->assertStringContainsString( 'notice notice-warning inline', $src );
 		$this->assertStringContainsString( 'solo un administrador podrá validar su QR', $src );

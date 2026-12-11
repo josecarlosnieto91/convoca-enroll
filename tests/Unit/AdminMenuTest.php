@@ -167,7 +167,9 @@ class AdminMenuTest extends TestCase
 			}
 		}
 
-		// Slugs de OTROS plugins que este plugin enlaza a propósito.
+		// Slugs que este plugin enlaza a propósito sin registrarlos: pantallas de otros plugins del
+		// ecosistema y `conv-checkin`, la URL retirada de «Asistencia» que se reenvía al panel
+		// (enroll#206). Se queda en la lista para que el guardia no la lea como un enlace muerto.
 		$ajenos = array( 'convoca-license', 'convoca-core', 'convoca-enroll-actividad-editor', 'conv-nueva-inscripcion', 'conv-email-queue', 'conv-checkin', 'conv-logs-central' );
 
 		$this->assertNotEmpty( $usados );

@@ -184,7 +184,7 @@ final class InformesDespachoTest extends TestCase {
 
 		$this->assertStringContainsString( '<strong>Marta</strong>', $html );
 		// Marta: 2 confirmadas, 1 cancelada, 1 check-in.
-		$this->assertMatchesRegularExpression( '/<strong>Marta<\/strong>.*?<td>2<\/td>\s*<td>1<\/td>\s*<td>1<\/td>/s', $html );
+		$this->assertMatchesRegularExpression( '/<strong>Marta<\/strong>.*?<td[^>]*>2<\/td>\s*<td[^>]*>1<\/td>\s*<td[^>]*>1<\/td>/s', $html );
 		$this->assertStringContainsString( 'Unknown', $html, 'sin monitor se marca, no se deja en blanco' );
 		$this->assertStringNotContainsString( '<strong>Sistema</strong>', $html, 'sin usuario no es una acción de nadie' );
 	}
@@ -206,7 +206,7 @@ final class InformesDespachoTest extends TestCase {
 		$html        = $this->pagina();
 
 		// La columna de confirmaciones sale con 1, no con 0.
-		$this->assertMatchesRegularExpression( '/<strong>Marta<\/strong>.*?<td>1<\/td>/s', $html, 'sí se cuenta' );
+		$this->assertMatchesRegularExpression( '/<strong>Marta<\/strong>.*?<td[^>]*>1<\/td>/s', $html, 'sí se cuenta' );
 	}
 
 	/**
@@ -228,8 +228,9 @@ final class InformesDespachoTest extends TestCase {
 		$_GET['tab'] = 'monitores';
 		$html        = $this->pagina();
 
-		// confirmadas=1, canceladas=1, checkins=1
-		$this->assertStringContainsString( '<td>1</td>', $html );
-		$this->assertSame( 3, substr_count( $html, '<td>1</td>' ), 'las tres columnas valen 1 y el ruido no suma' );
+		// confirmadas=1, canceladas=1, checkins=1. Las celdas llevan `data-etiqueta` desde enroll#204:
+		// el valor es el mismo, lo que cambia es el atributo que hace legible la tarjeta en móvil.
+		$this->assertMatchesRegularExpression( '/<td[^>]*>1<\/td>/', $html );
+		$this->assertSame( 3, (int) preg_match_all( '/<td[^>]*>1<\/td>/', $html ), 'las tres columnas valen 1 y el ruido no suma' );
 	}
 }

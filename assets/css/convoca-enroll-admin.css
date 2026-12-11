@@ -165,6 +165,18 @@
     margin-bottom: 1rem;
 }
 
+/* Los enlaces dentro de la cabecera de cifras heredaban el azul de WordPress sobre el fondo
+   azul de la cabecera: 1,22:1 y por tanto ilegibles (enroll#205). */
+.conv-checkin-stats a {
+    color: #fff !important;
+    text-decoration: underline;
+}
+
+.conv-checkin-stats a:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+}
+
 .conv-checkin-stats p {
     margin: 0;
     font-size: 1.2rem;
@@ -499,6 +511,13 @@
 		display: none; /* Las columnas pasan a ser etiquetas dentro de cada tarjeta. */
 	}
 
+	/* El `tbody` también tiene que dejar de ser `table-row-group`: sin esto el grupo se encoge
+	   al contenido (258 de 368 px) y las tarjetas no ocupan el ancho de la pantalla (enroll#205). */
+	.conv-admin table.wp-list-table tbody {
+		display: block;
+		width: 100%;
+	}
+
 	.conv-admin table.wp-list-table tr {
 		display: block;
 		border: 1px solid #dcdcde;
@@ -515,7 +534,9 @@
 		text-align: left;
 	}
 
-	.conv-admin table.wp-list-table td::before {
+	/* Solo las celdas que declaran su etiqueta la pintan: una fila de «sin datos» no debe
+	   empezar con un «: » huérfano (enroll#204). */
+	.conv-admin table.wp-list-table td[data-etiqueta]::before {
 		content: attr(data-etiqueta) ": ";
 		font-weight: 600;
 		color: #50575e;
@@ -531,6 +552,12 @@
 	.conv-admin table.wp-list-table .row-actions a {
 		display: inline-block;
 		padding: 4px 0;
+	}
+
+	/* Cada enlace de la línea de acciones, con su aire: en la tarjeta se leían pegados
+	   («Ver inscripción600333333», enroll#205). */
+	.conv-admin table.wp-list-table .row-actions > span + span {
+		margin-left: 8px;
 	}
 
 	.conv-admin .conv-badge {

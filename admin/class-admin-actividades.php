@@ -847,7 +847,7 @@ class Admin_Actividades_List extends \WP_List_Table {
 
 	protected function column_acciones( mixed $item ): string {
 		$actions   = array();
-		$actions[] = sprintf( '<a href="%s">%s</a>', esc_url( admin_url( 'admin.php?page=conv-checkin&actividad_id=' . $item->ID ) ), 'Check-in' );
+		$actions[] = sprintf( '<a href="%s">%s</a>', esc_url( admin_url( 'admin.php?page=conv-monitor-crm&actividad_id=' . $item->ID ) ), esc_html__( 'Asistencia', 'convoca-enroll' ) );
 		$actions[] = sprintf( '<a href="%s">%s</a>', esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=convoca_enroll_duplicate_actividad&id=' . $item->ID ), 'convoca_enroll_duplicate_' . $item->ID ) ), 'Duplicar' );
 		// La entrada de anuncio (enroll#22, punto 4): hasta ahora esto solo se podía por REST, a mano.
 		$actions[] = sprintf( '<a href="%s">%s</a>', esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=convoca_enroll_crear_anuncio&id=' . $item->ID ), 'convoca_enroll_anuncio_' . $item->ID ) ), esc_html__( 'Crear anuncio', 'convoca-enroll' ) );

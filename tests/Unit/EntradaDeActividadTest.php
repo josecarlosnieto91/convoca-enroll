@@ -32,7 +32,7 @@ class EntradaDeActividadTest extends TestCase {
 		$this->assertMatchesRegularExpression( "/\\\$meta_prefix\\s*=\\s*'_convoca_';/", $gestor );
 
 		// Y que sea de verdad el que usa el resto del plugin (si algún día cambia, esta prueba lo dice).
-		$actividad = $this->leer( 'includes/CPT_Actividad.php' ) . $this->leer( 'admin/class-admin-checkin.php' );
+		$actividad = $this->leer( 'includes/CPT_Actividad.php' );
 		$this->assertStringContainsString( "_convoca_fecha_inicio", $actividad, 'Las metas del ecosistema llevan guion bajo: el gestor tiene que leer las mismas' );
 	}
 

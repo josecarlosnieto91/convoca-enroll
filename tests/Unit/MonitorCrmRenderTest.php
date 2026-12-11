@@ -89,9 +89,14 @@ final class MonitorCrmRenderTest extends TestCase {
 	/**
 	 * Pinta la página.
 	 *
+	 * @param int $actividad_id Actividad que se abre (0 = sin ninguna).
 	 * @return string
 	 */
-	private function pintar(): string {
+	private function pintar( int $actividad_id = 0 ): string {
+		if ( $actividad_id > 0 ) {
+			$_GET['actividad_id'] = $actividad_id;
+		}
+
 		ob_start();
 		try {
 			$this->panel->render_page();
@@ -136,27 +141,28 @@ final class MonitorCrmRenderTest extends TestCase {
 	}
 
 	/**
-	 * Sin actividades asignadas se dice, en vez de una pantalla en blanco.
+	 * Sin actividad no hay panel: `render_page` avisa, y la redirección al listado la hace
+	 * `redirigir_pantallas_retiradas()` en `admin_init` (enroll#207).
 	 */
-	public function test_sin_actividades_asignadas(): void {
+	public function test_sin_actividad_lo_dice(): void {
 		$html = $this->pintar();
 
-		$this->assertStringContainsString( 'Panel de Control - Monitores', $html );
-		$this->assertStringContainsString( 'No tienes actividades asignadas', $html );
-		$this->assertStringContainsString( 'Escáner QR Móvil', $html, 'el acceso al escáner está siempre' );
+		$this->assertStringContainsString( 'Actividad no encontrada.', $html );
 	}
 
 	/**
 	 * Con actividades: cada una con su título y su enlace al panel.
+	 *
+	 * El listado de tarjetas («Mis actividades») se retiró en enroll#207: el listado es el del CPT.
 	 */
 	public function test_la_lista_de_actividades(): void {
-		$this->actividad( 61, 'Ruta de otoño', '+10 days' );
+		$this->actividad( 61, 'Ruta de otoño' );
 
-		$html = $this->pintar();
+		$html = $this->pintar( 61 );
 
 		$this->assertStringContainsString( 'Ruta de otoño', $html );
-		$this->assertStringContainsString( 'actividad_id=61', $html, 'enlace a su panel' );
-		$this->assertStringNotContainsString( 'No tienes actividades asignadas', $html );
+		$this->assertStringContainsString( 'Abrir escáner', $html, 'el escáner se abre con la actividad' );
+		$this->assertStringContainsString( 'edit.php?post_type=actividad', $html, 'vuelve al listado único' );
 	}
 
 	/**
@@ -233,8 +239,9 @@ final class MonitorCrmRenderTest extends TestCase {
 		$GLOBALS['convoca_test_user_can'] = array();
 		$con                              = $this->render( 'render_activity_panel', 61 );
 		$this->assertStringContainsString( 'Ruta de otoño', $con );
-		$this->assertStringContainsString( 'Modo Check-in Rápido', $con );
-		$this->assertStringContainsString( 'Volver', $con );
+		$this->assertStringContainsString( 'Abrir escáner', $con );
+		$this->assertStringContainsString( 'Actividades', $con, 'vuelve al listado único' );
+		$this->assertStringNotContainsString( 'Modo Check-in Rápido', $con, 'una sola vista de asistencia (enroll#206)' );
 	}
 
 	/**
