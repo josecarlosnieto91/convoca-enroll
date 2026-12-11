@@ -120,7 +120,7 @@ class Block_Inscripcion {
 		if ( ! $id ) {
 			// A quien puede arreglarlo, se le dice qué hacer. A un visitante, esa frase no le sirve de nada
 			// (y no tiene por qué leer instrucciones de editor): se le da el mismo aviso que da el shortcode.
-			if ( current_user_can( 'edit_posts' ) ) {
+			if ( current_user_can( 'manage_inscripciones' ) ) {
 				return '<p class="convoca-alert convoca-alert--info">' .
 					esc_html__( 'Selecciona una actividad en el editor.', 'convoca-enroll' ) . '</p>';
 			}

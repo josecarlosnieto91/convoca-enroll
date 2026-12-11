@@ -89,7 +89,7 @@ class Admin_Actividades extends \Convoca\Core\Admin\Pantalla_Admin {
 			'convoca-enroll',
 			__( 'Actividades', 'convoca-enroll' ),
 			__( 'Actividades', 'convoca-enroll' ),
-			'edit_posts',
+			'manage_inscripciones',
 			'convoca-enroll-actividades',
 			array( $this, 'render_page' )
 		);
@@ -98,7 +98,7 @@ class Admin_Actividades extends \Convoca\Core\Admin\Pantalla_Admin {
 			'convoca-enroll',
 			__( 'Añadir nueva actividad', 'convoca-enroll' ),
 			__( 'Añadir nueva', 'convoca-enroll' ),
-			'edit_posts',
+			'manage_inscripciones',
 			'convoca-enroll-actividad-editor',
 			array( $this, 'render_editor' )
 		);
@@ -474,7 +474,7 @@ class Admin_Actividades extends \Convoca\Core\Admin\Pantalla_Admin {
 	public function handle_save_admin(): void {
 		$this->exigir_guardado(
 			'convoca_enroll_save_actividad_nonce',
-			'edit_posts',
+			'manage_inscripciones',
 			esc_html__( 'No tienes permisos para realizar esta acción.', 'convoca-enroll' )
 		);
 
@@ -534,7 +534,7 @@ class Admin_Actividades extends \Convoca\Core\Admin\Pantalla_Admin {
 		if ( ! $actividad_id || ! wp_verify_nonce( wp_unslash( $_GET['_wpnonce'] ?? '' ), 'convoca_enroll_anuncio_' . $actividad_id ) ) {
 			wp_die( esc_html__( 'Nonce inválido.', 'convoca-enroll' ) );
 		}
-		if ( ! current_user_can( 'edit_posts' ) ) {
+		if ( ! current_user_can( 'manage_inscripciones' ) ) {
 			wp_die( esc_html__( 'No tienes permisos.', 'convoca-enroll' ) );
 		}
 
@@ -615,7 +615,7 @@ class Admin_Actividades extends \Convoca\Core\Admin\Pantalla_Admin {
 		if ( ! $orig_id || ! wp_verify_nonce( wp_unslash( $_GET['_wpnonce'] ?? '' ), 'convoca_enroll_duplicate_' . $orig_id ) ) {
 			wp_die( esc_html__( 'Nonce inválido.', 'convoca-enroll' ) );
 		}
-		if ( ! current_user_can( 'edit_posts' ) ) {
+		if ( ! current_user_can( 'manage_inscripciones' ) ) {
 			wp_die( esc_html__( 'No tienes permisos.', 'convoca-enroll' ) );
 		}
 

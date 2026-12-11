@@ -55,7 +55,7 @@ final class AdminActividadesSaveTest extends TestCase {
 		);
 		$GLOBALS['_convoca_redirects']  = array();
 		$GLOBALS['nonces_invalidos']    = array();
-		$GLOBALS['convoca_test_caps']   = array( 'edit_posts' => true );
+		$GLOBALS['convoca_test_caps']   = array( 'manage_inscripciones' => true );
 		$GLOBALS['_wp_posts_creados']   = array();
 		$_POST                          = array();
 
@@ -138,7 +138,7 @@ final class AdminActividadesSaveTest extends TestCase {
 	 * Sin permiso para editar entradas, tampoco.
 	 */
 	public function test_sin_permiso(): void {
-		$GLOBALS['convoca_test_caps'] = array( 'edit_posts' => false );
+		$GLOBALS['convoca_test_caps'] = array( 'manage_inscripciones' => false );
 		$this->enviar();
 
 		$this->assertStringContainsString( 'No tienes permisos', $this->guardar() );

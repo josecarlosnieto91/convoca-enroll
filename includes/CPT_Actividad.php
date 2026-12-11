@@ -184,8 +184,30 @@ class CPT_Actividad {
 				'rewrite'         => array( 'slug' => self::slug_base() ),
 				'menu_icon'       => 'dashicons-calendar-alt',
 				'menu_position'   => 25,
-				'capability_type' => 'post',
+				// Capacidades propias, mapeadas al vocabulario del producto (core#148). Antes eran
+				// las de `post`, así que el rol de monitor necesitaba `edit_posts`, `publish_posts` y
+				// las de borrado — y con ellas entraba también al blog del sitio. El reparto es el de
+				// siempre visto desde fuera: quien gestiona inscripciones gestiona actividades.
+				'capability_type' => array( 'actividad', 'actividades' ),
 				'map_meta_cap'    => true,
+				'capabilities'    => array(
+					'edit_post'              => 'manage_inscripciones',
+					// NO usar 'read' aquí: WordPress mete este valor en $post_type_meta_caps y
+					// `current_user_can('read')` acaba resolviéndose como do_not_allow para TODO el
+					// mundo, administrador incluido (medido en la demo con otra tanda).
+					'read_post'              => 'manage_inscripciones',
+					'delete_post'            => 'manage_inscripciones',
+					'edit_posts'             => 'manage_inscripciones',
+					'edit_others_posts'      => 'manage_inscripciones',
+					'edit_published_posts'   => 'manage_inscripciones',
+					'edit_private_posts'     => 'manage_inscripciones',
+					'publish_posts'          => 'manage_inscripciones',
+					'read_private_posts'     => 'manage_inscripciones',
+					'delete_posts'           => 'manage_inscripciones',
+					'delete_others_posts'    => 'manage_inscripciones',
+					'delete_published_posts' => 'manage_inscripciones',
+					'delete_private_posts'   => 'manage_inscripciones',
+				),
 			)
 		);
 

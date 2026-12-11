@@ -52,7 +52,7 @@ final class AdminActividadesDuplicateTest extends TestCase {
 		);
 		$GLOBALS['_convoca_redirects'] = array();
 		$GLOBALS['nonce_invalido']     = false;
-		$GLOBALS['convoca_test_caps']  = array( 'edit_posts' => true );
+		$GLOBALS['convoca_test_caps']  = array( 'manage_inscripciones' => true );
 		$GLOBALS['convoca_test_tipos'] = array();
 		$GLOBALS['_wp_posts_creados']  = array();
 		$GLOBALS['_wp_insert_args']    = array();
@@ -173,7 +173,7 @@ final class AdminActividadesDuplicateTest extends TestCase {
 	 * Sin permiso para editar entradas, tampoco.
 	 */
 	public function test_sin_permiso(): void {
-		$GLOBALS['convoca_test_caps'] = array( 'edit_posts' => false );
+		$GLOBALS['convoca_test_caps'] = array( 'manage_inscripciones' => false );
 		$_GET                         = array(
 			'id'       => '61',
 			'_wpnonce' => 'x',

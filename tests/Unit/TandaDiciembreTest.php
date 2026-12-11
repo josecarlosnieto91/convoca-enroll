@@ -208,4 +208,26 @@ final class TandaDiciembreTest extends TestCase {
 		$gestor->sincronizar_plantillas_de_fabrica();
 		$this->assertCount( $sembradas, $GLOBALS['db_inserts'], 'la segunda vez no vuelve a sembrar' );
 	}
+
+	/**
+	 * La actividad usa capacidades propias mapeadas al vocabulario del producto (core#148).
+	 *
+	 * Con las de `post`, el rol de monitor necesitaba `edit_posts` y las de borrado, y por ahí
+	 * entraba también al blog del sitio.
+	 */
+	public function test_la_actividad_tiene_capacidades_propias(): void {
+		$GLOBALS['_convoca_tipos_registrados'] = array();
+
+		\Convoca\Enroll\CPT_Actividad::register();
+
+		$args = $GLOBALS['_convoca_tipos_registrados']['actividad'] ?? array();
+
+		$this->assertSame( array( 'actividad', 'actividades' ), $args['capability_type'] ?? null );
+		$this->assertTrue( ! empty( $args['map_meta_cap'] ) );
+		$this->assertSame( 'manage_inscripciones', $args['capabilities']['edit_posts'] ?? null );
+		$this->assertSame( 'manage_inscripciones', $args['capabilities']['edit_post'] ?? null );
+		// `read` está prohibido: revienta el acceso al panel de todo el sitio.
+		$this->assertSame( 'manage_inscripciones', $args['capabilities']['read_post'] ?? null );
+		$this->assertArrayNotHasKey( 'post', (array) ( $args['capability_type'] ?? array() ) );
+	}
 }

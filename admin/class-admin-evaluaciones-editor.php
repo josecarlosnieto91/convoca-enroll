@@ -63,7 +63,7 @@ class Admin_Evaluaciones_Editor extends \Convoca\Core\Admin\Pantalla_Admin {
 			'convoca-enroll',
 			__( 'Añadir evaluación', 'convoca-enroll' ),
 			__( 'Añadir evaluación', 'convoca-enroll' ),
-			'edit_posts',
+			'manage_inscripciones',
 			'conv-evaluacion-editor',
 			array( $this, 'render_editor' )
 		);
@@ -199,7 +199,7 @@ class Admin_Evaluaciones_Editor extends \Convoca\Core\Admin\Pantalla_Admin {
 	public function handle_save_admin(): void {
 		check_admin_referer( 'convoca_enroll_save_evaluacion_nonce' );
 
-		if ( ! current_user_can( 'edit_posts' ) ) {
+		if ( ! current_user_can( 'manage_inscripciones' ) ) {
 			wp_die( esc_html__( 'No tienes permisos para realizar esta acción.', 'convoca-enroll' ) );
 		}
 

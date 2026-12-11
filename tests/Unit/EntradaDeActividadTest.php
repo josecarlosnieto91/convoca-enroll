@@ -77,7 +77,7 @@ class EntradaDeActividadTest extends TestCase {
 		$this->assertStringContainsString( 'public function handle_crear_anuncio(): void {', $admin, 'El manejador' );
 		$this->assertStringContainsString( 'action=convoca_enroll_crear_anuncio&id=', $admin, 'La acción del listado' );
 		$this->assertStringContainsString( 'wp_verify_nonce', $admin, 'Con nonce: escribe contenido' );
-		$this->assertStringContainsString( "current_user_can( 'edit_posts' )", $admin, 'Y con permiso comprobado' );
+		$this->assertStringContainsString( "current_user_can( 'manage_inscripciones' )", $admin, 'Y con permiso comprobado' );
 		$this->assertStringContainsString(
 			'Blog_Post_Manager::create_or_update',
 			$admin,
@@ -90,7 +90,7 @@ class EntradaDeActividadTest extends TestCase {
 		$bloque = $this->leer( 'includes/Block_Inscripcion.php' );
 
 		$this->assertStringContainsString(
-			"current_user_can( 'edit_posts' )",
+			"current_user_can( 'manage_inscripciones' )",
 			$bloque,
 			'A un visitante no se le dan instrucciones de editor: no puede hacer nada con ellas'
 		);

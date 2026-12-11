@@ -285,7 +285,7 @@ class Motor_Inscripcion {
 		}
 
 		// Alta manual desde el panel: el tipo elegido manda, también «socio» (enroll#109).
-		if ( ! empty( $datos['alta_admin'] ) && current_user_can( 'edit_posts' ) ) {
+		if ( ! empty( $datos['alta_admin'] ) && current_user_can( 'manage_inscripciones' ) ) {
 			$tipo_admin                = $tipo_admin_solicitado;
 			$tipos_admin               = array( 'socio', 'socio_dia', 'general' );
 			$datos['tipo_inscripcion'] = in_array( $tipo_admin, $tipos_admin, true ) ? $tipo_admin : 'general';

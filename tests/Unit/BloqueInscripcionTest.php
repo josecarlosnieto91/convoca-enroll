@@ -85,11 +85,11 @@ class BloqueInscripcionTest extends TestCase {
 	public function test_sin_actividad_elige_el_mensaje(): void {
 		$bloque = new Block_Inscripcion();
 
-		$GLOBALS['convoca_test_caps']['edit_posts'] = true;
+		$GLOBALS['convoca_test_caps']['manage_inscripciones'] = true;
 		$para_editor = $bloque->render_inscripcion( array() );
 		$this->assertStringContainsString( 'Selecciona una actividad en el editor', $para_editor );
 
-		$GLOBALS['convoca_test_caps']['edit_posts'] = false;
+		$GLOBALS['convoca_test_caps']['manage_inscripciones'] = false;
 		$para_visitante = $bloque->render_inscripcion( array() );
 		$this->assertStringNotContainsString( 'en el editor', $para_visitante, 'a un visitante no se le dan instrucciones de editor' );
 		$this->assertStringContainsString( 'ninguna actividad abierta', $para_visitante );
