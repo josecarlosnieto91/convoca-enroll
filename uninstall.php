@@ -54,6 +54,10 @@ $convoca_enroll_options = array(
 	'convoca_enroll_google_photos_share',
 	'convoca_enroll_qr_checkin',
 	'convoca_pdf_templates',
+	// Se quedaban detrás (medido en un WordPress limpio el 12/12/2026): la marca de ganchos migrados
+	// y la de plantillas de fábrica ya sembradas.
+	'convoca_enroll_ganchos_migrados',
+	'convoca_enroll_plantillas_sincronizadas',
 );
 
 foreach ( $convoca_enroll_options as $convoca_enroll_option ) {
@@ -115,6 +119,7 @@ $convoca_enroll_crons = array(
 
 foreach ( $convoca_enroll_crons as $convoca_enroll_cron ) {
 	wp_clear_scheduled_hook( $convoca_enroll_cron );
+	wp_clear_scheduled_hook( 'convoca_enroll_expirar_pendientes' );
 }
 
 // ─── 5. Transients ───

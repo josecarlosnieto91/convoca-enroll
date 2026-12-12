@@ -1,3 +1,10 @@
+## [2.18.42] — 2026-12-12
+
+### Cambiado
+
+- **Desinstalacion completa: marcas de migracion y cron**
+- Se quedaban dos opciones de estado y el cron de expiracion de pendientes.
+
 ## [2.18.41] — 2026-12-12
 
 ### Cambiado

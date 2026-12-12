@@ -32,9 +32,10 @@ La documentación completa (manual de usuario, API REST, hooks, instalación) vi
 
 convoca-core, WordPress 6.4+, PHP 8.1+
 
+
 ## Version
 
-2.7.5
+2.18.42
 
 ### 2.6.1
 - docs: add MANUAL_USUARIO.md with 12-section admin guide
