@@ -160,11 +160,11 @@ final class TandaIssuesTest extends TestCase {
 	 * El escáner tiene respaldo manual y no lleva datos de ejemplo.
 	 */
 	public function test_la_pantalla_del_escaner_sin_datos_de_ejemplo(): void {
-		$metodo = new \ReflectionMethod( Checkin_Handler::class, 'render_scanner_page' );
+		$metodo = new \ReflectionMethod( \Convoca\Enroll\Checkin_Vista_Scanner::class, 'render' );
 
 		ob_start();
 		try {
-			$metodo->invoke( new Checkin_Handler() );
+			$metodo->invoke( new \Convoca\Enroll\Checkin_Vista_Scanner() );
 		} finally {
 			$html = (string) ob_get_clean();
 		}

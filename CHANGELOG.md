@@ -1,3 +1,10 @@
+## [2.18.44] — 2026-12-12
+
+### Cambiado
+
+- **Escáner: la vista sale a su propia clase y la puerta de calidad vuelve a verde**
+- Checkin_Handler pasaba de las mil líneas y phpmd marcaba la clase; render_scanner_page (482 líneas de HTML) pasa a Checkin_Vista_Scanner.
+
 ## [2.18.43] — 2026-12-12
 
 ### Cambiado

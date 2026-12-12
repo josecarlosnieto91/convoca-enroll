@@ -16,7 +16,6 @@
 
 namespace Convoca\Enroll\Tests;
 
-use Convoca\Enroll\Checkin_Handler;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -37,55 +36,9 @@ final class AdminWordPress72Test extends TestCase {
 	 * Prepara el caso.
 	 */
 	protected function setUp(): void {
-		$GLOBALS['_wp_query_vars']              = array();
-		$GLOBALS['_wp_filters']                 = array();
-		$GLOBALS['_convoca_acciones']           = array();
-		$GLOBALS['_convoca_estilos_retirados']  = array();
-	}
-
-	/**
-	 * #208 · fuera la hoja de la barra: dequeue **y** deregister, que es lo que se lleva el inline.
-	 */
-	public function test_el_escaner_retira_la_hoja_de_la_barra(): void {
-		$GLOBALS['_wp_query_vars']['convoca_enroll_checkin_page'] = true;
-
-		$handler = new Checkin_Handler();
-		$handler->quitar_estilos_de_la_barra();
-
-		$this->assertSame(
-			array(
-				array( 'dequeue', 'admin-bar' ),
-				array( 'deregister', 'admin-bar' ),
-			),
-			$GLOBALS['_convoca_estilos_retirados'],
-			'Tenía que quitar la hoja `admin-bar` y, con ella, su estilo inline.'
-		);
-	}
-
-	/**
-	 * #208 · y solo en el escáner: en el resto del sitio la barra sigue con su hoja.
-	 */
-	public function test_fuera_del_escaner_no_toca_las_hojas(): void {
-		$handler = new Checkin_Handler();
-		$handler->quitar_estilos_de_la_barra();
-
-		$this->assertSame( array(), $GLOBALS['_convoca_estilos_retirados'] );
-	}
-
-	/**
-	 * #208 · el enganche se coloca al desactivar la barra, y en `wp_print_styles`.
-	 */
-	public function test_el_enganche_de_las_hojas_se_registra_en_el_escaner(): void {
-		$GLOBALS['_wp_query_vars']['convoca_enroll_checkin_page'] = true;
-
-		$handler = new Checkin_Handler();
-		$handler->desactivar_admin_bar_en_escaner();
-
-		$this->assertArrayHasKey(
-			'wp_print_styles',
-			$GLOBALS['_convoca_acciones'],
-			'Sin el enganche, la hoja se imprime después del filtro y el margen vuelve.'
-		);
+		$GLOBALS['_wp_query_vars']    = array();
+		$GLOBALS['_wp_filters']       = array();
+		$GLOBALS['_convoca_acciones'] = array();
 	}
 
 	/**

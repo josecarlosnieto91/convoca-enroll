@@ -264,10 +264,10 @@ final class CheckinHandlerTest extends TestCase {
 	 * La pantalla del escáner se pinta entera.
 	 */
 	public function test_la_pantalla_del_escaner(): void {
-		$metodo = new \ReflectionMethod( Checkin_Handler::class, 'render_scanner_page' );
+		$metodo = new \ReflectionMethod( \Convoca\Enroll\Checkin_Vista_Scanner::class, 'render' );
 		ob_start();
 		try {
-			$metodo->invoke( $this->checkin );
+			$metodo->invoke( new \Convoca\Enroll\Checkin_Vista_Scanner() );
 		} finally {
 			$html = (string) ob_get_clean();
 		}

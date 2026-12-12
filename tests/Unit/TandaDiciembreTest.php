@@ -71,8 +71,10 @@ final class TandaDiciembreTest extends TestCase {
 	public function test_el_escaner_no_lleva_barra_de_administracion(): void {
 		$GLOBALS['_wp_query_vars'] = array( 'convoca_enroll_checkin_page' => 1 );
 
-		$handler = new Checkin_Handler();
-		$handler->desactivar_admin_bar_en_escaner();
+		// La lógica vive en `Checkin_Barra_Admin` (enroll#208): la clase del check-in ya pasaba de
+		// mil líneas y su vista se movió a un rasgo.
+		require_once dirname( __DIR__, 2 ) . '/includes/Checkin_Barra_Admin.php';
+		( new \Convoca\Enroll\Checkin_Barra_Admin() )->desactivar();
 
 		$registrados = (array) ( $GLOBALS['_wp_filters']['show_admin_bar'][10] ?? array() );
 
@@ -85,8 +87,8 @@ final class TandaDiciembreTest extends TestCase {
 	public function test_la_barra_no_se_toca_fuera_del_escaner(): void {
 		$GLOBALS['_wp_query_vars'] = array();
 
-		$handler = new Checkin_Handler();
-		$handler->desactivar_admin_bar_en_escaner();
+		require_once dirname( __DIR__, 2 ) . '/includes/Checkin_Barra_Admin.php';
+		( new \Convoca\Enroll\Checkin_Barra_Admin() )->desactivar();
 
 		$this->assertArrayNotHasKey( 'show_admin_bar', (array) $GLOBALS['_wp_filters'] );
 	}
@@ -95,11 +97,11 @@ final class TandaDiciembreTest extends TestCase {
 	 * El escáner se mide en `dvh` y el flex tiene permiso para encoger (enroll#203).
 	 */
 	public function test_el_escaner_cabe_en_el_viewport(): void {
-		$metodo = new \ReflectionMethod( Checkin_Handler::class, 'render_scanner_page' );
+		$metodo = new \ReflectionMethod( \Convoca\Enroll\Checkin_Vista_Scanner::class, 'render' );
 
 		ob_start();
 		try {
-			$metodo->invoke( new Checkin_Handler() );
+			$metodo->invoke( new \Convoca\Enroll\Checkin_Vista_Scanner() );
 		} finally {
 			$html = (string) ob_get_clean();
 		}
