@@ -46,16 +46,22 @@ class Admin_Monitor_CRM {
 	 * entrada de menú.
 	 */
 	public function register_menu(): void {
+		/*
+		 * Página **oculta pero registrada**: `add_submenu_page( '', … )` la deja en
+		 * `$_registered_pages` sin entrada de menú. Antes se registraba y se quitaba con
+		 * `remove_submenu_page()`, y en WordPress 7.2 `wp-admin/includes/menu.php` comprueba
+		 * `wp_admin_page_exists()` antes que los permisos: cualquier `admin.php?page=conv-monitor-crm`
+		 * respondía 404 —también con el administrador— y el redirect de `admin_init` no llegaba a
+		 * ejecutarse (enroll#210). Con esto la página existe, se sirve y sigue sin verse en el menú.
+		 */
 		add_submenu_page(
-			'convoca-enroll',
+			'',
 			__( 'Actividad', 'convoca-enroll' ),
 			__( 'Actividad', 'convoca-enroll' ),
 			'manage_inscripciones',
 			'conv-monitor-crm',
 			array( $this, 'render_page' )
 		);
-
-		remove_submenu_page( 'convoca-enroll', 'conv-monitor-crm' );
 	}
 
 	/**
@@ -85,7 +91,7 @@ class Admin_Monitor_CRM {
 			return; // El detalle se sirve en esta misma página.
 		}
 
-		wp_safe_redirect( admin_url( 'edit.php?post_type=actividad' ), 301 );
+		wp_safe_redirect( admin_url( 'admin.php?page=convoca-enroll-actividades' ), 301 );
 		exit;
 	}
 
@@ -361,7 +367,7 @@ class Admin_Monitor_CRM {
 		// Nav: se vuelve al listado nativo, que es el único punto de entrada (enroll#207), y el
 		// escáner se abre con la actividad ya puesta (enroll#206).
 		echo '<div style="margin-bottom: 20px; display: flex; gap: 10px; flex-wrap: wrap;">';
-		echo '<a href="' . esc_url( admin_url( 'edit.php?post_type=actividad' ) ) . '" class="conv-btn-premium" style="background: #fff; border: 1px solid var(--conv-border); color: var(--conv-text);">&larr; ' . esc_html__( 'Actividades', 'convoca-enroll' ) . '</a>';
+		echo '<a href="' . esc_url( admin_url( 'admin.php?page=convoca-enroll-actividades' ) ) . '" class="conv-btn-premium" style="background: #fff; border: 1px solid var(--conv-border); color: var(--conv-text);">&larr; ' . esc_html__( 'Actividades', 'convoca-enroll' ) . '</a>';
 		echo '<a href="' . esc_url( add_query_arg( 'actividad_id', $actividad_id, home_url( '/checkin/' ) ) ) . '" target="_blank" rel="noopener" class="conv-btn-premium conv-btn-qr">' . esc_html__( 'Abrir escáner', 'convoca-enroll' ) . '</a>';
 		echo '</div>';
 

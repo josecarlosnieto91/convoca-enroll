@@ -492,6 +492,21 @@ if (!function_exists('bloginfo')) {
         echo 'charset' === $clave ? 'UTF-8' : (string) ( $GLOBALS['convoca_test_blogname'] ?? 'Sitio de ejemplo' );
     }
 }
+// Hojas de estilo retiradas: se apuntan para poder comprobar que se quitan de verdad (enroll#208).
+$GLOBALS['_convoca_estilos_retirados'] = array();
+if (!function_exists('wp_dequeue_style')) {
+    function wp_dequeue_style($handle) {
+        $GLOBALS['_convoca_estilos_retirados'][] = array('dequeue', $handle);
+        return true;
+    }
+}
+if (!function_exists('wp_deregister_style')) {
+    function wp_deregister_style($handle) {
+        $GLOBALS['_convoca_estilos_retirados'][] = array('deregister', $handle);
+        return true;
+    }
+}
+
 if (!function_exists('language_attributes')) {
     /** Atributos del `<html>`: el idioma del sitio. */
     function language_attributes() {

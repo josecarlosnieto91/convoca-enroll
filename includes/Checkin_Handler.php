@@ -51,6 +51,26 @@ class Checkin_Handler {
 		}
 
 		add_filter( 'show_admin_bar', '__return_false' );
+		add_action( 'wp_print_styles', array( $this, 'quitar_estilos_de_la_barra' ), 100 );
+	}
+
+	/**
+	 * Retira la hoja de la barra de administración y su estilo inline.
+	 *
+	 * `show_admin_bar` a `false` impide pintar la barra, pero no retira `admin-bar`, y en
+	 * WordPress 7.2 ese estilo lo encola `wp_enqueue_admin_bar_bump_styles()` en
+	 * `wp_enqueue_scripts` sin consultar `is_admin_bar_showing()`. Resultado medido (enroll#208):
+	 * barra invisible y `margin-top: 46px` en `<html>`, con el documento 46 px más alto que el
+	 * viewport. Se quita la hoja —con ella se va el inline `admin-bar-inline-css`— y no se toca
+	 * nada más: el escáner tiene sus propios márgenes.
+	 */
+	public function quitar_estilos_de_la_barra(): void {
+		if ( ! get_query_var( 'convoca_enroll_checkin_page' ) ) {
+			return;
+		}
+
+		wp_dequeue_style( 'admin-bar' );
+		wp_deregister_style( 'admin-bar' );
 	}
 
 	/**

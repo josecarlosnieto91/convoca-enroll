@@ -162,7 +162,7 @@ final class MonitorCrmRenderTest extends TestCase {
 
 		$this->assertStringContainsString( 'Ruta de otoño', $html );
 		$this->assertStringContainsString( 'Abrir escáner', $html, 'el escáner se abre con la actividad' );
-		$this->assertStringContainsString( 'edit.php?post_type=actividad', $html, 'vuelve al listado único' );
+		$this->assertStringContainsString( 'page=convoca-enroll-actividades', $html, 'vuelve al listado único' );
 	}
 
 	/**

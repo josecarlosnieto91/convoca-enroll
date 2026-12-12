@@ -79,7 +79,10 @@ final class AsistenciaHubTest extends TestCase {
 
 		$this->assertStringContainsString( "'login_redirect'", $src );
 		$this->assertStringContainsString( "in_array( 'monitor_actividad', (array) \$usuario->roles, true )", $src );
-		$this->assertStringContainsString( "admin_url( 'edit.php?post_type=actividad' )", $src );
+		// A la pantalla propia, no a `edit.php?post_type=actividad`: desde core#148 esa URL le
+		// responde 403 al monitor (enroll#209).
+		$this->assertStringContainsString( "admin_url( 'admin.php?page=convoca-enroll-actividades' )", $src );
+		$this->assertStringNotContainsString( "admin_url( 'edit.php?post_type=actividad' )", $src );
 		$this->assertStringNotContainsString( 'page=conv-checkin', $src, 'la pantalla retirada no se enlaza' );
 	}
 
@@ -99,7 +102,12 @@ final class AsistenciaHubTest extends TestCase {
 	public function test_el_detalle_no_pinta_entrada_de_menu(): void {
 		$src = $this->panel();
 
-		$this->assertStringContainsString( "remove_submenu_page( 'convoca-enroll', 'conv-monitor-crm' )", $src );
+		// Página oculta **registrada**: `add_submenu_page( '', … )`. Registrarla y quitarla dejaba la
+		// URL en 404 en WordPress 7.2 (enroll#210).
+		$this->assertStringContainsString( "add_submenu_page(", $src );
+		// Fuera comentarios: el docblock cuenta el defecto y nombra la función retirada.
+		$sin_comentarios = (string) preg_replace( '#/\*.*?\*/#s', '', $src );
+		$this->assertStringNotContainsString( 'remove_submenu_page(', $sin_comentarios );
 		$this->assertStringContainsString( "__(" . " 'Actividad', 'convoca-enroll' )", $src );
 		$this->assertStringNotContainsString( 'render_activities_list', $src );
 		$this->assertStringNotContainsString( 'conv-activity-grid', $src, 'sin rejilla de tarjetas: el listado es el del CPT' );
@@ -113,6 +121,6 @@ final class AsistenciaHubTest extends TestCase {
 
 		$this->assertStringContainsString( "add_action( 'admin_init', array( \$this, 'redirigir_pantallas_retiradas' ) )", $src );
 		$this->assertStringContainsString( 'page=conv-monitor-crm&actividad_id=', $src );
-		$this->assertStringContainsString( "admin_url( 'edit.php?post_type=actividad' )", $src );
+		$this->assertStringContainsString( "admin_url( 'admin.php?page=convoca-enroll-actividades' )", $src );
 	}
 }

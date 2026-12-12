@@ -268,6 +268,7 @@ final class TandaDiciembreTest extends TestCase {
 		$this->assertArrayHasKey( 'actividades_sin_pasar_lista', $items );
 		$this->assertStringContainsString( 'HAVING COUNT(ass.post_id) = 0', $consultas, 'ninguna asistencia marcada' );
 		$this->assertStringContainsString( 'DATE(f.meta_value)', $consultas, 'solo las de hoy' );
-		$this->assertStringContainsString( 'post_type=actividad', $items['actividades_sin_pasar_lista']['url'] );
+		// Listado propio: `edit.php?post_type=actividad` da 403 al monitor (enroll#209).
+		$this->assertStringContainsString( 'page=convoca-enroll-actividades', $items['actividades_sin_pasar_lista']['url'] );
 	}
 }

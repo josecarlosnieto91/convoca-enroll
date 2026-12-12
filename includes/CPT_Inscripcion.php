@@ -186,7 +186,8 @@ class CPT_Inscripcion {
 		$items['actividades_sin_pasar_lista'] = array(
 			'texto'  => __( 'actividades de hoy sin pasar lista', 'convoca-enroll' ),
 			'cuenta' => self::contar_actividades_sin_pasar_lista(),
-			'url'    => admin_url( 'edit.php?post_type=actividad' ),
+			// Listado propio, no `edit.php`: el monitor no tiene la primitiva del blog (enroll#209).
+			'url'    => admin_url( 'admin.php?page=convoca-enroll-actividades' ),
 		);
 
 		return $items;

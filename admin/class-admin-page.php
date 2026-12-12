@@ -200,7 +200,9 @@ class Admin_Page {
 					&& in_array( 'monitor_actividad', (array) $usuario->roles, true )
 					&& ! in_array( 'administrator', (array) $usuario->roles, true )
 				) {
-					return admin_url( 'edit.php?post_type=actividad' );
+					// Al listado propio: `edit.php?post_type=actividad` le responde 403 desde core#148
+					// (enroll#209), y con este destino el monitor aterrizaba ahí nada más entrar.
+					return admin_url( 'admin.php?page=convoca-enroll-actividades' );
 				}
 
 				return (string) $destino;
@@ -225,7 +227,13 @@ class Admin_Page {
 
 				$roles = (array) $usuario->roles;
 				if ( in_array( 'monitor_actividad', $roles, true ) && ! in_array( 'administrator', $roles, true ) ) {
-					wp_safe_redirect( admin_url( 'edit.php?post_type=actividad' ) );
+					/*
+					 * Al listado propio, no a `edit.php?post_type=actividad` (enroll#209): desde que
+					 * el monitor no tiene `edit_posts` (core#148), WordPress 7.2 valida la página de
+					 * `edit.php` con la primitiva del blog y le responde 403. La primera pantalla que
+					 * ve el monitor no puede ser un permiso denegado.
+					 */
+					wp_safe_redirect( admin_url( 'admin.php?page=convoca-enroll-actividades' ) );
 					exit;
 				}
 			}

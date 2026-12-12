@@ -1,3 +1,10 @@
+## [2.18.43] — 2026-12-12
+
+### Cambiado
+
+- **Admin: escaner sin margen, monitor con entrada y asistencia accesible**
+- Tres defectos medidos en WordPress 7.2: 46 px de mas en el escaner, 403 al monitor al entrar al admin y 404 en la accion Asistencia.
+
 ## [2.18.42] — 2026-12-12
 
 ### Cambiado
