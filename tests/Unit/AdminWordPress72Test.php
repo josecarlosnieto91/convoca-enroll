@@ -90,4 +90,25 @@ final class AdminWordPress72Test extends TestCase {
 			'Registrar y quitar deja la URL en 404 desde WordPress 7.2.'
 		);
 	}
+
+	/**
+	 * #210 · la URL vieja «Asistencia» también existe como página oculta que reenvía.
+	 *
+	 * Sin registrarla, WordPress 7.2 responde 404 antes de `admin_init` y el redirect no llega.
+	 */
+	public function test_la_url_vieja_de_asistencia_existe_y_reenvia(): void {
+		$codigo = (string) file_get_contents( $this->raiz() . '/admin/class-admin-monitor-crm.php' );
+
+		$this->assertStringContainsString(
+			"'conv-checkin'",
+			$codigo,
+			'La página tiene que estar registrada para que no dé 404.'
+		);
+		$this->assertStringContainsString(
+			"'load-admin_page_conv-checkin'",
+			$codigo,
+			'El redirect va en `load-…`, donde las cabeceras todavía no se han enviado.'
+		);
+		$this->assertStringContainsString( 'conv-monitor-crm&actividad_id=', $codigo );
+	}
 }

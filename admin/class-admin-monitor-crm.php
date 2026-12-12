@@ -32,6 +32,14 @@ class Admin_Monitor_CRM {
 	public function __construct() {
 		add_action( 'admin_menu', array( $this, 'register_menu' ) );
 		add_action( 'admin_init', array( $this, 'redirigir_pantallas_retiradas' ) );
+
+		/*
+		 * `conv-checkin` también tiene que **existir** para WordPress (enroll#210): si no está
+		 * registrada, `wp-admin/includes/menu.php` responde 404 antes de que nadie pueda
+		 * redirigir. Se registra oculta y el redirect se hace en `load-…`, donde las cabeceras
+		 * aún no se han enviado.
+		 */
+		add_action( 'load-admin_page_conv-checkin', array( $this, 'redirigir_checkin_retirado' ) );
 		add_action( 'admin_init', array( $this, 'handle_actions' ) );
 		add_action( 'admin_init', array( $this, 'handle_exports' ) );
 		add_action( 'wp_ajax_convoca_mark_attendance', array( $this, 'ajax_mark_attendance' ) );
@@ -62,6 +70,33 @@ class Admin_Monitor_CRM {
 			'conv-monitor-crm',
 			array( $this, 'render_page' )
 		);
+
+		// La URL vieja «Asistencia» sigue viva como página oculta que reenvía (enroll#210).
+		add_submenu_page(
+			'',
+			__( 'Asistencia', 'convoca-enroll' ),
+			__( 'Asistencia', 'convoca-enroll' ),
+			'manage_inscripciones',
+			'conv-checkin',
+			'__return_null'
+		);
+	}
+
+	/**
+	 * `conv-checkin[&actividad_id=N]` → detalle de esa actividad.
+	 *
+	 * Va en `load-admin_page_conv-checkin` y no en `admin_init`: con la página sin registrar,
+	 * WordPress 7.2 daba 404 antes de llegar a `admin_init`, y en el callback ya hay salida.
+	 */
+	public function redirigir_checkin_retirado(): void {
+		$actividad_id = isset( $_GET['actividad_id'] ) ? (int) $_GET['actividad_id'] : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+
+		$destino = $actividad_id > 0
+			? admin_url( 'admin.php?page=conv-monitor-crm&actividad_id=' . $actividad_id )
+			: admin_url( 'admin.php?page=convoca-enroll-actividades' );
+
+		wp_safe_redirect( $destino, 301 );
+		exit;
 	}
 
 	/**

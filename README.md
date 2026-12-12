@@ -35,7 +35,7 @@ convoca-core, WordPress 6.4+, PHP 8.1+
 
 ## Version
 
-2.18.44
+2.18.45
 
 ### 2.6.1
 - docs: add MANUAL_USUARIO.md with 12-section admin guide

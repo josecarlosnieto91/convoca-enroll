@@ -1,3 +1,10 @@
+## [2.18.45] — 2026-12-12
+
+### Cambiado
+
+- **Admin: la URL vieja de Asistencia reenvia en vez de dar 404**
+- conv-checkin se registra como pagina oculta y reenvia desde load-, que es donde WordPress 7.2 ya no responde 404.
+
 ## [2.18.44] — 2026-12-12
 
 ### Cambiado
