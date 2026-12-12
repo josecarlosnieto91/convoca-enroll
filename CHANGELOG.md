@@ -1,3 +1,10 @@
+## [2.18.40] — 2026-12-12
+
+### Cambiado
+
+- **Las actividades de hoy sin pasar lista llegan al panel**
+- core#150: cuenta actividades con inscritos confirmados y ninguna asistencia marcada.
+
 ## [2.18.39] — 2026-12-12
 
 ### Cambiado

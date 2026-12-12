@@ -131,6 +131,46 @@ class CPT_Inscripcion {
 	}
 
 	/**
+	 * Actividades de hoy que nadie ha pasado lista todavía.
+	 *
+	 * Cuenta **actividades**, no asistencias: una actividad suma si tiene al menos una inscripción
+	 * confirmada y ninguna con la asistencia marcada (`si` o `no`). Así el aviso dice «te faltan tres
+	 * listas por pasar», que es accionable, y no un número de asistencias que no dice por dónde
+	 * empezar.
+	 *
+	 * @return int
+	 */
+	public static function contar_actividades_sin_pasar_lista(): int {
+		global $wpdb;
+
+		$hoy = (string) wp_date( 'Y-m-d' );
+
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- contador del panel; meta_key son constantes de la clase.
+		return (int) $wpdb->get_var(
+			$wpdb->prepare(
+				"SELECT COUNT(*) FROM (
+					SELECT a.ID
+					 FROM {$wpdb->posts} a
+					 JOIN {$wpdb->postmeta} f ON f.post_id = a.ID AND f.meta_key = %s AND DATE(f.meta_value) = %s
+					 JOIN {$wpdb->postmeta} ia ON ia.meta_key = %s AND ia.meta_value = a.ID
+					 JOIN {$wpdb->posts} i ON i.ID = ia.post_id AND i.post_type = 'inscripcion' AND i.post_status = 'publish'
+					 JOIN {$wpdb->postmeta} ie ON ie.post_id = i.ID AND ie.meta_key = %s AND ie.meta_value = 'confirmada'
+					 LEFT JOIN {$wpdb->postmeta} ass ON ass.post_id = i.ID AND ass.meta_key = %s AND ass.meta_value IN ('si','no')
+					 WHERE a.post_type = 'actividad' AND a.post_status = 'publish'
+					 GROUP BY a.ID
+					 HAVING COUNT(ass.post_id) = 0
+				) pendientes",
+				self::META_PREFIX . 'fecha_inicio',
+				$hoy,
+				self::META_PREFIX . 'actividad_id',
+				self::META_PREFIX . 'estado',
+				self::META_PREFIX . 'asistencia'
+			)
+		);
+		// phpcs:enable
+	}
+
+	/**
 	 * Aporta al panel las inscripciones pendientes de confirmar.
 	 *
 	 * @param array<string, array{texto: string, cuenta: int, url: string}> $items Avisos ya aportados.
@@ -141,6 +181,12 @@ class CPT_Inscripcion {
 			'texto'  => __( 'inscripciones pendientes de confirmar', 'convoca-enroll' ),
 			'cuenta' => self::contar_por_estado( 'pendiente' ),
 			'url'    => admin_url( 'admin.php?page=convoca-enroll&estado_filter=pendiente' ),
+		);
+
+		$items['actividades_sin_pasar_lista'] = array(
+			'texto'  => __( 'actividades de hoy sin pasar lista', 'convoca-enroll' ),
+			'cuenta' => self::contar_actividades_sin_pasar_lista(),
+			'url'    => admin_url( 'edit.php?post_type=actividad' ),
 		);
 
 		return $items;
