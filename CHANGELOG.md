@@ -1,3 +1,10 @@
+## [2.18.41] — 2026-12-12
+
+### Cambiado
+
+- **Catalogo de traduccion regenerado tras retirar la pantalla de asistencia**
+- El .pot conservaba una referencia a admin/class-admin-checkin.php, fichero que ya no existe; lo detecto el guardian de higiene.
+
 ## [2.18.40] — 2026-12-12
 
 ### Cambiado
