@@ -32,10 +32,29 @@ class Maintenance {
 	public function __construct() {
 		add_action( 'convoca_enroll_daily_maintenance', array( __CLASS__, 'validar_integridad' ) );
 		add_action( 'convoca_enroll_daily_maintenance', array( __CLASS__, 'reparar_integridad' ) );
+		add_action( 'convoca_enroll_daily_maintenance', array( __CLASS__, 'podar_logs_medios' ) );
 
 		if ( ! wp_next_scheduled( 'convoca_enroll_daily_maintenance' ) ) {
 			wp_schedule_event( time(), 'daily', 'convoca_enroll_daily_maintenance' );
 		}
+	}
+
+	/**
+	 * Poda el registro de operaciones de medios (`convoca_media_logs`).
+	 *
+	 * Hasta ahora `Media_Logger::purge()` no lo llamaba nadie y la tabla crecía con cada cartel, cada
+	 * generación y cada envío social (enroll#212). La retención por defecto es de 90 días y se puede
+	 * cambiar con el filtro `convoca_enroll_media_log_retention_days`; un valor no positivo cae al de por
+	 * defecto en vez de borrar el registro entero.
+	 */
+	public static function podar_logs_medios(): void {
+		$days = (int) apply_filters( 'convoca_enroll_media_log_retention_days', 90 );
+
+		if ( $days < 1 ) {
+			$days = 90;
+		}
+
+		\Convoca\Enroll\Media\Media_Logger::purge( $days );
 	}
 
 	/**

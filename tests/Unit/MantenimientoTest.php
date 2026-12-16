@@ -73,7 +73,77 @@ class MantenimientoTest extends TestCase {
 		new Maintenance();
 
 		$this->assertNotEmpty( $GLOBALS['_convoca_acciones']['convoca_enroll_daily_maintenance'] ?? array() );
-		$this->assertCount( 2, $GLOBALS['_convoca_acciones']['convoca_enroll_daily_maintenance'], 'valida y repara' );
+		$this->assertCount( 3, $GLOBALS['_convoca_acciones']['convoca_enroll_daily_maintenance'], 'valida, repara y poda el registro de medios' );
+	}
+
+	/**
+	 * El mantenimiento diario poda el registro de medios: `Media_Logger::purge()` no lo llamaba nadie y la
+	 * tabla `convoca_media_logs` crecía sin límite (enroll#212).
+	 */
+	public function test_el_mantenimiento_poda_el_registro_de_medios(): void {
+		require_once dirname( __DIR__, 2 ) . '/media/class-media-logger.php';
+		$previo = $GLOBALS['_wp_filters']['convoca_enroll_media_log_retention_days'] ?? null;
+		add_filter( 'convoca_enroll_media_log_retention_days', static fn(): int => 45 );
+
+		try {
+			Maintenance::podar_logs_medios();
+		} finally {
+			if ( null === $previo ) {
+				unset( $GLOBALS['_wp_filters']['convoca_enroll_media_log_retention_days'] );
+			} else {
+				$GLOBALS['_wp_filters']['convoca_enroll_media_log_retention_days'] = $previo;
+			}
+		}
+
+		$delete = array_values(
+			array_filter(
+				(array) $GLOBALS['_wp_stores']['queries'],
+				static fn( $q ) => false !== stripos( (string) $q, 'DELETE FROM wp_convoca_media_logs' )
+			)
+		);
+
+		$this->assertNotEmpty( $delete, 'se lanza la poda del registro de medios' );
+		$this->assertStringContainsString( 'INTERVAL 45 DAY', $delete[0], 'con la retención configurada' );
+	}
+
+	/**
+	 * Sin retención configurada se poda con el valor por defecto (90 días) y nunca con menos de 1 día.
+	 */
+	public function test_la_poda_de_medios_usa_el_valor_por_defecto(): void {
+		require_once dirname( __DIR__, 2 ) . '/media/class-media-logger.php';
+
+		Maintenance::podar_logs_medios();
+
+		$delete = array_values(
+			array_filter(
+				(array) $GLOBALS['_wp_stores']['queries'],
+				static fn( $q ) => false !== stripos( (string) $q, 'DELETE FROM wp_convoca_media_logs' )
+			)
+		);
+
+		$this->assertNotEmpty( $delete );
+		$this->assertStringContainsString( 'INTERVAL 90 DAY', $delete[0], 'valor por defecto de Media_Logger::purge()' );
+
+		// Un valor no positivo no borra el registro entero: cae al de por defecto.
+		$previo = $GLOBALS['_wp_filters']['convoca_enroll_media_log_retention_days'] ?? null;
+		add_filter( 'convoca_enroll_media_log_retention_days', static fn(): int => 0 );
+		$GLOBALS['_wp_stores']['queries'] = array();
+		try {
+			Maintenance::podar_logs_medios();
+		} finally {
+			if ( null === $previo ) {
+				unset( $GLOBALS['_wp_filters']['convoca_enroll_media_log_retention_days'] );
+			} else {
+				$GLOBALS['_wp_filters']['convoca_enroll_media_log_retention_days'] = $previo;
+			}
+		}
+		$delete = array_values(
+			array_filter(
+				(array) $GLOBALS['_wp_stores']['queries'],
+				static fn( $q ) => false !== stripos( (string) $q, 'DELETE FROM wp_convoca_media_logs' )
+			)
+		);
+		$this->assertStringContainsString( 'INTERVAL 90 DAY', $delete[0], 'un 0 se cambia por el valor por defecto' );
 	}
 
 	/**

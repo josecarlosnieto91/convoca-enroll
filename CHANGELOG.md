@@ -1,3 +1,10 @@
+## [2.18.46] — 2026-12-16
+
+### Cambiado
+
+- **Poda diaria del registro de medios**
+- El mantenimiento diario llama a Media_Logger::purge() con retención de 90 días (filtro convoca_enroll_media_log_retention_days): la tabla convoca_media_logs ya no crece sin límite (#212).
+
 ## [2.18.45] — 2026-12-12
 
 ### Cambiado
