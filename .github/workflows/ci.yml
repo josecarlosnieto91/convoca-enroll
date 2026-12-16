@@ -73,8 +73,6 @@ jobs:
         env:
           MYSQL_ROOT_PASSWORD: convoca_test
           MYSQL_DATABASE: test
-        ports:
-          - 3306:3306
         options: >-
           --health-cmd="healthcheck.sh --connect --innodb_initialized"
           --health-interval=10s
@@ -123,10 +121,10 @@ jobs:
           DB_NAME: wordpress_test
           DB_USER: root
           DB_PASSWORD: convoca_test
-          DB_HOST: 127.0.0.1:3306
+          DB_HOST: mariadb:3306
           CONVOCA_CORE_DIR: ../convoca-core
         run: |
-          mysql -h 127.0.0.1 -uroot -pconvoca_test -e 'CREATE DATABASE IF NOT EXISTS wordpress_test;'
+          mysql -h mariadb -uroot -pconvoca_test -e 'CREATE DATABASE IF NOT EXISTS wordpress_test;'
           bash bin/instalar-entorno-pruebas.sh /tmp/entorno
 
       - name: Run integration tests
@@ -174,8 +172,6 @@ jobs:
         env:
           MYSQL_ROOT_PASSWORD: root
           MYSQL_DATABASE: wordpress
-        ports:
-          - 3306:3306
         options: >-
           --health-cmd="mysqladmin ping --silent"
           --health-interval=10s
@@ -255,7 +251,7 @@ jobs:
           unzip -oq "$RUNNER_TEMP/pcp-archivos/wordpress.zip" -d "$RUNNER_TEMP/wp"
           cp -r build-dir/convoca-enroll "$RUNNER_TEMP/wp/wordpress/wp-content/plugins/convoca-enroll"
           wp config create --path="$RUNNER_TEMP/wp/wordpress" --dbname=wordpress \
-            --dbuser=root --dbpass=root --dbhost=127.0.0.1
+            --dbuser=root --dbpass=root --dbhost=mysql
           wp core install --path="$RUNNER_TEMP/wp/wordpress" --url=http://localhost:8880 \
             --title=Convoca --admin_user=admin --admin_password=NoEsUnSecreto123 \
             --admin_email=ci@example.org --skip-email
