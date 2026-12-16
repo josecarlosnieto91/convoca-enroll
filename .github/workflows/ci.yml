@@ -124,7 +124,8 @@ jobs:
           DB_HOST: mariadb:3306
           CONVOCA_CORE_DIR: ../convoca-core
         run: |
-          mysql -h mariadb -uroot -pconvoca_test -e 'CREATE DATABASE IF NOT EXISTS wordpress_test;'
+          # Se usa PHP y no el cliente mysql: la imagen del runner (act) no lo trae (enroll#211).
+          php -r '$db = new mysqli("mariadb", "root", getenv("DB_PASSWORD")); if ($db->connect_error) { fwrite(STDERR, $db->connect_error . "\n"); exit(1); } if (!$db->query("CREATE DATABASE IF NOT EXISTS wordpress_test")) { fwrite(STDERR, $db->error . "\n"); exit(1); } $db->close();'
           bash bin/instalar-entorno-pruebas.sh /tmp/entorno
 
       - name: Run integration tests
