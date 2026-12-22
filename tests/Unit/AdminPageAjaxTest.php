@@ -306,4 +306,133 @@ final class AdminPageAjaxTest extends TestCase {
 		$this->assertSame( 'pendiente', $this->meta( 410, 'estado' ) );
 		$this->assertSame( '', $this->meta( 410, 'pagado' ), 'un rechazo no puede dejar la inscripción como cobrada' );
 	}
+
+	/**
+	 * Siembra una inscripción de otra actividad (62) y limita el ámbito a la 61.
+	 *
+	 * @param string $estado Estado inicial de la inscripción ajena.
+	 * @return void
+	 */
+	private function sembrar_ajena( string $estado = 'pendiente' ): void {
+		$GLOBALS['_wp_stores']['options']['convoca_enroll_delegados_actividades'] = array( '1' => array( 61 ) );
+
+		$ajena                        = new \WP_Post();
+		$ajena->ID                    = 420;
+		$ajena->post_type             = 'inscripcion';
+		$GLOBALS['_wp_stores']['posts'][420] = $ajena;
+		$GLOBALS['_wp_stores']['post_meta'][420] = array(
+			'_convoca_actividad_id' => 62,
+			'_convoca_estado'       => $estado,
+			'_convoca_asistencia'   => '',
+		);
+		$GLOBALS['_wp_stores']['post_meta'][62] = array( '_convoca_responsables' => '7' );
+	}
+
+	/**
+	 * Tener `convoca_manage_checkin` no da permiso para cambiar el estado de una actividad ajena.
+	 */
+	public function test_checkin_no_salta_el_ambito_al_cambiar_estado(): void {
+		$this->sembrar_ajena();
+		$GLOBALS['convoca_test_caps'] = array(
+			'convoca_manage_checkin' => true,
+			'manage_inscripciones'   => true,
+			'manage_options'         => false,
+			'convoca_manage_enroll'  => false,
+		);
+		$_POST = array(
+			'inscripcion_id' => '420',
+			'estado'         => 'confirmada',
+			'pagado'         => '1',
+		);
+
+		$respuesta = $this->llamar( 'ajax_change_state' );
+
+		$this->assertFalse( $respuesta['ok'], 'fuera de su ámbito' );
+		$this->assertStringContainsString( 'Sin permisos', (string) $respuesta['data'] );
+		$this->assertSame( 'pendiente', $this->meta( 420, 'estado' ) );
+		$this->assertSame( '', $this->meta( 420, 'pagado' ), 'tampoco marca pagado' );
+	}
+
+	/**
+	 * Tener `convoca_manage_checkin` no da permiso para marcar asistencia en una actividad ajena.
+	 */
+	public function test_checkin_no_salta_el_ambito_al_marcar_asistencia(): void {
+		$this->sembrar_ajena( 'confirmada' );
+		$GLOBALS['convoca_test_caps'] = array(
+			'convoca_manage_checkin' => true,
+			'manage_inscripciones'   => false,
+			'manage_options'         => false,
+			'convoca_manage_enroll'  => false,
+		);
+		$_POST = array( 'inscripcion_id' => '420' );
+
+		$respuesta = $this->llamar( 'ajax_toggle_checkin' );
+
+		$this->assertFalse( $respuesta['ok'], 'fuera de su ámbito' );
+		$this->assertSame( '', $this->meta( 420, 'asistencia' ), 'no se marca' );
+	}
+
+	/**
+	 * La capacidad de check-in solo sirve para asistencia: no cambia estados ni pagos.
+	 */
+	public function test_solo_checkin_no_cambia_estado_ni_pagado(): void {
+		$GLOBALS['_wp_stores']['options']['convoca_enroll_delegados_actividades'] = array( '1' => array( 61 ) );
+		$GLOBALS['convoca_test_caps'] = array(
+			'convoca_manage_checkin' => true,
+			'manage_inscripciones'   => false,
+			'manage_options'         => false,
+			'convoca_manage_enroll'  => false,
+		);
+		$_POST = array(
+			'inscripcion_id' => '410',
+			'estado'         => 'confirmada',
+			'pagado'         => '1',
+		);
+
+		$respuesta = $this->llamar( 'ajax_change_state' );
+
+		$this->assertFalse( $respuesta['ok'] );
+		$this->assertStringContainsString( 'Sin permisos', (string) $respuesta['data'] );
+		$this->assertSame( 'pendiente', $this->meta( 410, 'estado' ) );
+		$this->assertSame( '', $this->meta( 410, 'pagado' ) );
+	}
+
+	/**
+	 * La capacidad de check-in tampoco sirve para reenviar correos.
+	 */
+	public function test_solo_checkin_no_reenvia_correo(): void {
+		$GLOBALS['_wp_stores']['options']['convoca_enroll_delegados_actividades'] = array( '1' => array( 61 ) );
+		$GLOBALS['convoca_test_caps'] = array(
+			'convoca_manage_checkin' => true,
+			'manage_inscripciones'   => false,
+			'manage_options'         => false,
+			'convoca_manage_enroll'  => false,
+		);
+		$_POST = array( 'inscripcion_id' => '410' );
+
+		$respuesta = $this->llamar( 'ajax_resend_email' );
+
+		$this->assertFalse( $respuesta['ok'] );
+		$this->assertStringContainsString( 'Sin permisos', (string) $respuesta['data'] );
+	}
+
+	/**
+	 * Un monitor de la actividad sí puede marcar el check-in de la suya.
+	 */
+	public function test_monitor_de_la_actividad_marca_su_checkin(): void {
+		$GLOBALS['_wp_stores']['options']['convoca_enroll_delegados_actividades'] = array( '1' => array( 61 ) );
+		$GLOBALS['_wp_stores']['post_meta'][410]['_convoca_estado'] = 'confirmada';
+		$GLOBALS['convoca_test_caps'] = array(
+			'convoca_manage_checkin' => true,
+			'manage_inscripciones'   => true,
+			'manage_options'         => false,
+			'convoca_manage_enroll'  => false,
+		);
+		$_POST = array( 'inscripcion_id' => '410' );
+
+		$respuesta = $this->llamar( 'ajax_toggle_checkin' );
+
+		$this->assertTrue( $respuesta['ok'] );
+		$this->assertSame( 'si', $this->meta( 410, 'asistencia' ) );
+	}
 }

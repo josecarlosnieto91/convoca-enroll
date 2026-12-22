@@ -838,14 +838,14 @@ class Admin_Page {
 
 		$id = (int) ( wp_unslash( $_POST['inscripcion_id'] ?? 0 ) );
 
-		// Check permissions.
-		if ( ! current_user_can( 'convoca_manage_checkin' ) && ! current_user_can( 'manage_options' ) ) {
-			$allowed_ids        = CPT_Actividad::get_allowed_activities_ids();
-			$inscripcion_act_id = (int) CPT_Inscripcion::get_meta( $id, 'actividad_id' );
+		// Cambiar estado o pago exige capacidad de gestión, no la de check-in (que solo marca
+		// asistencia), y responsabilidad sobre la actividad de la inscripción (H-020).
+		if ( ! current_user_can( 'manage_inscripciones' ) && ! current_user_can( 'convoca_manage_enroll' ) && ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( __( 'Sin permisos.', 'convoca-enroll' ) );
+		}
 
-			if ( null === $allowed_ids || ! in_array( $inscripcion_act_id, $allowed_ids, true ) ) {
-				wp_send_json_error( __( 'Sin permisos para esta inscripción.', 'convoca-enroll' ) );
-			}
+		if ( ! $this->inscripcion_en_ambito( $id ) ) {
+			wp_send_json_error( __( 'Sin permisos para esta inscripción.', 'convoca-enroll' ) );
 		}
 
 		$estado = sanitize_text_field( wp_unslash( $_POST['estado'] ?? '' ) );
@@ -884,6 +884,26 @@ class Admin_Page {
 	}
 
 	/**
+	 * ¿La inscripción pertenece a una actividad que este usuario puede gestionar?
+	 *
+	 * La capacidad global no basta: el ámbito sale de la actividad concreta y no del nonce (H-020).
+	 *
+	 * @param int $inscripcion_id Inscripción.
+	 * @return bool
+	 */
+	private function inscripcion_en_ambito( int $inscripcion_id ): bool {
+		$allowed_ids = CPT_Actividad::get_allowed_activities_ids();
+
+		if ( null === $allowed_ids ) {
+			return true;
+		}
+
+		$actividad_id = (int) CPT_Inscripcion::get_meta( $inscripcion_id, 'actividad_id' );
+
+		return in_array( $actividad_id, $allowed_ids, true );
+	}
+
+	/**
 	 * Valor de «pagado» que trae el formulario, o `null` si no lo trae.
 	 *
 	 * Solo se toca «pagado» si el formulario lo manda: antes, cambiar de estado sin marcar la
@@ -911,13 +931,13 @@ class Admin_Page {
 			wp_send_json_error( __( 'ID de inscripción no válido.', 'convoca-enroll' ) );
 		}
 
-		// Permissions check.
-		if ( ! current_user_can( 'convoca_manage_checkin' ) && ! current_user_can( 'manage_options' ) ) {
-			$allowed_ids = CPT_Actividad::get_allowed_activities_ids();
-			$act_id      = (int) CPT_Inscripcion::get_meta( $id, 'actividad_id' );
-			if ( null === $allowed_ids || ! in_array( $act_id, $allowed_ids, true ) ) {
-				wp_send_json_error( __( 'Sin permisos.', 'convoca-enroll' ) );
-			}
+		// Permissions check: asistencia sí, pero siempre dentro de sus actividades.
+		if ( ! current_user_can( 'convoca_manage_checkin' ) && ! current_user_can( 'manage_inscripciones' ) && ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( __( 'Sin permisos.', 'convoca-enroll' ) );
+		}
+
+		if ( ! $this->inscripcion_en_ambito( $id ) ) {
+			wp_send_json_error( __( 'Sin permisos.', 'convoca-enroll' ) );
 		}
 
 		$current = CPT_Inscripcion::get_meta( $id, 'asistencia' );
@@ -963,13 +983,13 @@ class Admin_Page {
 			wp_send_json_error( __( 'ID de inscripción no válido.', 'convoca-enroll' ) );
 		}
 
-		// Permissions check.
-		if ( ! current_user_can( 'convoca_manage_checkin' ) && ! current_user_can( 'manage_options' ) ) {
-			$allowed_ids = CPT_Actividad::get_allowed_activities_ids();
-			$act_id      = (int) CPT_Inscripcion::get_meta( $id, 'actividad_id' );
-			if ( null === $allowed_ids || ! in_array( $act_id, $allowed_ids, true ) ) {
-				wp_send_json_error( __( 'Sin permisos.', 'convoca-enroll' ) );
-			}
+		// Permissions check: reenviar es gestión de la inscripción, no check-in, y con ámbito.
+		if ( ! current_user_can( 'manage_inscripciones' ) && ! current_user_can( 'convoca_manage_enroll' ) && ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( __( 'Sin permisos.', 'convoca-enroll' ) );
+		}
+
+		if ( ! $this->inscripcion_en_ambito( $id ) ) {
+			wp_send_json_error( __( 'Sin permisos.', 'convoca-enroll' ) );
 		}
 
 		$automation = new Email_Automation();
