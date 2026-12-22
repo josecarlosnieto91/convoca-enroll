@@ -168,6 +168,61 @@ final class AdminSettingsSaveTest extends TestCase {
 	}
 
 	/**
+	 * General: los dominios del equipo también se guardan (H-074).
+	 */
+	public function test_guarda_los_dominios_de_correo_del_equipo(): void {
+		$this->enviar( 'general', array( 'admin_email_domains' => 'example.test|equipo.example.test' ) );
+
+		$this->guardar();
+
+		$this->assertSame( 'example.test|equipo.example.test', $this->guardados()['admin_email_domains'] );
+	}
+
+	/**
+	 * Google Photos: la casilla y las credenciales se guardan de verdad (H-074).
+	 */
+	public function test_guarda_google_photos(): void {
+		$this->enviar(
+			'google_photos',
+			array(
+				'google_photos_enabled'        => '1',
+				'google_photos_client_id'      => 'cliente.example.test',
+				'google_photos_client_secret'  => 'secreto-prueba',
+				'google_photos_refresh_token'  => 'refresh-prueba',
+				'google_photos_album_prefix'   => 'Convoca - Taller',
+			)
+		);
+
+		$this->guardar();
+		$g = $this->guardados();
+
+		$this->assertSame( 1, $g['google_photos_enabled'] );
+		$this->assertSame( 'cliente.example.test', $g['google_photos_client_id'] );
+		$this->assertSame( 'secreto-prueba', $g['google_photos_client_secret'] );
+		$this->assertSame( 'refresh-prueba', $g['google_photos_refresh_token'] );
+		$this->assertSame( 'Convoca - Taller', $g['google_photos_album_prefix'] );
+	}
+
+	/**
+	 * Emails: el tamaño de lote y los reintentos se escriben en la opción, no después (H-074).
+	 */
+	public function test_guarda_la_configuracion_de_la_cola(): void {
+		$this->enviar(
+			'emails',
+			array(
+				'email_batch_size'  => '35',
+				'email_max_retries' => '5',
+			)
+		);
+
+		$this->guardar();
+		$g = $this->guardados();
+
+		$this->assertSame( 35, $g['email_batch_size'] );
+		$this->assertSame( 5, $g['email_max_retries'] );
+	}
+
+	/**
 	 * Guardar una pestaña no borra lo guardado por otra: se mezcla.
 	 */
 	public function test_no_borra_otras_pestanas(): void {
