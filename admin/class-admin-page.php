@@ -996,6 +996,20 @@ class Admin_Page {
 			'post_status'    => 'publish',
 			'no_found_rows'  => true,
 		);
+
+		// El PDF no puede ser una puerta trasera al ámbito: quien gestiona solo sus actividades
+		// exporta solo las inscripciones de esas actividades (H-019).
+		$allowed_ids = CPT_Actividad::get_allowed_activities_ids();
+		if ( null !== $allowed_ids ) {
+			$args['meta_query'] = array(
+				array(
+					'key'     => CPT_Inscripcion::META_PREFIX . 'actividad_id',
+					'value'   => $allowed_ids,
+					'compare' => 'IN',
+				),
+			);
+		}
+
 		$query = new \WP_Query( $args );
 
 		$headers = array( __( 'Nombre', 'convoca-enroll' ), __( 'Email', 'convoca-enroll' ), __( 'Estado', 'convoca-enroll' ), __( 'Actividad', 'convoca-enroll' ) );
