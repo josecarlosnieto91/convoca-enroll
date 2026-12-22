@@ -57,7 +57,7 @@ class PhpstanUnaSolaConfiguracionTest extends TestCase
     /** La configuración que usa el CI, leída del propio workflow. */
     private function configuracionDelCi(): string
     {
-        $yml = (string) file_get_contents($this->raiz() . '/.github/workflows/ci.yml');
+        $yml = (string) file_get_contents($this->raiz() . '/.forgejo/workflows/ci.yml');
         if (preg_match('/phpstan analyse[^\n]*--configuration=([^\s]+)/', $yml, $m)) {
             return $m[1];
         }
