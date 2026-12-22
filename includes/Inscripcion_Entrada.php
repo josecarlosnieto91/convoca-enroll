@@ -65,7 +65,7 @@ final class Inscripcion_Entrada {
 		}
 
 		if ( '' === (string) ( $data['precio_socio_dia'] ?? '' ) ) {
-			$data['precio_socio_dia'] = number_format( Actividades_Fuente::precio_socio( $post_id ), 2, '.', '' );
+			$data['precio_socio_dia'] = number_format( Actividades_Fuente::precio( $post_id ), 2, '.', '' );
 		}
 
 		return $data;
