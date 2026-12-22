@@ -418,13 +418,15 @@ class Admin_Actividades extends \Convoca\Core\Admin\Pantalla_Admin {
 			'post_title'   => $title,
 			'post_content' => $content,
 			'post_excerpt' => $excerpt,
-			'post_status'  => 'publish',
 		);
 
 		if ( $post_id ) {
+			// No se fuerza `publish`: actualizar una actividad en borrador lo dejaba publicado (H-019).
 			$post_data['ID'] = $post_id;
 			return (int) wp_update_post( $post_data );
 		}
+
+		$post_data['post_status'] = 'publish';
 
 		return (int) wp_insert_post( $post_data );
 	}
@@ -479,6 +481,12 @@ class Admin_Actividades extends \Convoca\Core\Admin\Pantalla_Admin {
 		);
 
 		$post_id = isset( $_POST['id'] ) ? (int) wp_unslash( $_POST['id'] ) : 0;
+
+		// El nonce es de acción, no de esta actividad: sin esta comprobación un monitor podía
+		// reutilizar el de su editor y guardar otra actividad enviando su id (H-019).
+		if ( $post_id > 0 && ! CPT_Actividad::is_user_responsible( get_current_user_id(), $post_id ) ) {
+			wp_die( esc_html__( 'No tienes permisos para editar esta actividad.', 'convoca-enroll' ) );
+		}
 		$title   = sanitize_text_field( wp_unslash( $_POST['post_title'] ?? '' ) );
 		$content = wp_kses_post( wp_unslash( $_POST['post_content'] ?? '' ) );
 		$excerpt = sanitize_textarea_field( wp_unslash( $_POST['post_excerpt'] ?? '' ) );

@@ -5,7 +5,7 @@
 .gitignore
 .gitattributes
 .editorconfig
-.github/
+.forgejo/
 .distignore
 .phpcs*
 .phpunit*

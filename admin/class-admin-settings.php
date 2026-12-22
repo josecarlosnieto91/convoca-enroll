@@ -159,6 +159,7 @@ class Admin_Settings {
 
 		if ( $tab === 'general' ) {
 			$settings['admin_email']                 = sanitize_email( $conv['admin_email'] ?? '' );
+			$settings['admin_email_domains']         = sanitize_text_field( $conv['admin_email_domains'] ?? '' );
 			$settings['admin_copy_emails']           = ! empty( $conv['admin_copy_emails'] ) ? 1 : 0;
 			$settings['rgpd_version']                = sanitize_text_field( $conv['rgpd_version'] ?? '1.0' );
 			$settings['limite_una_reserva']          = ! empty( $conv['limite_una_reserva'] ) ? 1 : 0;
@@ -234,6 +235,9 @@ class Admin_Settings {
 		}
 
 		if ( $tab === 'google_photos' ) {
+			$settings['google_photos_enabled']       = ! empty( $conv['google_photos_enabled'] ) ? 1 : 0;
+			$settings['google_photos_client_id']     = sanitize_text_field( $conv['google_photos_client_id'] ?? '' );
+			$settings['google_photos_client_secret'] = sanitize_text_field( $conv['google_photos_client_secret'] ?? '' );
 			$settings['google_photos_refresh_token'] = sanitize_text_field( $conv['google_photos_refresh_token'] ?? '' );
 			$settings['google_photos_album_prefix']  = sanitize_text_field( $conv['google_photos_album_prefix'] ?? 'Convoca - ' );
 		}
@@ -267,14 +271,16 @@ class Admin_Settings {
 			}
 		}
 
+		if ( $tab === 'emails' ) {
+			$settings['email_batch_size']  = absint( $conv['email_batch_size'] ?? 20 );
+			$settings['email_max_retries'] = absint( $conv['email_max_retries'] ?? 3 );
+		}
+
 		update_option( self::OPTION, $settings );
 		delete_option( self::CACHE_KEY );
 
 		// Templates (only on emails tab).
 		if ( $tab === 'emails' ) {
-			$settings['email_batch_size']  = absint( $conv['email_batch_size'] ?? 20 );
-			$settings['email_max_retries'] = absint( $conv['email_max_retries'] ?? 3 );
-
 			$tpl_raw   = wp_unslash( $_POST['tpl'] ?? array() );
 			$templates = array();
 			foreach ( Email_Automation::TEMPLATES as $slug ) {

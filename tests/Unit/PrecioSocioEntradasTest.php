@@ -85,7 +85,7 @@ final class PrecioSocioEntradasTest extends TestCase {
 	}
 
 	/**
-	 * Con tarifa propia, el socio paga la suya.
+	 * Con tarifa propia, el socio paga la suya; el invitado sigue pagando la general (H-072).
 	 */
 	public function test_con_tarifa_propia_el_socio_paga_la_suya(): void {
 		$id = $this->entrada( 2.0 );
@@ -94,7 +94,26 @@ final class PrecioSocioEntradasTest extends TestCase {
 		$datos = Inscripcion_Entrada::rellenar_meta( array(), $id );
 
 		$this->assertSame( '1.00', $datos['precio_socio'] );
-		$this->assertSame( '1.00', $datos['precio_socio_dia'] );
+		$this->assertSame( '2.00', $datos['precio_socio_dia'], 'la tarifa general no se sobrescribe con la de socio' );
+	}
+
+	/**
+	 * La inscripción anónima de una entrada-evento cobra el precio general, no la tarifa de socio.
+	 */
+	public function test_el_invitado_paga_la_tarifa_general_en_una_entrada(): void {
+		$id = $this->entrada( 10.0 );
+		update_post_meta( $id, '_convoca_precio_socio', '5.00' );
+
+		$datos = Inscripcion_Entrada::rellenar_meta( array(), $id );
+
+		$this->assertSame( '5.00', $datos['precio_socio'] );
+		$this->assertSame( '10.00', $datos['precio_socio_dia'] );
+
+		$tarifa = \Convoca\Enroll\Form_Inscripcion::resolver_tarifa( false, false, false, true, true, 'general', $datos );
+
+		$this->assertIsArray( $tarifa );
+		$this->assertSame( 'socio_dia', $tarifa['tipo'] );
+		$this->assertSame( 10.0, $tarifa['importe'], '1000 céntimos, no 500' );
 	}
 
 	/**

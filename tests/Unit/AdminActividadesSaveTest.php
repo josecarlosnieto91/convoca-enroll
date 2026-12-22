@@ -56,7 +56,9 @@ final class AdminActividadesSaveTest extends TestCase {
 		$GLOBALS['_convoca_redirects']  = array();
 		$GLOBALS['nonces_invalidos']    = array();
 		$GLOBALS['convoca_test_caps']   = array( 'manage_inscripciones' => true );
+		$GLOBALS['convoca_test_user_can'] = array();
 		$GLOBALS['_wp_posts_creados']   = array();
+		$GLOBALS['_wp_post_updates']    = array();
 		$_POST                          = array();
 
 		$this->pantalla = new Admin_Actividades();
@@ -70,7 +72,9 @@ final class AdminActividadesSaveTest extends TestCase {
 		$GLOBALS['_convoca_redirects'] = array();
 		$GLOBALS['nonces_invalidos']   = array();
 		$GLOBALS['convoca_test_caps']  = array();
+		$GLOBALS['convoca_test_user_can'] = array();
 		$GLOBALS['_wp_posts_creados']  = array();
+		$GLOBALS['_wp_post_updates']   = array();
 		$_POST                         = array();
 
 		// Lo que siembra esta suite y no limpiaba: la cola de `get_posts()` y el mapa de tipos se
@@ -258,5 +262,63 @@ final class AdminActividadesSaveTest extends TestCase {
 
 		$this->assertStringContainsString( 'page=convoca-enroll-actividades', $destino );
 		$this->assertStringContainsString( 'message=saved', $destino );
+	}
+
+	/**
+	 * Un monitor con `manage_inscripciones` no puede guardar una actividad de la que no es
+	 * responsable reutilizando el nonce de la suya (H-019).
+	 */
+	public function test_no_guarda_una_actividad_de_la_que_no_es_responsable(): void {
+		$GLOBALS['convoca_test_user_can'] = array( 'manage_options' => false );
+
+		$ajena                 = new \WP_Post();
+		$ajena->ID             = 62;
+		$ajena->post_type      = 'actividad';
+		$ajena->post_status    = 'publish';
+		$ajena->post_title     = 'Actividad ajena';
+		$GLOBALS['_wp_stores']['posts'][62] = $ajena;
+		$GLOBALS['_wp_stores']['post_meta'][62] = array(
+			'_convoca_responsables'   => '7',
+			'_convoca_plazas_totales' => '5',
+		);
+
+		$this->enviar(
+			array(
+				'id'            => '62',
+				'post_title'    => 'Actividad secuestrada',
+				'plazas_totales' => '99',
+			)
+		);
+
+		$resultado = $this->guardar();
+
+		$this->assertStringContainsString( 'No tienes permisos', $resultado );
+		$this->assertSame( 'Actividad ajena', $GLOBALS['_wp_stores']['posts'][62]->post_title, 'no se guarda el título' );
+		$this->assertSame( '5', (string) $GLOBALS['_wp_stores']['post_meta'][62]['_convoca_plazas_totales'], 'ni las plazas' );
+		$this->assertSame( array(), $GLOBALS['_wp_post_updates'] ?? array(), 'no se llama a wp_update_post' );
+	}
+
+	/**
+	 * Editar una actividad en borrador no la publica sola (H-019).
+	 */
+	public function test_editar_un_borrador_no_lo_publica(): void {
+		$borrador                     = new \WP_Post();
+		$borrador->ID                 = 63;
+		$borrador->post_type          = 'actividad';
+		$borrador->post_status        = 'draft';
+		$borrador->post_title         = 'Borrador';
+		$GLOBALS['_wp_stores']['posts'][63] = $borrador;
+
+		$this->enviar(
+			array(
+				'id'            => '63',
+				'post_title'    => 'Borrador revisado',
+				'plazas_totales' => '10',
+			)
+		);
+
+		$this->guardar();
+
+		$this->assertSame( 'draft', $GLOBALS['_wp_stores']['posts'][63]->post_status, 'sigue en borrador' );
 	}
 }

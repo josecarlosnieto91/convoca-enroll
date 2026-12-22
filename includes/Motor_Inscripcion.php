@@ -693,11 +693,6 @@ class Motor_Inscripcion {
 
 				\Convoca\Core\Utils::do_action( 'convoca_enroll_inscripcion_cancelada', 'convoca_inscripcion_cancelada', $inscripcion_id, $actividad_id );
 
-				// La promoción se avisa AHORA, con la transacción ya cerrada.
-				if ( ! empty( $promovido_id ) ) {
-					\Convoca\Core\Utils::do_action( 'convoca_enroll_inscripcion_promovida', 'convoca_inscripcion_promovida', (int) $promovido_id, $actividad_id );
-				}
-
 				return true;
 			} catch ( \Throwable $e ) {
 				self::cerrar_transaccion( false );
@@ -950,6 +945,17 @@ class Motor_Inscripcion {
 	private static array $pagos_pendientes = array();
 
 	/**
+	 * Avisos de promoción que esperan a que la transacción cierre.
+	 *
+	 * Lanzar el gancho dentro de la transacción construía el correo antes de crear el pago
+	 * (sin enlace de pago) y avisaba de promociones que luego revertían (H-018). Se apuntan aquí
+	 * y se disparan cuando el COMMIT ya ha pasado y el pago existe.
+	 *
+	 * @var array<int, array{0:int, 1:int}>
+	 */
+	private static array $avisos_promocion = array();
+
+	/**
 	 * Abre una transacción si no hay otra en curso.
 	 *
 	 * @return void
@@ -984,14 +990,40 @@ class Motor_Inscripcion {
 		--self::$transaccion_abierta;
 
 		if ( 0 === self::$transaccion_abierta ) {
-			$wpdb->query( $confirmar ? 'COMMIT' : 'ROLLBACK' );
+			try {
+				$wpdb->query( $confirmar ? 'COMMIT' : 'ROLLBACK' );
+			} catch ( \Throwable $e ) {
+				self::$pagos_pendientes = array();
+				self::$avisos_promocion = array();
+				throw $e;
+			}
 
 			if ( $confirmar ) {
 				self::cobrar_promociones_pendientes();
+				self::avisar_promociones_pendientes();
 			} else {
-				// Revertido: no se crea ningún cobro en la pasarela.
+				// Revertido: no se crea ningún cobro en la pasarela ni se avisa de la promoción.
 				self::$pagos_pendientes = array();
+				self::$avisos_promocion = array();
 			}
+		}
+	}
+
+	/**
+	 * Dispara los avisos de promoción que esperaban al cierre de la transacción.
+	 *
+	 * @return void
+	 */
+	private static function avisar_promociones_pendientes(): void {
+		if ( empty( self::$avisos_promocion ) ) {
+			return;
+		}
+
+		$avisos                 = self::$avisos_promocion;
+		self::$avisos_promocion = array();
+
+		foreach ( $avisos as $aviso ) {
+			\Convoca\Core\Utils::do_action( 'convoca_enroll_inscripcion_promovida', 'convoca_inscripcion_promovida', (int) $aviso[0], (int) $aviso[1] );
 		}
 	}
 
@@ -1028,9 +1060,10 @@ class Motor_Inscripcion {
 			++$promovidos;
 		}
 
-		// Fuera de una transacción no hay COMMIT que esperar: se cobra aquí mismo.
+		// Fuera de una transacción no hay COMMIT que esperar: se cobra y se avisa aquí mismo.
 		if ( 0 === self::$transaccion_abierta ) {
 			self::cobrar_promociones_pendientes();
+			self::avisar_promociones_pendientes();
 		}
 
 		return $promovidos;
@@ -1101,6 +1134,13 @@ class Motor_Inscripcion {
 
 		CPT_Inscripcion::update_meta( $inscripcion_id, 'pagado', 0 ); // Reset payment just in case.
 
+		// El plazo de caducidad corre desde que empieza a esperar, no desde el alta: un promovido
+		// desde la lista de espera puede llevar semanas apuntado y, si no se sella aquí, la
+		// siguiente pasada horaria lo cierra en cascada (H-017).
+		if ( in_array( $nuevo_estado, array( 'pendiente', 'pendiente_pago' ), true ) ) {
+			CPT_Inscripcion::update_meta( $inscripcion_id, 'pendiente_desde', (string) time() );
+		}
+
 		// Promover deja la plaza en `reservada` con caducidad de un día. Si la promoción no espera pago,
 		// la inscripción queda confirmada y la plaza tiene que quedar igual: si no, el barrido de
 		// caducadas liberaría dentro de 24 h una plaza que el plugin ya daba por confirmada.
@@ -1111,10 +1151,13 @@ class Motor_Inscripcion {
 		// El pago se crea al cerrar la transacción, no aquí: si se revertía, quedaba un
 		// cobro en la pasarela sin promoción (enroll#163).
 		self::$pagos_pendientes[] = array( $inscripcion_id, $actividad_id, $nuevo_estado );
+		self::$avisos_promocion[] = array( $inscripcion_id, $actividad_id );
 
-		// Aviso de promoción: sin esto, quien sube de la lista no se enteraba de que
-		// tenía plaza (auditoría 2026-12, enroll#153).
-		\Convoca\Core\Utils::do_action( 'convoca_enroll_inscripcion_promovida', 'convoca_inscripcion_promovida', $inscripcion_id, $actividad_id );
+		// Quien llama fuera de una transacción (p. ej. Core) no tiene COMMIT que esperar.
+		if ( 0 === self::$transaccion_abierta ) {
+			self::cobrar_promociones_pendientes();
+			self::avisar_promociones_pendientes();
+		}
 
 		return true;
 	}
