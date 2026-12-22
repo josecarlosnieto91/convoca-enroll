@@ -482,8 +482,7 @@ class Admin_Actividades extends \Convoca\Core\Admin\Pantalla_Admin {
 
 		$post_id = isset( $_POST['id'] ) ? (int) wp_unslash( $_POST['id'] ) : 0;
 
-		// El nonce es de acción, no de esta actividad: sin esta comprobación un monitor podía
-		// reutilizar el de su editor y guardar otra actividad enviando su id (H-019).
+		// Nonce de acción y no de esta actividad: un monitor no guarda otra con su id (H-019).
 		if ( $post_id > 0 && ! CPT_Actividad::is_user_responsible( get_current_user_id(), $post_id ) ) {
 			wp_die( esc_html__( 'No tienes permisos para editar esta actividad.', 'convoca-enroll' ) );
 		}
@@ -520,8 +519,7 @@ class Admin_Actividades extends \Convoca\Core\Admin\Pantalla_Admin {
 
 		$this->guardar_campos_extra( $post_id );
 
-		// La lista de actividades es la de la propia pantalla, no la de inscripciones: al guardar se vuelve
-		// a donde estaba la actividad, con su aviso (antes saltaba a Inscripciones y sin decir nada). Enroll#16.
+		// Vuelve a la lista de actividades (la de esta pantalla) con su aviso (enroll#16).
 		wp_safe_redirect( admin_url( 'admin.php?page=convoca-enroll-actividades&message=saved' ) );
 		exit;
 	}

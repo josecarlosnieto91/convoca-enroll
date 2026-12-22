@@ -435,4 +435,44 @@ class CPT_Inscripcion {
 	public static function update_meta( int $post_id, string $key, mixed $value ) {
 		return update_post_meta( $post_id, self::META_PREFIX . $key, $value );
 	}
+
+	/**
+	 * Cambia el estado de una inscripción a mano desde el panel.
+	 *
+	 * Cancelar y confirmar pasan por el motor, que mueve plazas; el resto por `Estados::cambiar()`.
+	 *
+	 * @param int    $inscripcion_id Inscripción.
+	 * @param string $estado         Estado nuevo.
+	 * @param bool   $pagado         Casilla «pagado» marcada (prueba del cobro en mano).
+	 * @return bool|\WP_Error
+	 */
+	public static function cambiar_estado_manual( int $inscripcion_id, string $estado, bool $pagado ) {
+		if ( 'cancelada' === $estado ) {
+			return Motor_Inscripcion::cancelar( $inscripcion_id );
+		}
+		if ( 'confirmada' === $estado ) {
+			return Motor_Inscripcion::confirmar( $inscripcion_id, $pagado );
+		}
+		return Estados::cambiar( $inscripcion_id, $estado, 'cambio manual' );
+	}
+
+	/**
+	 * ¿La inscripción pertenece a una actividad que este usuario puede gestionar?
+	 *
+	 * La capacidad global no basta: el ámbito sale de la actividad concreta y no del nonce (H-020).
+	 *
+	 * @param int $inscripcion_id Inscripción.
+	 * @return bool
+	 */
+	public static function en_ambito_del_usuario( int $inscripcion_id ): bool {
+		$allowed_ids = CPT_Actividad::get_allowed_activities_ids();
+
+		if ( null === $allowed_ids ) {
+			return true;
+		}
+
+		$actividad_id = (int) self::get_meta( $inscripcion_id, 'actividad_id' );
+
+		return in_array( $actividad_id, $allowed_ids, true );
+	}
 }

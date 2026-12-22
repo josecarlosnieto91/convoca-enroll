@@ -844,7 +844,7 @@ class Admin_Page {
 			wp_send_json_error( __( 'Sin permisos.', 'convoca-enroll' ) );
 		}
 
-		if ( ! $this->inscripcion_en_ambito( $id ) ) {
+		if ( ! CPT_Inscripcion::en_ambito_del_usuario( $id ) ) {
 			wp_send_json_error( __( 'Sin permisos para esta inscripción.', 'convoca-enroll' ) );
 		}
 
@@ -858,20 +858,11 @@ class Admin_Page {
 
 		$current_estado = CPT_Inscripcion::get_meta( $id, 'estado' );
 		if ( $estado !== $current_estado ) {
-			if ( $estado === 'cancelada' ) {
-				$result = Motor_Inscripcion::cancelar( $id );
-			} elseif ( $estado === 'confirmada' ) {
-				// La casilla «pagado» es la prueba del cobro en mano. Antes se guardaba y aun así
-				// `confirmar()` se llamaba sin ella: en una actividad de pago el panel rechazaba
-				// confirmar algo ya cobrado, mientras la REST sí lo permitía (enroll#164).
-				$result = Motor_Inscripcion::confirmar( $id, '1' === $pagado );
-			} else {
-				$result = \Convoca\Enroll\Estados::cambiar( $id, $estado, 'cambio manual' );
-			}
+			// La casilla «pagado» es la prueba del cobro en mano (enroll#164); si el cambio falla
+			// no se toca «pagado» (enroll#159).
+			$result = CPT_Inscripcion::cambiar_estado_manual( $id, $estado, '1' === $pagado );
 
 			if ( is_wp_error( $result ) ) {
-				// No se toca «pagado»: si la confirmación falló, marcarlo cobrado dejaría la
-				// inscripción como pagada y sin plaza (el mismo caso que enroll#159).
 				wp_send_json_error( $result->get_error_message() );
 			}
 		}
@@ -881,26 +872,6 @@ class Admin_Page {
 		}
 
 		wp_send_json_success();
-	}
-
-	/**
-	 * ¿La inscripción pertenece a una actividad que este usuario puede gestionar?
-	 *
-	 * La capacidad global no basta: el ámbito sale de la actividad concreta y no del nonce (H-020).
-	 *
-	 * @param int $inscripcion_id Inscripción.
-	 * @return bool
-	 */
-	private function inscripcion_en_ambito( int $inscripcion_id ): bool {
-		$allowed_ids = CPT_Actividad::get_allowed_activities_ids();
-
-		if ( null === $allowed_ids ) {
-			return true;
-		}
-
-		$actividad_id = (int) CPT_Inscripcion::get_meta( $inscripcion_id, 'actividad_id' );
-
-		return in_array( $actividad_id, $allowed_ids, true );
 	}
 
 	/**
@@ -936,7 +907,7 @@ class Admin_Page {
 			wp_send_json_error( __( 'Sin permisos.', 'convoca-enroll' ) );
 		}
 
-		if ( ! $this->inscripcion_en_ambito( $id ) ) {
+		if ( ! CPT_Inscripcion::en_ambito_del_usuario( $id ) ) {
 			wp_send_json_error( __( 'Sin permisos.', 'convoca-enroll' ) );
 		}
 
@@ -988,7 +959,7 @@ class Admin_Page {
 			wp_send_json_error( __( 'Sin permisos.', 'convoca-enroll' ) );
 		}
 
-		if ( ! $this->inscripcion_en_ambito( $id ) ) {
+		if ( ! CPT_Inscripcion::en_ambito_del_usuario( $id ) ) {
 			wp_send_json_error( __( 'Sin permisos.', 'convoca-enroll' ) );
 		}
 
