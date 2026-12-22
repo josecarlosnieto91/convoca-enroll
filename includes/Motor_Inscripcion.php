@@ -993,8 +993,8 @@ class Motor_Inscripcion {
 			try {
 				$wpdb->query( $confirmar ? 'COMMIT' : 'ROLLBACK' );
 			} catch ( \Throwable $e ) {
-				self::$pagos_pendientes  = array();
-				self::$avisos_promocion  = array();
+				self::$pagos_pendientes = array();
+				self::$avisos_promocion = array();
 				throw $e;
 			}
 
@@ -1019,7 +1019,7 @@ class Motor_Inscripcion {
 			return;
 		}
 
-		$avisos                = self::$avisos_promocion;
+		$avisos                 = self::$avisos_promocion;
 		self::$avisos_promocion = array();
 
 		foreach ( $avisos as $aviso ) {

@@ -1010,7 +1010,7 @@ class Admin_Page {
 			wp_die( esc_html__( 'No tienes permisos.', 'convoca-enroll' ) );
 		}
 
-		$args  = array(
+		$args = array(
 			'post_type'      => 'inscripcion',
 			'posts_per_page' => 5000,
 			'post_status'    => 'publish',
