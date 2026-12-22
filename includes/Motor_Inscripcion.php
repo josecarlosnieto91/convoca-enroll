@@ -1101,6 +1101,13 @@ class Motor_Inscripcion {
 
 		CPT_Inscripcion::update_meta( $inscripcion_id, 'pagado', 0 ); // Reset payment just in case.
 
+		// El plazo de caducidad corre desde que empieza a esperar, no desde el alta: un promovido
+		// desde la lista de espera puede llevar semanas apuntado y, si no se sella aquí, la
+		// siguiente pasada horaria lo cierra en cascada (H-017).
+		if ( in_array( $nuevo_estado, array( 'pendiente', 'pendiente_pago' ), true ) ) {
+			CPT_Inscripcion::update_meta( $inscripcion_id, 'pendiente_desde', (string) time() );
+		}
+
 		// Promover deja la plaza en `reservada` con caducidad de un día. Si la promoción no espera pago,
 		// la inscripción queda confirmada y la plaza tiene que quedar igual: si no, el barrido de
 		// caducadas liberaría dentro de 24 h una plaza que el plugin ya daba por confirmada.
