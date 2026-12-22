@@ -162,7 +162,9 @@ namespace Convoca\Core {
             }
             public static function validar_dni(string $dni): bool { return self::validate_dni($dni); }
             public static function do_action(string $new_hook, string $old_hook = '', ...$args): void {
-                $GLOBALS['convoca_test_actions'][] = array( $new_hook, $old_hook, $args );
+                // La copia de la meta permite comprobar en qué estado estaba la inscripción cuando
+                // se disparó el gancho (p. ej. si el pago ya existía).
+                $GLOBALS['convoca_test_actions'][] = array( $new_hook, $old_hook, $args, $GLOBALS['_wp_stores']['post_meta'] ?? array() );
             }
 
             /**
