@@ -1,3 +1,15 @@
+## [2.18.47] — 2026-12-22
+
+### Corregido
+
+- **H-017** — Un promovido desde la lista de espera de pago sigue caducando en la siguiente pasada horaria
+- **H-018** — La promoción avisa dentro de la transacción, antes de crear el pago, y dispara el hook dos veces
+- **H-019** — Guardar una actividad no comprueba el permiso sobre esa actividad; exportar el PDF tampoco aplica ámbito
+- **H-020** — El cambio de estado AJAX se salta el ámbito por actividad para quien tiene `convoca_manage_checkin`
+- **H-072** — En entradas con evento, la tarifa de invitado se sobrescribe con la tarifa de socio
+- **H-074** — Varios ajustes que se pintan en Ajustes no se guardan nunca
+- **H-076** — Los workflows están en .github/workflows pero referencian reusable workflows de .forgejo/workflows
+
 ## [2.18.46] — 2026-12-16
 
 ### Cambiado
