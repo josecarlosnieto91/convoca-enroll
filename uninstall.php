@@ -126,7 +126,8 @@ foreach ( $convoca_enroll_crons as $convoca_enroll_cron ) {
 // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 $wpdb->query(
 	"DELETE FROM {$wpdb->options}
-	 WHERE option_name LIKE '_transient_convoca_enroll_%'
+	 WHERE option_name LIKE 'convoca_enroll_mail_%'
+	    OR option_name LIKE '_transient_convoca_enroll_%'
 	    OR option_name LIKE '_transient_timeout_convoca_enroll_%'
 	    OR option_name LIKE '_transient_convoca_social_%'
 	    OR option_name LIKE '_transient_timeout_convoca_social_%'"
